@@ -1,0 +1,17 @@
+cfb 0 / 2395 failed 0
+cfb 500 / 2395 failed 0
+cfb 1000 / 2395 failed 0
+cfb 1500 / 2395 failed 0
+cfb 2000 / 2395 failed 0
+cfb done 2395 failed 0
+nba 0 / 4400 failed 0
+nba 500 / 4400 failed 0
+nba 1000 / 4400 failed 0
+nba 1500 / 4400 failed 0
+nba 2000 / 4400 failed 0
+nba 2500 / 4400 failed 0
+nba 3000 / 4400 failed 0
+nba 3500 / 4400 failed 0
+nba 4000 / 4400 failed 0
+nba done 4400 failed 0
+rows 18316

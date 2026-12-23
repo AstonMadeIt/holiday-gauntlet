@@ -1,0 +1,132 @@
+name: ci
+
+on:
+  push:
+    branches: [main, holiday-gauntlet]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests + receipt verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (full history + tags, receipts are verified against tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Sync locked environment
+        run: uv sync --locked
+
+      - name: Lint (ruff)
+        run: uv run --locked ruff check .
+
+      - name: Tests (unit, DQ gates, leakage / future-perturbation)
+        run: uv run --locked pytest -q
+
+      - name: Verify freeze receipts match their Git tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          """Every freeze receipt that has a Git tag must be byte-identical to the tagged blob,
+          and the tag must point at a commit made before the game started.
+
+          Tag convention: receipt["tag"] if present, else "freeze/<game_id>".
+          Receipts without a tag yet are reported, not failed (they are verified once tagged).
+          Exit 1 on any mismatch.
+          """
+          import glob, json, os, subprocess, sys
+
+          def git(*args, check=True):
+              p = subprocess.run(["git", *args], capture_output=True)
+              if check and p.returncode != 0:
+                  raise RuntimeError(p.stderr.decode(errors="replace"))
+              return p
+
+          def tag_exists(tag):
+              return git("rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False).returncode == 0
+
+          files = sorted(glob.glob("freeze/**/*.json", recursive=True))
+          if not files:
+              print("No freeze/*.json receipts found; nothing to verify.")
+              sys.exit(0)
+
+          failures, verified, untagged = [], 0, 0
+          for path in files:
+              with open(path, "rb") as fh:
+                  working = fh.read()
+              try:
+                  receipt = json.loads(working)
+              except json.JSONDecodeError as e:
+                  failures.append(f"{path}: invalid JSON ({e})")
+                  continue
+              stem = os.path.splitext(os.path.basename(path))[0]
+              game_id = receipt.get("game_id") or stem
+              candidates = [t for t in [receipt.get("tag"), f"freeze/{game_id}", f"freeze/{stem}"] if t]
+              tag = next((t for t in dict.fromkeys(candidates) if tag_exists(t)), None)
+              if tag is None:
+                  untagged += 1
+                  print(f"UNTAGGED  {path} (looked for {', '.join(dict.fromkeys(candidates))})")
+                  continue
+
+              rel = path.replace(os.sep, "/")
+              blob = git("show", f"{tag}:{rel}", check=False)
+              if blob.returncode != 0:
+                  failures.append(f"{path}: tag {tag} exists but does not contain {rel}")
+                  continue
+              head = git("show", f"HEAD:{rel}", check=False)
+              if blob.stdout != working:
+                  failures.append(f"{path}: working-tree bytes differ from tag {tag}")
+                  continue
+              if head.returncode == 0 and head.stdout != blob.stdout:
+                  failures.append(f"{path}: HEAD bytes differ from tag {tag} (receipt was modified after tagging)")
+                  continue
+
+              start = receipt.get("start_utc")
+              if start:
+                  from datetime import datetime, timezone
+                  ct = git("log", "-1", "--format=%cI", f"{tag}^{{commit}}").stdout.decode().strip()
+                  try:
+                      commit_t = datetime.fromisoformat(ct)
+                      start_t = datetime.fromisoformat(start.replace("Z", "+00:00"))
+                      if commit_t.tzinfo is None:
+                          commit_t = commit_t.replace(tzinfo=timezone.utc)
+                      if not commit_t < start_t:
+                          failures.append(f"{path}: tag {tag} commit time {ct} is not before start_utc {start}")
+                          continue
+                  except ValueError as e:
+                      failures.append(f"{path}: unparseable timestamp ({e})")
+                      continue
+              verified += 1
+              print(f"VERIFIED  {path}  tag={tag}")
+
+          print(f"\nreceipts: {len(files)}  verified: {verified}  untagged: {untagged}  failures: {len(failures)}")
+          for f in failures:
+              print("FAIL", f)
+          sys.exit(1 if failures else 0)
+          PY
+
+      - name: Static UI assets parse
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f ui_kit/site_assets/app.js ]; then node --check ui_kit/site_assets/app.js; fi
+          if [ -f ui_kit/sample_dashboard.json ]; then python3 -m json.tool ui_kit/sample_dashboard.json > /dev/null; fi
+          echo "UI assets OK"

@@ -1,0 +1,77 @@
+name: pages
+
+on:
+  push:
+    branches: [main, holiday-gauntlet]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (full history + tags so receipt verification can read tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Sync locked environment
+        run: uv sync --locked
+
+      - name: Build site (src/build_site.py writes site/ including site/data/dashboard.json)
+        env:
+          HG_GIT_SHA: ${{ github.sha }}
+          HG_REPO: ${{ github.repository }}
+        run: uv run --locked python -m src.build_site
+
+      - name: Ensure UI assets and data are present
+        shell: bash
+        run: |
+          set -euo pipefail
+          # src.build_site must have produced the real console; never fall back to the synthetic UI sample.
+          test -f site/index.html && test -f site/app.js && test -f site/style.css
+          test -f site/data/dashboard.json
+          if grep -q '"DRY-RUN PREVIEW (synthetic' site/data/dashboard.json; then
+            echo "::error::dashboard.json contains synthetic UI sample data"; exit 1
+          fi
+          test -f site/index.html
+          python3 -m json.tool site/data/dashboard.json > /dev/null
+          touch site/.nojekyll
+          ls -la site site/data
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

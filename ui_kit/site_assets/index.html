@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="Holiday Gauntlet — receipted, zero-leakage multi-sport forecasting benchmark (NFL, NBA, CFP)." />
+  <title>Holiday Gauntlet · Receipted Forecasting Benchmark</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d10'/%3E%3Cpath d='M7 22 13 12l5 6 7-11' stroke='%237dd3a8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Apply persisted theme before first paint to avoid a flash.
+    (function () { try { var t = localStorage.getItem("hg-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M7 22 13 12l5 6 7-11"/></svg>
+      <div class="brand-text">
+        <span class="brand-name">HOLIDAY&nbsp;GAUNTLET</span>
+        <span class="brand-sub" id="window-label">Receipted forecasting benchmark</span>
+      </div>
+      <span class="mode-pill" id="mode-pill" hidden></span>
+    </div>
+
+    <dl class="telemetry" id="telemetry" aria-label="System telemetry">
+      <div class="tm"><dt>DQ GATES</dt><dd id="tm-dq">—</dd></div>
+      <div class="tm"><dt>RECEIPTS VERIFIED</dt><dd id="tm-receipts">—</dd></div>
+      <div class="tm tm-wide"><dt>NEXT FREEZE HARD STOP</dt><dd id="tm-next">—</dd></div>
+      <div class="tm"><dt>GIT SHA</dt><dd id="tm-sha">—</dd></div>
+      <div class="tm tm-wide"><dt>LAST RUN</dt><dd id="tm-last">—</dd></div>
+    </dl>
+
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-moon"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </header>
+
+  <div class="banner" id="disclaimer" role="note" hidden></div>
+
+  <main id="main" class="shell">
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="Sport filter" id="sport-switcher">
+        <button role="tab" type="button" data-sport="ALL" aria-selected="true">All</button>
+        <button role="tab" type="button" data-sport="NFL" aria-selected="false">NFL</button>
+        <button role="tab" type="button" data-sport="NBA" aria-selected="false">NBA</button>
+        <button role="tab" type="button" data-sport="CFP" aria-selected="false">CFP</button>
+      </div>
+      <div class="toolbar-meta mono" id="scope-meta"></div>
+    </div>
+
+    <div class="load-state" id="load-state" role="status">Loading <code>data/dashboard.json</code>…</div>
+
+    <section class="kpis" id="kpis" aria-label="Scope summary" hidden></section>
+
+    <section class="panel" id="ladder-panel" aria-labelledby="ladder-title" hidden>
+      <div class="panel-head">
+        <h2 id="ladder-title">Model Ladder</h2>
+        <span class="panel-note mono" id="ladder-note"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="ladder-table">
+          <thead>
+            <tr>
+              <th scope="col">Rung</th>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">Games</th>
+              <th scope="col" class="num">Brier</th>
+              <th scope="col" class="num">Log-Loss</th>
+              <th scope="col" class="num">BSS vs Market <span class="th-sub">[95% CI]</span></th>
+              <th scope="col" class="ci-col">95% CI</th>
+              <th scope="col" class="num">ECE</th>
+              <th scope="col" class="num">Kelly 0.25× <span class="th-sub">shadow</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="panel-foot">Proper scoring rules only. BSS = 1 − Brier(model) / Brier(frozen de-vigged market); positive means the rung beat the market. CI from paired bootstrap over games. Shadow Kelly is a paper ledger, never a wager.</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel" id="bss-panel" aria-labelledby="bss-title" hidden>
+        <div class="panel-head">
+          <h2 id="bss-title">Rolling Cumulative BSS vs Market</h2>
+          <div class="legend" id="bss-legend"></div>
+        </div>
+        <div class="chart" id="bss-chart"></div>
+      </section>
+
+      <section class="panel" id="rel-panel" aria-labelledby="rel-title" hidden>
+        <div class="panel-head">
+          <h2 id="rel-title">Reliability Diagram</h2>
+          <label class="select-wrap mono">series
+            <select id="rel-select" aria-label="Reliability series"></select>
+          </label>
+        </div>
+        <div class="chart" id="rel-chart"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="slate-panel" aria-labelledby="slate-title" hidden>
+      <div class="panel-head">
+        <h2 id="slate-title">Holiday Slate</h2>
+        <div class="slate-controls">
+          <div class="seg seg-sm" role="group" aria-label="Status filter" id="status-filter">
+            <button type="button" data-status="ALL" aria-pressed="true">All</button>
+            <button type="button" data-status="PENDING" aria-pressed="false">Pending</button>
+            <button type="button" data-status="FROZEN" aria-pressed="false">Frozen</button>
+            <button type="button" data-status="SETTLED" aria-pressed="false">Settled</button>
+          </div>
+          <input type="search" id="slate-search" class="search mono" placeholder="Filter team / game id" aria-label="Filter slate" />
+          <span class="panel-note mono" id="slate-count"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl tbl-slate" id="slate-table">
+          <thead>
+            <tr>
+              <th scope="col">Start <span class="th-sub">CT</span></th>
+              <th scope="col">Sport</th>
+              <th scope="col">Matchup</th>
+              <th scope="col" class="num">Champion P(home)</th>
+              <th scope="col" class="num">Market P(home)</th>
+              <th scope="col" class="num">Edge</th>
+              <th scope="col">Blindspots</th>
+              <th scope="col">Status</th>
+              <th scope="col">Receipt</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="panel-foot">Select any row to open its Receipt Inspector. Edge = champion P(home) − frozen market P(home).</p>
+    </section>
+
+    <section class="panel" id="runs-panel" aria-labelledby="runs-title" hidden>
+      <div class="panel-head">
+        <h2 id="runs-title">DQ Gate &amp; Telemetry Feed</h2>
+        <span class="panel-note mono">logs/runs.jsonl</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="runs-table">
+          <thead>
+            <tr>
+              <th scope="col">Time <span class="th-sub">UTC</span></th>
+              <th scope="col">Run</th>
+              <th scope="col">Stage</th>
+              <th scope="col">Sport</th>
+              <th scope="col" class="num">Duration</th>
+              <th scope="col" class="num">Rows</th>
+              <th scope="col">Status</th>
+              <th scope="col">Detail</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="foot mono">
+      <span>Deterministic math · Git-tagged pre-game receipts · Market is read-only benchmark</span>
+      <span id="foot-schema"></span>
+    </footer>
+  </main>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" tabindex="-1">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-kicker mono" id="drawer-kicker">RECEIPT INSPECTOR</div>
+        <h2 id="drawer-title">—</h2>
+      </div>
+      <button class="icon-btn" id="drawer-close" type="button" aria-label="Close receipt inspector">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="tooltip mono" id="tooltip" role="tooltip" hidden></div>
+  <noscript>This console needs JavaScript to render <code>data/dashboard.json</code>.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>

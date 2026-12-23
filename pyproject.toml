@@ -1,0 +1,40 @@
+[project]
+name = "holiday-gauntlet"
+version = "0.2.0"
+description = "Receipted, zero-leakage multi-sport forecasting benchmark (NFL, NBA, CFB)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "duckdb>=1.1",
+  "polars>=1.12",
+  "pyarrow>=17",
+  "numpy>=1.26",
+  "scipy>=1.13",
+  "scikit-learn>=1.10",
+  "catboost>=1.2.7",
+  "xgboost>=2.1",
+  "httpx>=0.27",
+  "tzdata>=2024.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["ui_kit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true

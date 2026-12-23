@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Large raw history (re-downloadable from nflverse / sportsdataverse-data; see src/refresh.py)
+data/hist/
+*.raw.parquet
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Kept on purpose (do not ignore):
+#   artifacts/backtest/*_metrics.json, artifacts/backtest/SUMMARY.md, artifacts/backtest/*_predictions.parquet
+#   artifacts/dry_run/   site/   vault/   logs/runs.jsonl   data/holiday_slate.csv

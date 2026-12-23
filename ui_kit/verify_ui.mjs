@@ -1,0 +1,61 @@
+
+import { spawn } from "node:child_process";
+const chrome = spawn("google-chrome", ["--headless=new","--no-sandbox","--disable-gpu","--remote-debugging-port=9333","--window-size=1500,1000","about:blank"], {stdio:"ignore"});
+const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
+let targets;
+for (let i=0;i<40;i++){ try{ targets = await (await fetch("http://localhost:9333/json")).json(); break;}catch(e){await sleep(250);} }
+const page = targets.find(t=>t.type==="page");
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r=>ws.onopen=r);
+let id=0; const pending={}; const logs=[];
+ws.onmessage=(m)=>{ const d=JSON.parse(m.data); if(d.id&&pending[d.id]){pending[d.id](d);delete pending[d.id];}
+  if(d.method==="Runtime.consoleAPICalled" && ["error","warning"].includes(d.params.type)) logs.push("console."+d.params.type+": "+d.params.args.map(a=>a.value??a.description).join(" "));
+  if(d.method==="Runtime.exceptionThrown") logs.push("exception: "+(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text));
+  if(d.method==="Log.entryAdded" && d.params.entry.level==="error") logs.push("log: "+d.params.entry.text+" "+(d.params.entry.url||""));
+};
+const send=(method,params={})=>new Promise(r=>{const i=++id;pending[i]=r;ws.send(JSON.stringify({id:i,method,params}));});
+const ev=async(expr)=>{const r=await send("Runtime.evaluate",{expression:expr,returnByValue:true,awaitPromise:true}); return r.result?.result?.value ?? JSON.stringify(r.result);};
+await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable");
+const url = process.argv[2] || "http://localhost:8765/";
+await send("Page.navigate",{url}); await sleep(1800);
+console.log("title:", await ev("document.title"));
+console.log("load-state hidden:", await ev("document.getElementById('load-state').hidden"));
+console.log("ladder rows:", await ev("document.querySelectorAll('#ladder-table tbody tr').length"));
+console.log("slate rows:", await ev("document.querySelectorAll('#slate-table tbody tr').length"));
+console.log("bss svg:", await ev("document.querySelectorAll('#bss-chart svg').length"), "rel svg:", await ev("document.querySelectorAll('#rel-chart svg').length"));
+console.log("runs rows:", await ev("document.querySelectorAll('#runs-table tbody tr').length"));
+console.log("kpis:", await ev("document.querySelectorAll('.kpi').length"));
+console.log("telemetry:", await ev("[...document.querySelectorAll('.tm dd')].map(d=>d.textContent).join(' | ')"));
+for (const sp of ["NFL","NBA","CFP","ALL"]) {
+  await ev("document.querySelector('#sport-switcher [data-sport="+sp+"]').click()"); await sleep(150);
+  console.log(sp, await ev("document.getElementById('scope-meta').textContent"), "| ladder:", await ev("document.querySelectorAll('#ladder-table tbody tr').length"), "| svgs:", await ev("document.querySelectorAll('.chart svg').length"));
+}
+await ev("document.querySelector('#status-filter [data-status=SETTLED]').click()"); await sleep(100);
+console.log("settled filter:", await ev("document.getElementById('slate-count').textContent"));
+await ev("document.querySelector('#status-filter [data-status=ALL]').click()");
+await ev("var i=document.getElementById('slate-search'); i.value='GB'; i.dispatchEvent(new Event('input'))"); await sleep(100);
+console.log("search GB:", await ev("document.getElementById('slate-count').textContent"));
+await ev("var i=document.getElementById('slate-search'); i.value=''; i.dispatchEvent(new Event('input'))"); await sleep(100);
+await ev("document.querySelector('#slate-table tbody tr[data-game]').click()"); await sleep(400);
+console.log("drawer open:", await ev("document.getElementById('drawer').classList.contains('open')"), await ev("document.getElementById('drawer-title').textContent"));
+console.log("drawer sections:", await ev("[...document.querySelectorAll('#drawer-body h3')].map(h=>h.textContent).join(' | ')"));
+console.log("json spans:", await ev("document.querySelectorAll('#drawer-body pre.json span').length"));
+const shot1 = await send("Page.captureScreenshot",{format:"png"});
+await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"); await sleep(300);
+console.log("drawer closed after Esc:", await ev("!document.getElementById('drawer').classList.contains('open')"));
+await ev("document.getElementById('theme-toggle').click()"); await sleep(300);
+console.log("theme:", await ev("document.documentElement.getAttribute('data-theme')"));
+await ev("document.getElementById('rel-select').value='market'; document.getElementById('rel-select').dispatchEvent(new Event('change'))"); await sleep(200);
+const shot2 = await send("Page.captureScreenshot",{format:"png", captureBeyondViewport:true});
+await ev("document.getElementById('theme-toggle').click()"); await sleep(200);
+const m = await send("Page.getLayoutMetrics");
+const shot3 = await send("Page.captureScreenshot",{format:"png", captureBeyondViewport:true, clip:{x:0,y:0,width:1500,height:Math.min(m.result.cssContentSize.height, 6000), scale:1}});
+const fs = await import("node:fs");
+fs.mkdirSync("/workspace/holiday-gauntlet-build/ui_kit/preview",{recursive:true});
+fs.writeFileSync("/workspace/holiday-gauntlet-build/ui_kit/preview/drawer_dark.png", Buffer.from(shot1.result.data,"base64"));
+fs.writeFileSync("/workspace/holiday-gauntlet-build/ui_kit/preview/full_light.png", Buffer.from(shot2.result.data,"base64"));
+fs.writeFileSync("/workspace/holiday-gauntlet-build/ui_kit/preview/full_dark.png", Buffer.from(shot3.result.data,"base64"));
+console.log("page height:", m.result.cssContentSize.height);
+console.log("ERRORS:", logs.length ? logs.join("\n") : "none");
+ws.close(); chrome.kill();
+process.exit(0);
