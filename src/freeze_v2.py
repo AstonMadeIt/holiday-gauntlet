@@ -206,6 +206,12 @@ def freeze_slate(day: str, sports: tuple[Sport, ...], mode: Mode, source: Litera
             rec.input_sha256 = snaps[0].raw_sha256["kalshi"] if snaps else None
         now = clock()
         due = [s for s in snaps if within is None or s.start_utc - now <= within]
+        # Games still flagged "pre" by ESPN after their start (delayed tip) are past the hard stop:
+        # never freeze them, and keep them out of the market DQ gate so they cannot block open games.
+        late = [s.game_uid for s in due if not now < s.start_utc - FREEZE_LEAD]
+        if late:
+            print(f"skip past hard stop ({sport}): {sorted(late)}", file=sys.stderr)
+        due = [s for s in due if now < s.start_utc - FREEZE_LEAD]
         if mode == "official":
             done = [p for s in due if (p := out_dir / f"{s.game_uid}.json").exists()]
             for path in done:
