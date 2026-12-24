@@ -1,6 +1,6 @@
-"""Deterministic ESPN <-> Kalshi <-> stats-source team crosswalk for the NFL, NBA and CFB.
+"""Deterministic ESPN <-> Kalshi <-> stats-source team crosswalk for the NFL, NBA, CFB and D-I men's basketball.
 
-The canonical key is the ESPN code for NFL and NBA, and the ESPN *team id* for CFB: ESPN's CFB
+The canonical key is the ESPN code for NFL and NBA, and the ESPN *team id* for CFB and NCAAM: ESPN's CFB
 schedule files change codes between seasons (WISC/WIS, NCST/NCSU) and swap the two teams' codes at
 some neutral sites, so CFB codes are not a safe join key.
 
@@ -22,11 +22,12 @@ from zoneinfo import ZoneInfo
 
 from src import paths
 from src._cfb_teams import FBS_TEAMS
+from src._mbb_teams import MBB_TEAMS
 
 Sport = Literal["nfl", "nba", "cfb", "ncaam"]
 Source = Literal["espn", "kalshi", "stats", "espn_id"]
-SPORTS: tuple[Sport, ...] = ("nfl", "nba", "cfb")
-"""Sports with a published ladder. ``ncaam`` is research only: it has no crosswalk, freeze or site page yet."""
+SPORTS: tuple[Sport, ...] = ("nfl", "nba", "cfb", "ncaam")
+"""Sports with a published ladder. ``src.production`` says which model version each one freezes with."""
 ET = ZoneInfo("America/New_York")
 
 
@@ -91,6 +92,7 @@ def _build() -> dict[Sport, tuple[Team, ...]]:
             teams.append(Team(sport, espn, tid, espn, kalshi, stats, name))
         out[sport] = tuple(teams)
     out["cfb"] = tuple(Team("cfb", i, i, e, k, e, n) for i, e, k, n in FBS_TEAMS)
+    out["ncaam"] = tuple(Team("ncaam", i, i, e, k, e, n) for i, e, k, n in MBB_TEAMS)
     return out
 
 
@@ -135,7 +137,8 @@ def known_keys(sport: Sport) -> frozenset[str]:
 
 # --- Kalshi event identity -------------------------------------------------------------------------
 
-SERIES: dict[Sport, str] = {"nfl": "KXNFLGAME", "nba": "KXNBAGAME", "cfb": "KXNCAAFGAME"}
+SERIES: dict[Sport, str] = {
+    "nfl": "KXNFLGAME", "nba": "KXNBAGAME", "cfb": "KXNCAAFGAME", "ncaam": "KXNCAAMBGAME"}
 _EVENT_RE = re.compile(r"^(KX[A-Z]+GAME)-(\d{2})([A-Z]{3})(\d{2})([A-Z0-9&-]+)$")
 _MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
 EventKey = tuple[date, frozenset[str]]
@@ -190,7 +193,8 @@ def verify_coverage(slate_csv: Path | None = None, feeds: Path | None = None,
     bad_s: set[str] = set()
     n_events = 0
     for sport, series in SERIES.items():
-        markets = json.loads((feeds / f"k_{series}.json").read_text())["markets"]
+        feed = feeds / f"k_{series}.json"  # a series with no saved feed leaves its slate games unmatched, and reported
+        markets = json.loads(feed.read_text())["markets"] if feed.exists() else []
         n_events += len({m["event_ticker"] for m in markets})
         index[sport], unknown = _events(sport, markets)
         bad_k.update(u for u in unknown if u not in ignore_codes)

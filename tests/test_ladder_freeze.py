@@ -99,7 +99,8 @@ def test_freeze_writes_a_verifiable_receipt(frozen_args):
     assert doc["market_snapshot"]["read_only"] is True and doc["market_snapshot"]["p_home_devig"] == 0.58
     assert not any("market" in k or "ml_" in k for k in doc["features"])
     assert "injuries_and_lineups_not_modelled" in doc["blindspot_flags"] and "kalshi_missing" in doc["blindspot_flags"]
-    assert set(doc["p_home"]) == set(ld.RUNGS) and doc["model_version"].startswith("ladder-nba-")
+    assert set(doc["p_home"]) == set(ld.RUNGS) and doc["model_version"] == "v1"
+    assert doc["model_fingerprint"].startswith("ladder-nba-")
     assert sorted(p.name for p in game.path.parent.iterdir()) == [
         f"{row['game_uid']}.json", f"{row['game_uid']}.receipt.json"]  # no temp files left behind
 
@@ -170,14 +171,14 @@ def test_slate_probabilities_do_not_depend_on_prices(setup, monkeypatch, tmp_pat
     monkeypatch.setattr(fz, "load_games", lambda sport: games)
     results = []
     for i, p in enumerate((0.2, 0.8)):
-        def snaps(day, sports=(), price=p):
+        def snaps(day, sports=(), price=p, **_):
             return [mk.MarketSnapshot(g["game_uid"], "nba", g["start_utc"], now - timedelta(minutes=1), g["home_key"],
                                       g["away_key"], False, None, None, None, None, None, None, price, "test",
                                       {"kalshi": "x", "espn": "y"}) for g in target.to_dicts()]
         monkeypatch.setattr(fz, "live_snapshots", snaps)
         frozen, missed = fz.freeze_slate("d", ("nba",), "dry_run", "live", tmp_path / str(i), logger, lambda: now)
         assert not missed and len(frozen) == target.height
-        results.append([[f.document[k] for k in ("p_home", "feature_sha256", "model_version")] for f in frozen])
+        results.append([[f.document[k] for k in ("p_home", "feature_sha256", "model_fingerprint")] for f in frozen])
     assert results[0] == results[1]
     with pytest.raises(ValueError, match="live prices"):
         fz.freeze_slate("d", ("nba",), "official", "saved", tmp_path / "x", logger, lambda: now)

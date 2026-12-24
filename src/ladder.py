@@ -114,6 +114,13 @@ class FittedLadder:
     n_train: int
     train_end: str
     train_sha256: str
+    model_version = "v1"
+    target = "win"
+    columns = FEATURE_COLUMNS
+
+    @property
+    def calibration(self) -> dict[str, str]:
+        return {r: c.method for r, c in self.calibrators.items()}
 
     @property
     def version(self) -> str:
@@ -141,6 +148,13 @@ def _smoothed(wins: float, n: int, prior: float, strength: float) -> float:
     return (wins + prior * strength) / (n + strength)
 
 
+def home_rates(y: Array, neutral: NDArray[Any]) -> tuple[float, float]:
+    """Smoothed win rate of the listed home team: (true home games, neutral sites)."""
+    at_home = y[~neutral]
+    return (_smoothed(at_home.sum(), len(at_home), 0.55, 50),
+            _smoothed(y[neutral].sum(), int(neutral.sum()), 0.5, 50))
+
+
 def trainable(table: pl.DataFrame) -> pl.DataFrame:
     """Labelled rows where both teams have enough history for their features to mean something."""
     return table.filter(pl.col("home_win").is_not_null() & (pl.col("history_home") >= MIN_HISTORY)
@@ -164,10 +178,9 @@ def fit_ladder(train: pl.DataFrame, sport: Sport) -> FittedLadder:
     stacked = {r: np.concatenate(v).astype(float) for r, v in oof.items()}
     calibrators = {r: Calibrator().fit(stacked[r], truth) for r in ("catboost", "xgboost")}
     inverse = {r: 1.0 / brier(calibrators[r](p) if r in calibrators else p, truth) for r, p in stacked.items()}
-    home_y = y[~neutral]
     fingerprint = train.select("game_uid", "home_win", "as_of_utc", *FEATURE_COLUMNS).write_csv().encode()
     return FittedLadder(
-        sport, _smoothed(home_y.sum(), len(home_y), 0.55, 50), _smoothed(y[neutral].sum(), int(neutral.sum()), 0.5, 50),
+        sport, *home_rates(y, neutral),
         {r: _new_model(r).fit(x, y) for r in ("ridge", "catboost", "xgboost")}, calibrators,
         {r: w / sum(inverse.values()) for r, w in inverse.items()}, len(y), str(train["completed_at"].max()),
         sha256_bytes(fingerprint))
@@ -276,8 +289,8 @@ def evaluate(preds: pl.DataFrame, market: pl.DataFrame) -> dict[str, Any]:
     y = preds["home_win"].to_numpy().astype(float)
     joined = preds.join(market, on="game_uid", how="inner").sort("start_utc", "game_uid")
     ym, pm = joined["home_win"].to_numpy().astype(float), joined["p_market"].to_numpy()
-    # The NBA plays daily and football weekly, so those are the natural correlation clusters.
-    unit = "1d" if preds["sport"][0] == "nba" else "1w"
+    # Basketball is played daily and football weekly, so those are the natural correlation clusters.
+    unit = "1d" if preds["sport"][0] in ("nba", "ncaam") else "1w"
     clusters = joined["start_utc"].dt.convert_time_zone("America/New_York").dt.truncate(unit).dt.date().to_numpy()
     out: dict[str, Any] = {
         "sport": preds["sport"][0], "games": preds.height, "games_with_market": joined.height,

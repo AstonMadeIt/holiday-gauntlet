@@ -11,6 +11,7 @@ import pytest
 from conftest import needs_feeds, synthetic_games
 
 from src import ladder, ladder_v2, paths
+from src.ablation_v2 import SPORTS as V2_SPORTS  # test_ncaam.py holds the same tests for NCAAM
 from src.features import FEATURE_COLUMNS, FREEZE_LEAD, assert_feature_columns, build_features, load_games, with_outcomes
 from src.features_v2 import EPA_METRICS, FOUR, STATS_LAG, build_v2, load_conferences, load_stats, v2_columns
 from src.fetch_nfl_epa import TEAM_EPA, aggregate
@@ -191,7 +192,7 @@ def corrupt_stats(stats: pl.DataFrame, games: pl.DataFrame, hit: pl.Expr, seed: 
         .alias(c) for c in stats.columns if c != "game_uid")
 
 
-@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("sport", V2_SPORTS)
 @pytest.mark.parametrize("quantile", [0.1, 0.5, 0.9])
 def test_v2_future_perturbation_leaves_past_rows_bit_identical(sport, quantile):
     games = synthetic_games(sport)
@@ -209,7 +210,7 @@ def test_v2_future_perturbation_leaves_past_rows_bit_identical(sport, quantile):
         assert (base.filter(after)[c] != new.filter(after)[c]).mean() > (0.6 if c == "conf_srs_diff" else 0.9), c
 
 
-@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("sport", V2_SPORTS)
 def test_v2_deleting_the_future_changes_nothing(sport):
     games = synthetic_games(sport)
     stats, conf = synthetic_stats(games, sport), synthetic_conferences(games)
@@ -222,7 +223,7 @@ def test_v2_deleting_the_future_changes_nothing(sport):
                          build_v2(unplayed, kept, sport, conf).filter(past))
 
 
-@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("sport", V2_SPORTS)
 def test_v2_game_never_sees_itself_or_overlapping_games(sport):
     games = synthetic_games(sport, seasons=(2025,), rounds=12)
     stats, conf = synthetic_stats(games, sport), synthetic_conferences(games)
@@ -235,7 +236,7 @@ def test_v2_game_never_sees_itself_or_overlapping_games(sport):
         assert_bit_identical(base.filter(only), new.filter(only))
 
 
-@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("sport", V2_SPORTS)
 def test_v2_box_scores_wait_for_publication(sport):
     """Stats of a finished game stay invisible until ``STATS_LAG`` has passed, including at the exact instant."""
     games = synthetic_games(sport, seasons=(2025,), rounds=12)
@@ -321,7 +322,7 @@ def test_margin_blocks_match_the_v1_schedule(monkeypatch):
 
 
 @needs_feeds
-@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("sport", V2_SPORTS)
 def test_v2_real_files_with_mutated_future(sport, tmp_path):
     """Corrupt scores and box scores in the real history after a date, going through the real loaders."""
     games, conf = load_games(sport), load_conferences(sport)

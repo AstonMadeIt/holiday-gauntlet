@@ -22,13 +22,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from src import paths
-from src.build_site import SPORT_LABEL, load_dry_runs, load_slate
+from src import paths, production
+from src.build_site import SPORT_LABEL, load_dry_runs, load_official, load_settlements, load_slate
+from src.score_v2 import model_label
 from src.telemetry import RunLogger
 
 MARKER = re.compile(r"\n<!-- gauntlet-sync:([0-9a-f]{64}) -->\n?\Z")
 HOME = "Holiday Gauntlet Home"
 SPORTS = ("nba", "cfb", "nfl")
+"""Sports in the v1 walk-forward baseline note. The production note covers all four."""
 RUNG_ORDER = ("home", "elo", "ridge", "catboost", "xgboost", "ensemble")
 RUNG_LABEL = {"home": "R0 Home", "elo": "R1 Elo", "ridge": "R2 Ridge", "catboost": "R3 CatBoost",
               "xgboost": "R4 XGBoost", "ensemble": "R5 Ensemble", "market": "Market"}
@@ -104,6 +106,70 @@ def christmas_rows(root: Path) -> list[dict[str, Any]]:
                     "sha256": hashlib.sha256(dry[gid]["path"].read_bytes()).hexdigest(),
                     "path": dry[gid]["path"].relative_to(root).as_posix(), "flags": d.get("blindspot_flags", [])})
     return sorted(out, key=lambda r: (r["start_utc"], r["game_id"]))
+
+
+def production_note(root: Path) -> str:
+    """Model version per sport, with the numbers that decided it. Everything is copied from the ablation metrics."""
+    cards = production.model_cards(root)
+    rows = ["| sport | version | role | games | Brier | log-loss | ECE | BSS vs market |",
+            "|---|---|---|---|---|---|---|---|"]
+    for c in cards:
+        for v in ("v1", "v2b_full"):
+            role = "**production**" if v == c["production"] else "shadow challenger" if v == c["shadow"] else (
+                "replaced" if v == "v1" else "not promoted")
+            m = c[v]
+            rows.append(f"| {SPORT_LABEL[c['sport']]} | {v} | {role} | {c['games']:,} | {m['brier']:.4f} | "
+                        f"{m['log_loss']:.4f} | {m['ece']:.4f} | {m['bss']:+.2%} |")
+        k = c["market"]
+        rows.append(f"| {SPORT_LABEL[c['sport']]} | market | benchmark | {c['games_with_market']:,} | "
+                    f"{k['brier']:.4f} | {k['log_loss']:.4f} | {k['ece']:.4f} | ref |")
+    why = [f"- **{SPORT_LABEL[c['sport']]}: {c['production']}.** v2b - v1 Brier {c['v2b_minus_v1_brier']:+.5f} "
+           f"[{c['ci95'][0]:+.5f}, {c['ci95'][1]:+.5f}]. {c['reason']}" for c in cards]
+    return ("# Production models by sport\n\n"
+            f"Up: {link(HOME)} · Related: {link('Backtests/2026-12-23-Walk-Forward-Baseline')}, "
+            f"{link('ADRs/ADR-001 Zero-Leakage PIT Invariant')}\n\n"
+            "Ensembles, walk-forward and out of sample. Model Brier covers every game; BSS and the market row cover "
+            "games with a closing line.\n\n" + "\n".join(rows) + "\n\n## Why\n\n" + "\n".join(why) +
+            "\n\n**No version beats the closing market**, and none adds information to it that these "
+            "tests could detect.\n\n"
+            "Rules and full tables: `artifacts/backtest/V2_PREREG.md`, `NCAAM_PREREG.md`, `V2_ABLATION.md`, "
+            "`v2/NCAAM_TABLES.md`. The policy itself is `src/production.py`.\n")
+
+
+def freeze_note(root: Path, day: str) -> tuple[str, int, int]:
+    """Official freezes whose Eastern date is ``day``, with settlements where they exist."""
+    settled = load_settlements(root)
+    dates = {f"{r['sport']}-{r['espn_event_id']}": r["espn_query_date_et"] for r in load_slate(root)}
+    docs = sorted((o["doc"] for g, o in load_official(root).items() if dates.get(g) == day),
+                  key=lambda d: (d["start_utc"], d["game_id"]))
+    rows = ["| game | model | Ensemble | Kalshi | DK (Shin) | final | Ensemble Brier | market Brier |",
+            "|---|---|---|---|---|---|---|---|"]
+    done = []
+    for d in docs:
+        m, s = d["market_snapshot"], settled.get(d["game_id"])
+        tail = "not settled | — | — |"
+        if s:
+            done.append(s)
+            res, sc = s["result"], s["scores"]
+            bench = f"{sc['market']['brier']:.4f}" if "market" in sc else "—"
+            tail = (f"{d['away']} {res['away_score']:.0f}, {d['home']} {res['home_score']:.0f} | "
+                    f"{sc['r5_ensemble']['brier']:.4f} | {bench} |")
+        rows.append(f"| {SPORT_LABEL[d['sport']]} {d['away']} @ {d['home']} | {model_label(d)} | "
+                    f"{pct(d['p_home']['ensemble'])} | {pct((m.get('kalshi') or {}).get('p_home'))} | "
+                    f"{pct(m.get('dk_p_home_shin'))} | {tail}")
+    summary = json.loads((root / "scores" / "summary.json").read_text()) if done else {}
+    total = ""
+    if done and len(done) == summary["scored"]:
+        a = summary["scopes"]["ALL"]
+        e, k = a["rungs"]["r5_ensemble"], a["rungs"]["market"]
+        total = (f"\n**{len(done)} of {len(docs)} settled.** Ensemble Brier {e['brier']:.4f}, "
+                 f"log-loss {e['log_loss']:.4f}. Market Brier {k['brier']:.4f}, log-loss {k['log_loss']:.4f}. "
+                 "A sample this small cannot show skill either way.\n")
+    tags = "\n".join(f"- `freeze/{d['game_id']}` frozen {d['frozen_at_utc'][:19]}Z" for d in docs)
+    return (f"# Official freezes, {day}\n\nUp: {link(HOME)} · Related: "
+            f"{link('ADRs/ADR-003 Atomic Freeze & Git Tag Provenance')}, {link('Blindspots/Registry')}\n\n"
+            "Home win probability as frozen, then the result scored from the tagged bytes.\n\n" + "\n".join(rows) + "\n"
+            + total + f"\n## Tags\n\n{tags}\n", len(docs), len(done))
 
 
 def pct(x: float | None) -> str:
@@ -272,17 +338,31 @@ def build_notes(root: Path) -> dict[str, str]:
          "written at T-10 min before each start.\n\n"
          "Home win probability.\n\n" + "\n".join(lines) + "\n\n## Preview files\n\n" + "\n".join(receipts) + "\n")
 
+    prod = "Backtests/2026-12-23-Production-Models"
+    notes[f"{prod}.md"] = frontmatter(
+        title='"Production models by sport"', type="backtest", date="2026-12-23", tags=["backtest", "holiday-gauntlet"],
+    ) + production_note(root)
+    slates = []
+    dates = {f"{r['sport']}-{r['espn_event_id']}": r["espn_query_date_et"] for r in load_slate(root)}
+    for day in sorted({dates[g] for g in load_official(root) if g in dates}):
+        body, n, done = freeze_note(root, day)
+        slates.append(f"Slates/{day}-Official-Freezes")
+        notes[f"{slates[-1]}.md"] = frontmatter(
+            title=f'"Official freezes, {day}"', type="slate", date=day, mode="OFFICIAL", games=n, settled=done,
+            tags=["slate", "freeze", "settlement", "holiday-gauntlet"]) + body
+
     idx = [f"- {link('ADRs/' + n)}" for n in ADRS]
     notes[f"{HOME}.md"] = frontmatter(
         title='"Holiday Gauntlet Home"', type="index", generated=generated, tags=["holiday-gauntlet", "index"],
     ) + ("# Holiday Gauntlet Home\n\n"
-         "Receipted, zero-leakage, multi-sport forecasting benchmark: NFL, NBA and CFP bowls, "
-         "Dec 25 2026 - Jan 5 2027.\n\n"
+         "Receipted, zero-leakage, multi-sport forecasting benchmark: NFL, NBA, CFP bowls and "
+         "NCAA D-I men's basketball, Dec 23 2026 - Jan 5 2027.\n\n"
          "- Live console: [astonmadeit.github.io/holiday-gauntlet](https://astonmadeit.github.io/holiday-gauntlet/)\n"
          "- Code: [AstonMadeIt/holiday-gauntlet](https://github.com/AstonMadeIt/holiday-gauntlet)\n"
          "- Telemetry: `logs/runs.jsonl` · Dashboard data: `site/data/dashboard.json`\n\n"
          "## Decisions\n\n" + "\n".join(idx) + "\n\n"
-         f"## Evidence\n\n- {link(bt)} ({total:,} historical games)\n- {link(sl)}\n"
+         f"## Evidence\n\n- {link(bt)} ({total:,} historical games)\n- {link(prod)}\n- {link(sl)}\n"
+         + "".join(f"- {link(x)}\n" for x in slates) +
          f"- {link('Blindspots/Registry')}\n\n"
          "## Folders\n\n- `ADRs/` architecture decision records\n- `Backtests/` walk-forward evaluations\n"
          "- `Slates/` per-day slate notes\n- `Blindspots/` registry and proposals\n"

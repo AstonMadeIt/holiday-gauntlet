@@ -21,12 +21,14 @@ from src import dq, ladder, ladder_v2, ortho, paths
 from src.features import build_features, load_games, with_outcomes
 from src.features_v2 import build_v2, contract, load_conferences, load_stats, v2_columns
 from src.ladder import brier, ece, log_loss
-from src.team_xref import SPORTS, Sport
+from src.team_xref import Sport
 from src.telemetry import RunLogger, code_sha256, sha256_bytes
 
 BASE = paths.ARTIFACTS / "backtest"
 OUT = BASE / "v2"
 V1 = "v1_baseline"
+SPORTS: tuple[Sport, ...] = ("nfl", "nba", "cfb")
+"""NCAAM has its own pre-registration and runner: ``src.ablation_ncaam``."""
 V1_RUNGS = ("home", "elo", "ridge", "catboost", "xgboost", "ensemble")
 COMPARISONS: tuple[tuple[str, str, str], ...] = (
     ("v2b_full", V1, "PRIMARY: everything in v2"),

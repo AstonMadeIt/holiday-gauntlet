@@ -30,6 +30,7 @@ Any failure → exclude the game from scoring, mark verification FAIL, report as
 
 ### 2b. Run the scorer
 ```bash
+uv run --locked python -m src.score_v2 --fetch    # reads ESPN finals for every freeze, saves scores/results.csv
 uv run --locked python -m src.score_v2 --results scores/results.csv   # CSV/JSON: game_id, home_score, away_score[, status]
 ```
 `src/score_v2.py` performs the verification above itself and writes `scores/settlements.jsonl` and `scores/summary.json`.
@@ -56,7 +57,7 @@ python3 -m json.tool site/data/dashboard.json > /dev/null
 node --check site/app.js
 uv run --locked pytest -q
 ```
-Spot-check: scored game count equals verified settled tagged receipts; market benchmark BSS displays as reference 0; no DRY-RUN blocks shown once live scores exist.
+Spot-check: scored game count equals verified settled tagged receipts; market benchmark BSS displays as reference 0; live results appear in the Live Scorecard, while the ladder stays labelled as backtest.
 
 ### 6. Commit (publishing only if authorized)
 Commit scores and site outputs with a message listing games settled. Never touch `freeze/`.

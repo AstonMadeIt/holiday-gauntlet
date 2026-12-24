@@ -26,7 +26,7 @@ console.log("bss svg:", await ev("document.querySelectorAll('#bss-chart svg').le
 console.log("runs rows:", await ev("document.querySelectorAll('#runs-table tbody tr').length"));
 console.log("kpis:", await ev("document.querySelectorAll('.kpi').length"));
 console.log("telemetry:", await ev("[...document.querySelectorAll('.tm dd')].map(d=>d.textContent).join(' | ')"));
-for (const sp of ["NFL","NBA","CFP","ALL"]) {
+for (const sp of ["NFL","NBA","CFP","NCAAM","ALL"]) {
   await ev("document.querySelector('#sport-switcher [data-sport="+sp+"]').click()"); await sleep(150);
   console.log(sp, await ev("document.getElementById('scope-meta').textContent"), "| ladder:", await ev("document.querySelectorAll('#ladder-table tbody tr').length"), "| svgs:", await ev("document.querySelectorAll('.chart svg').length"));
 }

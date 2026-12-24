@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from datetime import UTC, date, datetime
 
+import httpx
 import pytest
 from conftest import needs_feeds
 
@@ -82,7 +83,7 @@ def test_crosswalk_pairs(sport, espn, kalshi, stats):
 
 
 def test_crosswalk_is_complete_and_bijective():
-    assert {s: len(TEAMS[s]) for s in SPORTS} == {"nfl": 32, "nba": 30, "cfb": 138}
+    assert {s: len(TEAMS[s]) for s in SPORTS} == {"nfl": 32, "nba": 30, "cfb": 138, "ncaam": 365}
     for sport in SPORTS:
         for team in TEAMS[sport]:
             assert by_key(sport, team.key) is team
@@ -143,6 +144,39 @@ def test_empty_kalshi_book_uses_last_trade_but_is_not_the_benchmark():
 
 def test_in_play_games_are_never_snapshotted():
     assert _snap(_board(state="in")) == []
+
+
+def _hoops_board(*games):
+    pre = {"type": {"state": "pre"}}
+    return {"events": [{"id": str(i), "date": "2026-12-29T01:00Z", "status": pre, "competitions": [
+        {"neutralSite": False, "odds": [], "competitors": [
+            {"homeAway": s, "id": t, "team": {"id": t, **({"conferenceId": c} if c else {})}}
+            for s, (t, c) in zip(("home", "away"), g, strict=True)]}]} for i, g in enumerate(games)]}
+
+
+def test_ncaam_matches_kalshi_and_skips_lower_division_opponents():
+    event = "KXNCAAMBGAME-26DEC28CORWASH"
+    markets = [{"event_ticker": event, "ticker": f"{event}-{c}", "yes_bid_dollars": b, "yes_ask_dollars": a}
+               for c, b, a in (("COR", "0.10", "0.12"), ("WASH", "0.88", "0.90"))]
+    board = _hoops_board((("264", "7"), ("172", "12")), (("2172", "10"), ("99999", None)))
+    snaps = mk.snapshot_games("ncaam", board, {"markets": markets}, T0, T0, "test")
+    assert [s.game_uid for s in snaps] == ["ncaam-0"] and snaps[0].p_home_devig == pytest.approx(0.89)
+    with pytest.raises(UnknownTeamError):  # a D-I team missing from the crosswalk is an error, never a silent skip
+        mk.snapshot_games("ncaam", _hoops_board((("264", "7"), ("99999", "12"))), {"markets": []}, T0, T0, "test")
+
+
+def test_kalshi_outage_stops_official_snapshots_but_not_dry_runs():
+    def reply(request):
+        if "kalshi" in request.url.host:
+            return httpx.Response(403, json={"error": {"code": "ip_blocked"}})
+        assert request.url.params["groups"] == "50"
+        return httpx.Response(200, json=_hoops_board((("264", "7"), ("172", "12"))))
+
+    client = httpx.Client(transport=httpx.MockTransport(reply))
+    with pytest.raises(httpx.HTTPStatusError):
+        mk.live_snapshots("2026-12-28", ("ncaam",), client)
+    snap, = mk.live_snapshots("2026-12-28", ("ncaam",), client, require_kalshi=False)
+    assert snap.source == "live_kalshi_unavailable:403" and snap.kalshi is None and snap.p_home_devig is None
 
 
 def test_payload_hash_tracks_content():

@@ -28,7 +28,7 @@ Any failure → audit FAIL.
 
 ### 2. Schema contract
 - Required columns present with expected types for games, features, market snapshots, receipts.
-- Keys non-null; `game_id` unique; `start_utc` parseable UTC; sport ∈ {NFL, NBA, CFP}.
+- Keys non-null; `game_id` unique; `start_utc` parseable UTC; sport ∈ {NFL, NBA, CFP, NCAAM}.
 - Probabilities finite and in (0, 1); counts reconcile: slate rows == scheduled games per sport.
 
 ### 3. Team crosswalk

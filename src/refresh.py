@@ -1,6 +1,6 @@
 """Refresh current-season results from free public sources before a freeze.
 
-sportsdataverse-data republishes NBA and CFB files each morning; nflverse updates after each game.
+sportsdataverse-data republishes NBA, CFB and NCAAM files each morning; nflverse updates after each game.
 Files are validated as Parquet and swapped in atomically, so a failed download never damages good
 data. Point ``GAUNTLET_HIST`` at the target directory to use it for features.
 """
@@ -24,6 +24,8 @@ SOURCES: dict[str, str] = {
     "nba_team_box_2027.parquet": f"{_SDV}/espn_nba_team_boxscores/team_box_2027.parquet",
     "cfb_schedules_2026.parquet": f"{_SDV}/cfb_schedules/cfb_schedules_2026.parquet",
     "team_box_2026.parquet": f"{_SDV}/espn_cfb_team_box/team_box_2026.parquet",
+    "mbb_schedule_2027.parquet": f"{_SDV}/espn_mens_college_basketball_schedules/mbb_schedule_2027.parquet",
+    "mbb_team_box_2027.parquet": f"{_SDV}/espn_mens_college_basketball_team_boxscores/team_box_2027.parquet",
 }
 NFL_URL = "https://github.com/nflverse/nfldata/raw/master/data/games.csv"
 

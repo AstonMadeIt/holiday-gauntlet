@@ -33,7 +33,7 @@ git tag -l 'freeze/*'
 ### 2. Refresh inputs (point-in-time)
 - Refresh current-season results: `uv run --locked python -m src.refresh` (official freezes halt if an earlier game has no result).
 - Pull the day's ESPN scoreboard per sport with single-day `?dates=YYYYMMDD` (date-range queries return 400).
-- Pull Kalshi public markets for `KXNFLGAME`, `KXNBAGAME`, `KXNCAAFGAME`; map teams through `team_xref` (WSH→WAS, JAX→JAC, GS→GSW, NY→NYK, SA→SAS, …).
+- Pull Kalshi public markets for `KXNFLGAME`, `KXNBAGAME`, `KXNCAAFGAME`, `KXNCAAMBGAME`; map teams through `team_xref` (WSH→WAS, JAX→JAC, GS→GSW, NY→NYK, SA→SAS, …).
 - Persist raw snapshots with capture timestamps under `data/raw/`.
 - Build PIT features with cutoff = now; confirm `feature_as_of_utc < start_utc`.
 

@@ -14,6 +14,19 @@ same 8,153 out-of-sample games as v1, and v1 was rerun and reproduced to within 
 | Beats the market | no | no | no |
 | Adds information to the market | not detected | not detected | not detected |
 
+## Production status (decided Dec 23, 2026)
+
+| sport | freezes with | v2b_full is |
+|---|---|---|
+| CFB | **v2b_full** | promoted |
+| NCAAM | **v2b_full** | promoted; see [v2/NCAAM_TABLES.md](v2/NCAAM_TABLES.md) |
+| NBA | v1 | a shadow challenger: reported, never frozen as the official model |
+| NFL | v1 | not promoted |
+
+The NBA result passed the rule, but the gain faded to -0.00023 [-0.00181, +0.00141] over the latest two seasons, so v1 stays
+the default. The policy lives in `src/production.py` and every new receipt records the version it used. The eight Dec 23
+freezes were made with v1 in both NBA and CFB, and are scored as v1.
+
 ## Ensembles
 
 ECE is calibration error. BSS and the last column use priced games only (NBA 4,400, CFB 2,303, NFL 1,358).

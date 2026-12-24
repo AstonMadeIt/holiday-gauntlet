@@ -1,7 +1,8 @@
 # Holiday Gauntlet
 
 **Receipted, zero-leakage, multi-sport forecasting benchmark for the 2026 holiday slate.**
-NFL · NBA · CFP / bowl games, **Dec 25, 2026 → Jan 5, 2027** (147 scheduled games: NFL 31, NBA 92, CFB bowls 24).
+NFL · NBA · CFP / bowl games · NCAA D-I men's basketball, **Dec 23, 2026 → Jan 5, 2027** (618 scheduled games:
+NFL 32, NBA 107, CFB bowls 30, NCAAM 449, of which 379 are D-I against D-I and modelled).
 
 Live console: **https://astonmadeit.github.io/holiday-gauntlet/**
 
@@ -12,12 +13,41 @@ never a feature.
 
 ## Status (Dec 23, 2026)
 
-- Walk-forward backtest complete on **8,153 historical games** (below).
-- Dry-run previews generated for Christmas Day (8 games) and Dec 26 (15 games), labelled `DRY_RUN_PREVIEW`.
-- **No official freezes yet.** The first official freeze is due before the first Christmas Day hard stop
-  (NBA SA @ NY, 10:50 AM CT / 11:50 AM ET on Dec 25).
+- Walk-forward backtests complete on **27,620 historical games** in four sports (below).
+- **8 official freezes** published for Dec 23 (7 NBA, 1 CFB bowl), all made with v1 before the v2 promotion. Settled
+  results are in [`scores/`](scores/) and on the console.
+- CFB and NCAAM freeze with v2b_full from Dec 24. Dry-run previews are labelled `DRY_RUN_PREVIEW`.
 
-## Walk-forward baseline (out of sample, vs historical closing lines)
+## Production models
+
+Each sport freezes with the version that earned it under rules registered before the backtest ran
+([`V2_PREREG.md`](artifacts/backtest/V2_PREREG.md), [`NCAAM_PREREG.md`](artifacts/backtest/NCAAM_PREREG.md)). Every
+receipt records its `model_version`. Ensembles, walk-forward and out of sample:
+
+| Sport | Version | Role | Games | Brier | Log-loss | ECE | BSS vs market |
+|---|---|---|---|---|---|---|---|
+| NFL | **v1** | production | 1,358 | .2204 | .6304 | .0249 | −4.84% |
+| NFL | v2b_full | not promoted | 1,358 | .2202 | .6303 | .0210 | −4.74% |
+| NBA | **v1** | production | 4,400 | .2122 | .6124 | .0205 | −5.97% |
+| NBA | v2b_full | shadow challenger | 4,400 | .2108 | .6093 | .0201 | −5.30% |
+| CFB | v1 | replaced | 2,395 | .1918 | .5643 | .0186 | −8.17% |
+| CFB | **v2b_full** | production | 2,395 | .1839 | .5429 | .0262 | −4.06% |
+| NCAAM | v1 | replaced | 19,467 | .1830 | .5415 | .0143 | −6.28% |
+| NCAAM | **v2b_full** | production | 19,467 | .1770 | .5233 | .0161 | −2.87% |
+
+- **v2b_full** predicts the margin, then converts it to a probability. It adds opponent-adjusted ratings (CFB: SRS with
+  conference and division priors; NCAAM: SRS, KenPom-style efficiency and tempo, Four Factors and venue splits).
+- **NFL stays on v1**: v2b_full failed the rule (−0.00022 Brier, 95% CI −0.00194 to +0.00158).
+- **NBA stays on v1**: v2b_full passed narrowly, but the gain faded over the latest two seasons. It is reported as a
+  shadow challenger and is never frozen as the official model.
+- **CFB caveat**: most of the gain is early-season, and calibration error rose. Expect less in bowls.
+- NCAAM covers D-I against D-I only. Holiday games against lower-division teams are listed as `OUT_OF_SCOPE`, because
+  the backtest never scored such games.
+
+**No model beats the closing market.** Full tables: [`V2_ABLATION.md`](artifacts/backtest/V2_ABLATION.md),
+[`NCAAM_TABLES.md`](artifacts/backtest/v2/NCAAM_TABLES.md).
+
+## v1 walk-forward baseline (out of sample, vs historical closing lines)
 
 | Rung | NBA (4,400) Brier / log-loss / BSS | CFB (2,395) Brier / log-loss / BSS | NFL (1,358) Brier / log-loss / BSS |
 |---|---|---|---|
@@ -55,9 +85,10 @@ re-downloadable); `uv run --locked python -m src.refresh` fetches current-season
 | PIT features | `src.features` | feature rows with `as_of_utc = start_utc − 10 min` |
 | Market snapshots | `src.market` | Kalshi mid / DraftKings, de-vigged, read-only |
 | DQ gates | `src.dq` | DuckDB contracts; FAIL halts the freeze |
-| Model ladder | `src.ladder` | Home → Elo → Ridge → CatBoost → XGBoost → Ensemble |
+| Model ladder | `src.ladder` (v1), `src.ladder_v2` (v2b_full) | Home → Elo → Ridge → CatBoost → XGBoost → Ensemble |
+| Model policy | `src.production` | version per sport, and `artifacts/backtest/production/` |
 | Freeze | `src.freeze_v2` | `freeze/<game_id>.json` + `.receipt.json` (official) or `artifacts/dry_run/…` |
-| Settle & score | `src.score_v2` | `scores/settlements.jsonl`, `scores/summary.json` from tagged bytes only |
+| Settle & score | `src.score_v2` | `scores/settlements.jsonl`, `scores/summary.json` from tagged bytes only (`--fetch` reads ESPN finals) |
 | Site | `src.build_site` | `site/` + `site/data/dashboard.json` |
 | Vault | `src.vault_sync_v2` | `vault/` Obsidian cluster |
 
@@ -93,6 +124,8 @@ vault/
     ADR-004 Deterministic Math vs Bounded Post-Game Agent.md
   Backtests/2026-12-23-Walk-Forward-Baseline.md
   Blindspots/Registry.md
+  Backtests/2026-12-23-Production-Models.md
+  Slates/2026-12-23-Official-Freezes.md
   Slates/2026-12-25-Christmas-Preview.md
 ```
 
@@ -101,6 +134,6 @@ contain `.obsidian/`). Notes carry a `<!-- gauntlet-sync:<sha256> -->` marker; h
 
 ## Data sources (free, no API keys)
 
-nflverse (`data/nfl_games.csv`), sportsdataverse-data release Parquet files (NBA, CFB), ESPN public scoreboards
-(DraftKings moneylines pre-game), Kalshi public market data (`KXNFLGAME`, `KXNBAGAME`, `KXNCAAFGAME`).
+nflverse (`data/nfl_games.csv`), sportsdataverse-data release Parquet files (NBA, CFB, NCAAM), ESPN public scoreboards
+(DraftKings moneylines pre-game), Kalshi public market data (`KXNFLGAME`, `KXNBAGAME`, `KXNCAAFGAME`, `KXNCAAMBGAME`).
 Historical closing lines are used only as the backtest benchmark.

@@ -31,6 +31,7 @@ from src.features import CONFIG, FEATURE_COLUMNS, assert_feature_columns
 from src.features_v2 import EFFICIENCY_COLUMNS, MRE_COLUMNS, NCAAM_FACTORS, NCAAM_RATINGS, v2_columns
 from src.ladder import Array, Calibrator, _clip, brier, trainable
 from src.team_xref import Sport
+from src.telemetry import canonical_json, code_sha256, sha256_bytes
 
 LEARNERS = ("ridge", "catboost", "xgboost")
 HESSIAN_RATIO = 4.0
@@ -117,44 +118,112 @@ def _x(frame: pl.DataFrame, arm: Arm) -> Array:
     return frame.select(arm.columns).to_numpy().astype(float)
 
 
-def fit_predict(train: pl.DataFrame, block: pl.DataFrame, sport: Sport, arm: Arm) -> dict[str, Array]:
-    """Fit one arm on finished games and predict a block. ``block`` contributes features only."""
+@dataclass
+class FittedArm:
+    """One arm fitted on finished games. ``predict`` has the same rung names as the v1 ladder, for freezes."""
+
+    sport: Sport
+    arm: Arm
+    home_rate: float
+    neutral_rate: float
+    models: dict[str, Any]
+    links: dict[str, MarginLink | Calibrator | None]
+    weights: dict[str, float]
+    n_train: int
+    train_end: str
+    train_sha256: str
+
+    @property
+    def model_version(self) -> str:
+        return self.arm.name
+
+    @property
+    def target(self) -> str:
+        return self.arm.target
+
+    @property
+    def columns(self) -> tuple[str, ...]:
+        return self.arm.columns
+
+    @property
+    def calibration(self) -> dict[str, str]:
+        return {r: "margin_logistic" if isinstance(k, MarginLink) else k.method if k else "identity"
+                for r, k in zip(ladder.BLENDED, self.links.values(), strict=True)}
+
+    @property
+    def version(self) -> str:
+        """Identifies code, parameters and training rows; the same inputs give the same version."""
+        return f"ladder-{self.sport}-{self.arm.name}-" + sha256_bytes(canonical_json(
+            {"params": [ladder.PARAMS, margin_params()], "features": self.columns, "winsor": WINSOR[self.sport],
+             "train": self.train_sha256, "code": code_sha256()}))[:16]
+
+    def arm_predict(self, block: pl.DataFrame) -> dict[str, Array]:
+        """Probabilities under the arm's own rung names, exactly as scored in the ablation."""
+        x, rating = _x(block, self.arm), block[self.arm.elo].to_numpy()
+        elo_name, *names = self.arm.rungs[:4]
+        link = self.links[elo_name]
+        out = {elo_name: _clip(rating) if link is None else link(rating)}
+        normal: dict[str, Array] = {}
+        for name in names:
+            raw, link = _raw(self.models[name], x, self.arm.target), self.links[name]
+            out[name] = _clip(raw) if link is None else link(raw)
+            if isinstance(link, MarginLink):
+                normal[name] = link.normal(raw)
+        out["ensemble"] = _clip(np.sum([w * out[n] for n, w in self.weights.items()], axis=0))
+        if self.arm.target == "margin":
+            out["ensemble_normal"] = _clip(np.sum([w * normal.get(n, out[n]) for n, w in self.weights.items()], axis=0))
+        return out
+
+    def predict(self, frame: pl.DataFrame) -> dict[str, Array]:
+        scored = self.arm_predict(frame)
+        out = {"home": np.where(frame["neutral"].to_numpy() > 0, self.neutral_rate, self.home_rate)}
+        out |= {r: scored[n] for r, n in zip(ladder.BLENDED, self.arm.rungs, strict=False)}
+        return out | {"ensemble": scored["ensemble"]}
+
+
+def fit_arm(train: pl.DataFrame, sport: Sport, arm: Arm) -> FittedArm:
+    """Fit one arm on ``train``, which must hold only games finished before the prediction time."""
     train = trainable(train)
-    x, x_new = _x(train, arm), _x(block, arm)
+    x = _x(train, arm)
     y, margin = train["home_win"].to_numpy().astype(float), train["home_margin"].to_numpy().astype(float)
     target = y if arm.target == "win" else np.clip(margin, -WINSOR[sport], WINSOR[sport])
     folds = list(TimeSeriesSplit(n_splits=4).split(x))
     held = np.concatenate([v for _, v in folds])
     truth = y[held]
     elo_name, *names = arm.rungs[:4]
-    out: dict[str, Array] = {}
+    links: dict[str, MarginLink | Calibrator | None] = {elo_name: None}
     score: dict[str, float] = {}
-    normal: dict[str, Array] = {}
+    models: dict[str, Any] = {}
 
-    rating, rating_new = train[arm.elo].to_numpy(), block[arm.elo].to_numpy()
+    rating = train[arm.elo].to_numpy()
     if arm.elo == "elo_prob":
-        out[elo_name], score[elo_name] = _clip(rating_new), brier(rating[held], truth)
+        score[elo_name] = brier(rating[held], truth)
     else:  # the rating is itself a point-in-time prediction, so every training row is out of sample
-        link = MarginLink(rating, y, margin)
-        out[elo_name], score[elo_name] = link(rating_new), brier(link(rating[held]), truth)
+        link = links[elo_name] = MarginLink(rating, y, margin)
+        score[elo_name] = brier(link(rating[held]), truth)
     for learner, name in zip(LEARNERS, names, strict=True):
         oof = np.concatenate([_raw(_learner(learner, arm.target).fit(x[a], target[a]), x[b], arm.target)
                               for a, b in folds])
-        new = _raw(_learner(learner, arm.target).fit(x, target), x_new, arm.target)
+        models[name] = _learner(learner, arm.target).fit(x, target)
         if arm.target == "margin":
-            link = MarginLink(oof, truth, margin[held])
-            out[name], score[name], normal[name] = link(new), brier(link(oof), truth), link.normal(new)
+            link = links[name] = MarginLink(oof, truth, margin[held])
+            score[name] = brier(link(oof), truth)
         elif learner == "ridge":  # v1 leaves the logistic rung uncalibrated
-            out[name], score[name] = _clip(new), brier(oof, truth)
+            links[name], score[name] = None, brier(oof, truth)
         else:
-            cal = Calibrator().fit(oof, truth)
-            out[name], score[name] = cal(new), brier(cal(oof), truth)
+            cal = links[name] = Calibrator().fit(oof, truth)
+            score[name] = brier(cal(oof), truth)
     total = sum(1.0 / s for s in score.values())
-    weight = {n: 1.0 / s / total for n, s in score.items()}
-    out["ensemble"] = _clip(np.sum([weight[n] * out[n] for n in weight], axis=0))
-    if arm.target == "margin":
-        out["ensemble_normal"] = _clip(np.sum([weight[n] * normal.get(n, out[n]) for n in weight], axis=0))
-    return out
+    fingerprint = train.select("game_uid", "home_win", "home_margin", "as_of_utc",
+                               *dict.fromkeys((arm.elo, *arm.columns)))
+    return FittedArm(sport, arm, *ladder.home_rates(y, train["neutral"].to_numpy() > 0), models, links,
+                     {n: 1.0 / s / total for n, s in score.items()}, len(y), str(train["completed_at"].max()),
+                     sha256_bytes(fingerprint.write_csv().encode()))
+
+
+def fit_predict(train: pl.DataFrame, block: pl.DataFrame, sport: Sport, arm: Arm) -> dict[str, Array]:
+    """Fit one arm on finished games and predict a block. ``block`` contributes features only."""
+    return fit_arm(train, sport, arm).arm_predict(block)
 
 
 def blocks(table: pl.DataFrame, sport: Sport) -> list[tuple[pl.DataFrame, pl.DataFrame]]:

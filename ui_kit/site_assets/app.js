@@ -5,7 +5,7 @@
   "use strict";
 
   var DATA_URL = "data/dashboard.json";
-  var SPORTS = ["ALL", "NFL", "NBA", "CFP"];
+  var SPORTS = ["ALL", "NFL", "NBA", "CFP", "NCAAM"];
   var SERIES_VARS = { r0_home: "--s0", r1_elo: "--s1", r2_ridge: "--s2", r3_catboost: "--s3", r4_xgboost: "--s4", r5_ensemble: "--s5", market: "--market" };
   var TZ = { CT: "America/Chicago", ET: "America/New_York" };
 
@@ -103,7 +103,7 @@
 
   function boot() {
     $("load-state").hidden = true;
-    ["kpis", "ladder-panel", "bss-panel", "rel-panel", "slate-panel", "runs-panel"].forEach(function (id) { $(id).hidden = false; });
+    ["kpis", "models-panel", "ladder-panel", "bss-panel", "rel-panel", "slate-panel", "runs-panel"].forEach(function (id) { $(id).hidden = false; });
     var d = state.data;
     if (d.window && d.window.label) $("window-label").textContent = d.window.label;
     $("foot-schema").textContent = (d.schema_version || "") + (d.generated_at_utc ? " · generated " + d.generated_at_utc : "");
@@ -122,8 +122,8 @@
     }
     // URL hash: #sport=NBA&game=<id>
     var hash = parseHash();
-    if (hash.sport && SPORTS.indexOf(hash.sport) >= 0) state.sport = hash.sport;
     bindControls();
+    if (hash.sport && SPORTS.indexOf(hash.sport) >= 0) markSport(hash.sport);
     renderTelemetry();
     setInterval(renderCountdown, 1000);
     renderAll();
@@ -163,17 +163,20 @@
     window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (state.data) renderCharts(); }, 120); });
   }
 
-  function setSport(sp) {
+  function markSport(sp) {
     state.sport = sp;
     Array.prototype.forEach.call($("sport-switcher").querySelectorAll("button"), function (x) {
       x.setAttribute("aria-selected", String(x.getAttribute("data-sport") === sp));
     });
-    renderAll();
   }
+
+  function setSport(sp) { markSport(sp); renderAll(); }
 
   function renderAll() {
     renderScopeMeta();
     renderKpis();
+    renderLive();
+    renderModels();
     renderLadder();
     renderCharts();
     renderSlate();
@@ -253,7 +256,7 @@
     var c = { PENDING: 0, FROZEN: 0, SETTLED: 0 };
     gs.forEach(function (g) { c[g.status] = (c[g.status] || 0) + 1; });
     $("scope-meta").textContent = (state.sport === "ALL" ? "ALL SPORTS" : state.sport) + " · " + gs.length + " games · " +
-      (c.PENDING || 0) + " pending · " + (c.FROZEN || 0) + " frozen · " + (c.SETTLED || 0) + " settled";
+      (c.PENDING || 0) + " pending · " + (c.FROZEN || 0) + " frozen · " + (c.SETTLED || 0) + " settled" + (c.OUT_OF_SCOPE ? " · " + c.OUT_OF_SCOPE + " not modelled (non-D-I opponent)" : "");
   }
 
   // ---------- KPIs ----------
@@ -294,6 +297,56 @@
         el("div", { class: "v " + (it[3] || ""), text: it[1] }),
         el("div", { class: "s", text: it[2] }),
       ]));
+    });
+  }
+
+  // ---------- Live scorecard ----------
+  function brierTd(x) { return el("td", { class: "num", text: fmt(x && x.brier) }); }
+  function renderLive() {
+    var live = state.data.live;
+    var games = live ? live.games.filter(function (g) { return state.sport === "ALL" || g.sport === state.sport; }) : [];
+    $("live-panel").hidden = !games.length;
+    if (!games.length) return;
+    var tb = $("live-table").querySelector("tbody"); clear(tb);
+    games.forEach(function (g) {
+      tb.appendChild(el("tr", {}, [
+        el("td", {}, [el("span", { class: "sport-chip", text: g.sport })]),
+        el("td", { text: g.away + " " + g.away_score + " – " + g.home_score + " " + g.home }),
+        el("td", { class: "muted", text: g.model_version }),
+        el("td", { class: "num", text: fmt(g.ensemble.p_home, 3) }),
+        el("td", { class: "num", text: fmt(g.market && g.market.p_home, 3) }),
+        brierTd(g.ensemble), brierTd(g.market), brierTd(g.books.kalshi), brierTd(g.books.draftkings),
+      ]));
+    });
+    var s = live.scopes[state.sport];
+    tb.appendChild(el("tr", { class: "champion" }, [
+      el("td", { colspan: "5", text: "Mean of " + s.games + " settled game" + (s.games === 1 ? "" : "s") }),
+      brierTd(s.ensemble), brierTd(s.market), brierTd(s.books.kalshi), brierTd(s.books.draftkings),
+    ]));
+    $("live-note").textContent = s.games + " settled · log-loss " + fmt(s.ensemble.log_loss) + " vs market " + fmt(s.market && s.market.log_loss);
+    $("live-foot").textContent = live.note;
+  }
+
+  // ---------- Production models ----------
+  function renderModels() {
+    var tb = $("models-table").querySelector("tbody"); clear(tb);
+    (state.data.models || []).filter(function (c) { return state.sport === "ALL" || c.sport === state.sport; }).forEach(function (c) {
+      var others = ["v1", "v2b_full"].filter(function (v) { return v !== c.production; });
+      [c.production].concat(others, ["market"]).forEach(function (v, i) {
+        var m = c[v], prod = v === c.production, bench = v === "market";
+        var role = prod ? "PRODUCTION" : bench ? "BENCHMARK" : v === c.shadow ? "SHADOW CHALLENGER" : v === "v1" ? "REPLACED" : "NOT PROMOTED";
+        var tr = el("tr", { class: prod ? "champion" : bench ? "benchmark" : "", title: c.reason });
+        tr.appendChild(el("td", {}, i === 0 ? [el("span", { class: "sport-chip", text: c.sport })] : []));
+        tr.appendChild(el("td", { text: bench ? "Closing market" : v }));
+        tr.appendChild(el("td", {}, [el("span", { class: prod ? "badge SETTLED" : "badge", text: role })]));
+        tr.appendChild(el("td", { class: "num", text: (bench ? c.games_with_market : c.games).toLocaleString("en-US") }));
+        tr.appendChild(el("td", { class: "num", text: fmt(m.brier) }));
+        tr.appendChild(el("td", { class: "num", text: fmt(m.log_loss) }));
+        tr.appendChild(el("td", { class: "num", text: fmt(m.ece) }));
+        tr.appendChild(el("td", { class: "num " + (bench ? "muted" : signClass(m.bss)), text: bench ? "0 (ref)" : fmtSigned(m.bss, 2, true) }));
+        tr.appendChild(el("td", { class: "num muted", text: v === "v2b_full" ? fmtSigned(c.v2b_minus_v1_brier, 5) + "  [" + fmtSigned(c.ci95[0], 5) + ", " + fmtSigned(c.ci95[1], 5) + "]" : "" }));
+        tb.appendChild(tr);
+      });
     });
   }
 
@@ -607,7 +660,7 @@
       });
       if (!(g.blindspots || []).length) bs.appendChild(el("span", { class: "dim", text: "—" }));
       tr.appendChild(bs);
-      var stTd = el("td", {}, [el("span", { class: "badge " + g.status, text: g.status })]);
+      var stTd = el("td", {}, [el("span", { class: "badge " + g.status, text: g.status.replace(/_/g, " "), title: g.status === "OUT_OF_SCOPE" ? "Opponent is not a D-I team. Such games were never scored in the backtest, so they are not frozen." : null })]);
       if (g.status === "SETTLED" && g.result) {
         stTd.appendChild(el("span", { class: "muted", text: "  " + (isNum(g.result.home_score) ? g.result.away_score + "–" + g.result.home_score : (g.result.home_win ? "H" : "A")) }));
       }
@@ -705,6 +758,7 @@
       ["champion P(home)", fmt(g.champion_p_home) + (g.preview ? "  (dry-run preview)" : "")],
       ["market P(home)", fmt(g.market_p_home) + (g.market_source ? "  (" + g.market_source + ")" : "")],
       ["edge", fmtSigned(g.edge, 4)],
+      ["model version", g.model_version || "not modelled"],
       ["result", g.result ? JSON.stringify(g.result) : undefined],
     ]));
     body.appendChild(sum);
@@ -731,7 +785,9 @@
     var st = parseUtc(rc.start_utc || g.start_utc);
     var asOfOk = asOf && st ? asOf.getTime() < st.getTime() : (typeof v.as_of_before_start === "boolean" ? v.as_of_before_start : null);
     var prov = el("section", { class: "dsec" }, [el("h3", { text: "Provenance" })]);
-    if (rc.state === "NOT_FROZEN" || !rc.sha256) {
+    if (g.modelled === false) {
+      prov.appendChild(el("div", { class: "callout", text: "Not modelled: one team is not in Division I. The backtest never scored such games, so this one will not be frozen." }));
+    } else if (rc.state === "NOT_FROZEN" || !rc.sha256) {
       prov.appendChild(el("div", { class: "callout", text: "Not frozen yet. The receipt is created atomically at T−10 min before start: freeze JSON written, committed, and Git-tagged. Checks below stay pending until then." }));
     } else if (rc.provenance_ok === true) {
       prov.appendChild(el("div", { class: "callout ok", text: "Receipt verified: tagged bytes match, and the freeze predates start." }));

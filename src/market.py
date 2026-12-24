@@ -42,7 +42,10 @@ from src.telemetry import canonical_json, sha256_bytes
 KALSHI_URL = "https://external-api.kalshi.com/trade-api/v2/markets"
 ESPN_URL = "https://site.api.espn.com/apis/site/v2/sports/{league}/scoreboard"
 ESPN_LEAGUE: dict[Sport, str] = {
-    "nfl": "football/nfl", "nba": "basketball/nba", "cfb": "football/college-football"}
+    "nfl": "football/nfl", "nba": "basketball/nba", "cfb": "football/college-football",
+    "ncaam": "basketball/mens-college-basketball"}
+ESPN_GROUPS: dict[Sport, int] = {"cfb": 80, "ncaam": 50}
+"""ESPN shows only ranked teams for college sports unless asked for the whole division."""
 MAX_KALSHI_SPREAD = 0.10
 
 
@@ -219,6 +222,8 @@ def snapshot_games(sport: Sport, scoreboard: dict[str, Any], kalshi: dict[str, A
         if event["status"]["type"].get("state") != "pre":
             continue
         comp = event["competitions"][0]
+        if sport == "ncaam" and not all(c.get("team", {}).get("conferenceId") for c in comp["competitors"]):
+            continue  # a lower-division opponent: such games update ratings but were never scored, so never frozen
         teams = {c["homeAway"]: lookup(sport, "espn_id", c["id"]) for c in comp["competitors"]}
         home, away = teams["home"].key, teams["away"].key
         start = datetime.fromisoformat(event["date"].replace("Z", "+00:00"))
@@ -253,27 +258,44 @@ def saved_snapshots(day: str, feeds: Path | None = None, sports: tuple[Sport, ..
     return out
 
 
-def live_snapshots(day: str, sports: tuple[Sport, ...] = SPORTS, client: httpx.Client | None = None
-                   ) -> list[MarketSnapshot]:
-    """Fetch current prices from the public ESPN and Kalshi endpoints. No credentials are used."""
+def _kalshi_markets(http: httpx.Client, sport: Sport) -> list[dict[str, Any]]:
+    markets: list[dict[str, Any]] = []
+    cursor = ""
+    while True:
+        page = http.get(KALSHI_URL, params={"series_ticker": SERIES[sport], "status": "open", "limit": 1000,
+                                            **({"cursor": cursor} if cursor else {})}).raise_for_status().json()
+        markets += page["markets"]
+        cursor = page.get("cursor") or ""
+        if not cursor:
+            return markets
+
+
+def live_snapshots(day: str, sports: tuple[Sport, ...] = SPORTS, client: httpx.Client | None = None,
+                   require_kalshi: bool = True) -> list[MarketSnapshot]:
+    """Fetch current prices from the public ESPN and Kalshi endpoints. No credentials are used.
+
+    A Kalshi outage raises unless ``require_kalshi`` is false, which only dry runs use. Those snapshots say so in
+    their ``source`` and hash the reason in place of the payload.
+    """
     http = client or httpx.Client(timeout=20)
     out: list[MarketSnapshot] = []
     try:
         for sport in sports:
             params: dict[str, Any] = {"dates": day.replace("-", ""), "limit": 300}
-            if sport == "cfb":
-                params["groups"] = 80
+            if sport in ESPN_GROUPS:
+                params["groups"] = ESPN_GROUPS[sport]
             at_espn = datetime.now(UTC)
             board = http.get(ESPN_URL.format(league=ESPN_LEAGUE[sport]), params=params).raise_for_status().json()
-            at_kalshi, markets, cursor = datetime.now(UTC), [], ""
-            while True:
-                page = http.get(KALSHI_URL, params={"series_ticker": SERIES[sport], "status": "open", "limit": 1000,
-                                                    **({"cursor": cursor} if cursor else {})}).raise_for_status().json()
-                markets += page["markets"]
-                cursor = page.get("cursor") or ""
-                if not cursor:
-                    break
-            out += snapshot_games(sport, board, {"markets": markets}, at_espn, at_kalshi, "live")
+            at_kalshi, source = datetime.now(UTC), "live"
+            payload: dict[str, Any]
+            try:
+                payload = {"markets": _kalshi_markets(http, sport)}
+            except httpx.HTTPError as exc:
+                if require_kalshi:
+                    raise
+                reason = str(exc.response.status_code) if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+                payload, source = {"markets": [], "unavailable": reason}, f"live_kalshi_unavailable:{reason}"
+            out += snapshot_games(sport, board, payload, at_espn, at_kalshi, source)
     finally:
         if client is None:
             http.close()

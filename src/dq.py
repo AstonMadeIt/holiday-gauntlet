@@ -60,8 +60,8 @@ _CORE = {"game_uid": "VARCHAR", "sport": "VARCHAR", "start_utc": TS, "as_of_utc"
 
 RUNGS = ("home", "elo", "ridge", "catboost", "xgboost", "ensemble")
 
-# Offensive efficiency units: NBA points per 100 possessions, CFB yards per play, NFL points.
-_EFF_RANGE = {"nba": (60.0, 180.0), "cfb": (0.0, 20.0), "nfl": (0.0, 80.0)}
+# Offensive efficiency units: NBA points per 100 possessions, CFB yards per play, NFL and NCAAM points.
+_EFF_RANGE = {"nba": (60.0, 180.0), "cfb": (0.0, 20.0), "nfl": (0.0, 80.0), "ncaam": (0.0, 200.0)}
 
 
 def games_contract(sport: str) -> Contract:

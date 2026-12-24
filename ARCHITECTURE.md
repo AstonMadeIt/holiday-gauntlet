@@ -121,7 +121,7 @@ Small samples are the norm early in the window. CIs are always displayed; no cla
 |---|---|---|
 | freeze `input_sha256` / `raw_sha256` | SHA-256 of the ESPN and Kalshi inputs used by each freeze | `src/freeze_v2.py` |
 | `data/hist/*.parquet`, `data/odds/*.parquet`, `data/nfl_games.csv` | Saved historical schedules, box scores and odds (local cache; `data/hist/` gitignored) | `src/refresh.py` |
-| `data/holiday_slate.csv` | Dec 25 2026 – Jan 5 2027 slate snapshot (147 games) | feed check |
+| `data/holiday_slate.csv` | Dec 23 2026 – Jan 5 2027 slate snapshot (618 games; `modelled` is false for the 70 NCAAM games against non-D-I teams) | feed check |
 | `artifacts/backtest/` | Walk-forward predictions (Parquet), metrics (JSON), `SUMMARY.md` | `src/ladder.py` |
 | `artifacts/dry_run/<date>/<run_id>/` | Dry-run preview freezes (`mode: dry_run`), never scored | `src/freeze_v2.py` |
 | `src/team_xref.py`, `src/_cfb_teams.py` | ESPN ↔ Kalshi ↔ canonical team codes | code |
@@ -137,7 +137,8 @@ Small samples are the norm early in the window. CIs are always displayed; no cla
 Top-level keys consumed by `app.js`:
 - `schema_version`, `mode` (`LIVE`, `PRE_FREEZE` or `DRY_RUN_PREVIEW`), `metrics_basis`, `disclaimer`, `generated_at_utc`, `window`, `repo {url, branch}`, `champion_rung`, `rungs[]`
 - `telemetry {dq_status, dq_gates[], receipts {verified,total,expected}, next_freeze {game_id,label,sport,start_utc,hard_stop_utc}, git_sha, git_sha_short, last_run_utc}`
-- `ladder {ALL|NFL|NBA|CFP: [{id, rung, name, is_benchmark, games_scored, games_scheduled, brier, log_loss, bss_vs_market, bss_ci95, ece, kelly_roi_shadow, dry_run?}]}`
+- `models [{sport, production, shadow, v1, v2b_full, market, ci95}]` and `live {scored, games, scopes}`
+- `ladder {ALL|NFL|NBA|CFP|NCAAM: [{id, rung, name, is_benchmark, games_scored, games_scheduled, brier, log_loss, bss_vs_market, bss_ci95, ece, kelly_roi_shadow, dry_run?}]}`
 - `rolling_bss {scope: {dates[], points[{date,games_scored_cum,games_scheduled_cum}], series[{id,name,values[]}], dry_run_series?[]}}`
 - `reliability {scope: {live_series[{id,name,buckets[{bin_lo,bin_hi,mean_pred,emp_rate,n}]}], dry_run_series?[]}}`
 - `slate[]`: `{game_id, sport, away, home, neutral_site, event_name, start_utc, freeze_hard_stop_utc, status: PENDING|FROZEN|LIVE|SETTLED|VOID|MISSED_FREEZE, predictions{}, champion_p_home, market_p_home, market_source, edge, market_snapshot, blindspots[{code,severity,note}], result, receipt{state, tag, tag_url, commit, sha256, as_of_utc, start_utc, provenance_ok, freeze_json, verification{tag_exists,bytes_match_tag,commit_before_start,as_of_before_start}, postmortem{title,summary,tags,vault_path,url}}}`
@@ -150,7 +151,8 @@ Top-level keys consumed by `app.js`:
 
 | Module | Role | Command |
 |---|---|---|
-| `src/refresh.py` | Refresh current-season NBA/CFB/NFL results from free public sources (atomic swap) | `uv run --locked python -m src.refresh` |
+| `src/production.py` | Model version per sport (v1: NFL, NBA; v2b_full: CFB, NCAAM) and its backtest record | `uv run --locked python -m src.production` |
+| `src/refresh.py` | Refresh current-season NBA/CFB/NCAAM/NFL results from free public sources (atomic swap) | `uv run --locked python -m src.refresh` |
 | `src/features.py` | Strict PIT feature builder (snapshot/update event queue) | library |
 | `src/team_xref.py` | ESPN ↔ Kalshi team crosswalk | library |
 | `src/market.py` | Kalshi/DraftKings snapshots, de-vig (multiplicative, power, Shin), historical lines | library |
@@ -190,7 +192,7 @@ Exact stage entrypoints are defined by the pipeline modules under `src/`; the in
 ---
 
 ## 8. Threats to validity (stated openly)
-- **Sample size**: ~147 games gives wide CIs; per-sport CFP (~24) is descriptive only.
+- **Sample size**: 548 modelled games, 379 of them NCAAM, still give wide CIs; per-sport CFP (30) is descriptive only.
 - **Market timing**: the benchmark is the price frozen at T−10m, not the true close; late scratches after freeze affect both model and market.
 - **Feed gaps**: DraftKings odds vanish from ESPN once games are final — hence freezing at T−10m. Kalshi NBA listing horizon requires daily re-polling.
 - **Motivation effects**: Week 17–18 resting starters and bowl opt-outs are registered blindspots, not hidden.

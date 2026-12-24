@@ -2,12 +2,12 @@
 
 Everything the console shows is derived deterministically from committed artifacts:
 
-* `artifacts/backtest/{nba,cfb,nfl}_{metrics.json,predictions.parquet}`: real walk-forward
-  out-of-sample ladder metrics, rolling BSS curves and reliability buckets (2022/23 -> Dec 2026);
+* `artifacts/backtest/` (v1: NFL, NBA) and `artifacts/backtest/production/` (v2b_full: CFB, NCAAM): real walk-forward
+  out-of-sample ladder metrics, rolling BSS curves and reliability buckets for the version in production;
 * `freeze/**/<game_id>.json`: official pre-game freezes (with git-tag provenance when available);
 * `artifacts/dry_run/<date>/<run_id>/`: dry-run previews, used only for games without an official
   freeze and labelled `DRY_RUN_PREVIEW` end to end;
-* `data/holiday_slate.csv`: the Dec 25 2026 - Jan 5 2027 slate (147 games);
+* `data/holiday_slate.csv`: the Dec 23 2026 - Jan 5 2027 slate (618 games, 548 of them modelled);
 * `scores/settlements.jsonl`: tagged-only settlement records written by `src.score_v2`;
 * `logs/runs.jsonl`: stage telemetry.
 
@@ -25,14 +25,16 @@ import subprocess
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import polars as pl
 
-from src import paths
+from src import paths, production
 from src.ladder import brier, ece, log_loss, paired_bootstrap, reliability
 from src.market import american_to_implied
+from src.score_v2 import model_label
+from src.team_xref import SPORTS, Sport
 from src.telemetry import RunLogger, sha256_bytes
 
 SCHEMA = "holiday-gauntlet/dashboard/v1"
@@ -51,11 +53,18 @@ RUNG_META = [
     ("market", None, "Closing Market", "Historical de-vigged closing sportsbook line (backtest); frozen pre-game "
      "Kalshi mid with DK fallback (live). Read-only benchmark."),
 ]
-SPORT_LABEL = {"nfl": "NFL", "nba": "NBA", "cfb": "CFP"}
-SCOPES = ("ALL", "NFL", "NBA", "CFP")
+V2_RUNGS = {
+    "r1_elo": ("Margin-residual Elo", "Elo in points, updated on the margin's surprise; logistic link"),
+    "r2_ridge": ("Ridge (margin, v2 features)", "Ridge regression on the final margin with opponent-adjusted ratings"),
+    "r3_catboost": ("CatBoost (margin, v2 features)", "Depth-4 CatBoost on the final margin; OOF logistic link"),
+    "r4_xgboost": ("XGBoost (margin, v2 features)", "Depth-3 XGBoost on the final margin; OOF logistic link"),
+}
+"""What R1-R4 are in the sports that run v2b_full. R0, the blend and the market are the same in both versions."""
+SPORT_LABEL = {"nfl": "NFL", "nba": "NBA", "cfb": "CFP", "ncaam": "NCAAM"}
+SCOPES = ("ALL", "NFL", "NBA", "CFP", "NCAAM")
 CHAMPION = "r5_ensemble"
 FREEZE_LEAD = timedelta(minutes=10)
-WINDOW = {"start_date": "2026-12-25", "end_date": "2027-01-05", "label": "Holiday Gauntlet · Dec 25 2026 – Jan 5 2027"}
+WINDOW = {"start_date": "2026-12-23", "end_date": "2027-01-05", "label": "Holiday Gauntlet · Dec 23 2026 – Jan 5 2027"}
 
 BLINDSPOT_NOTES = {
     "injuries_and_lineups_not_modelled": "No injury or lineup feed enters the model.",
@@ -98,18 +107,20 @@ def _git(*args: str, cwd: Path) -> subprocess.CompletedProcess[bytes]:
 # --- backtest ---------------------------------------------------------------------------------------
 
 
+BACKTEST_COLUMNS = ("game_uid", "sport", "start_utc", "home_win", *(f"p_{r}" for r in RUNG_IDS), "p_market")
+
+
 def load_backtest(root: Path) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
-    for sport in ("nba", "cfb", "nfl"):
-        m_path = root / "artifacts" / "backtest" / f"{sport}_metrics.json"
-        p_path = root / "artifacts" / "backtest" / f"{sport}_predictions.parquet"
+    for sport in SPORTS:
+        m_path, p_path = production.backtest_files(root, sport)
         if m_path.exists() and p_path.exists():
             out[sport] = {"metrics": json.loads(m_path.read_text()), "preds": pl.read_parquet(p_path)}
     return out
 
 
 def _scope_frame(bt: dict[str, dict[str, Any]], scope: str) -> pl.DataFrame | None:
-    frames = [v["preds"] for s, v in bt.items() if scope == "ALL" or SPORT_LABEL[s] == scope]
+    frames = [v["preds"].select(BACKTEST_COLUMNS) for s, v in bt.items() if scope == "ALL" or SPORT_LABEL[s] == scope]
     if not frames:
         return None
     return pl.concat(frames, how="vertical").sort("start_utc", "game_uid")
@@ -124,11 +135,15 @@ def _bss_ci(p: np.ndarray, m: np.ndarray, y: np.ndarray) -> list[float] | None:
 
 
 def ladder_rows(frame: pl.DataFrame) -> list[dict[str, Any]]:
+    sports = frame["sport"].unique().to_list()
+    v2 = len(sports) == 1 and production.MODEL_VERSION[sports[0]] != production.V1
     y_all = frame["home_win"].to_numpy().astype(float)
     mk = frame.filter(pl.col("p_market").is_not_null())
     ym, pm = mk["home_win"].to_numpy().astype(float), mk["p_market"].to_numpy()
     rows = []
     for rid, rung, name, desc in RUNG_META:
+        if v2 and rid in V2_RUNGS:
+            name, desc = V2_RUNGS[rid]
         base: dict[str, Any] = {"id": rid, "rung": rung, "name": name, "description": desc,
                             "is_benchmark": rid == "market", "games_scheduled": None, "basis": "walk_forward_backtest"}
         if rid == "market":
@@ -309,9 +324,9 @@ def _market_view(
 def build_slate(root: Path, slate: list[dict[str, str]], now: datetime) -> tuple[list[dict[str, Any]], dict[str, int]]:
     official, dry, settled = load_official(root), load_dry_runs(root), load_settlements(root)
     games: list[dict[str, Any]] = []
-    counts = {"official": 0, "verified": 0, "preview": 0, "settled": 0}
+    counts = {"official": 0, "verified": 0, "preview": 0, "settled": 0, "modelled": 0}
     for row in slate:
-        sport = row["sport"]
+        sport = cast(Sport, row["sport"])
         gid = f"{sport}-{row['espn_event_id']}"
         start = datetime.fromisoformat(row["start_utc"].replace("Z", "+00:00"))
         hard_stop = start - FREEZE_LEAD
@@ -324,9 +339,11 @@ def build_slate(root: Path, slate: list[dict[str, str]], now: datetime) -> tuple
         preds = None
         if doc is not None:
             preds = {RUNG_IDS[r]: _r(p) for r, p in doc["p_home"].items()}
+        counts["modelled"] += int(row.get("modelled", "True") == "True")
         view, mkt_p, mkt_src = _market_view(doc, row, frozen=is_official)
         champ = preds[CHAMPION] if preds else None
-        status = "PENDING"
+        modelled = row.get("modelled", "True") == "True"
+        status = "PENDING" if modelled else "OUT_OF_SCOPE"
         receipt: dict[str, Any]
         tag = f"freeze/{gid}"
         if is_official and src is not None:
@@ -361,7 +378,7 @@ def build_slate(root: Path, slate: list[dict[str, str]], now: datetime) -> tuple
                        "verification": {"tag_exists": None, "bytes_match_tag": None, "commit_before_start": None,
                                         "as_of_before_start": None}}
         else:
-            if now >= hard_stop:
+            if modelled and now >= hard_stop:
                 status = "MISSED_FREEZE"
             receipt = {"state": "NOT_FROZEN", "preview": False, "tag": tag, "tag_url": None, "commit": None,
                        "sha256": None, "as_of_utc": None, "start_utc": _iso(start), "provenance_ok": None,
@@ -380,6 +397,8 @@ def build_slate(root: Path, slate: list[dict[str, str]], now: datetime) -> tuple
             "away": row["away"], "home": row["home"], "neutral_site": row["neutral_site"] == "True",
             "event_name": row.get("notes") or None, "week": int(row["week"]) if row.get("week") else None,
             "start_utc": _iso(start), "freeze_hard_stop_utc": _iso(hard_stop), "status": status,
+            "modelled": modelled, "model_version": model_label(doc) if doc else production.MODEL_VERSION[sport]
+            if modelled else None,
             "preview": preview, "predictions": preds, "champion_rung": CHAMPION, "champion_p_home": champ,
             "market_p_home": mkt_p, "market_source": mkt_src,
             "edge": _r(champ - mkt_p) if champ is not None and mkt_p is not None else None,
@@ -440,6 +459,25 @@ def head_sha(root: Path) -> tuple[str | None, str]:
 # --- assembly ----------------------------------------------------------------------------------------
 
 
+def live_block(root: Path, games: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Scorecard of settled, tag-verified freezes. Copied from `scores/`; nothing is recomputed here."""
+    path = root / "scores" / "summary.json"
+    settled = load_settlements(root)
+    if not path.exists() or not settled:
+        return None
+    summary = json.loads(path.read_text())
+    rows = [{"game_id": g["game_id"], "sport": g["sport"], "away": g["away"], "home": g["home"],
+             "away_score": s["result"]["away_score"], "home_score": s["result"]["home_score"],
+             "model_version": s.get("model_version"), "ensemble": s["scores"][CHAMPION],
+             "market": s["scores"].get("market"), "books": s.get("books", {})}
+            for g in games if (s := settled.get(g["game_id"])) is not None]
+    return {"scored": summary["scored"], "excluded": summary["excluded"], "games": rows,
+            "scopes": {k: {"games": v["games"], "ensemble": v["rungs"][CHAMPION], "market": v["rungs"].get("market"),
+                           "books": v.get("books", {})} for k, v in summary["scopes"].items()},
+            "note": "Official freezes only, scored from Git-tagged bytes against the market frozen with them. "
+                    "A handful of games says almost nothing about skill."}
+
+
 def build_dashboard(root: Path, now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now(UTC)
     bt = load_backtest(root)
@@ -469,17 +507,14 @@ def build_dashboard(root: Path, now: datetime | None = None) -> dict[str, Any]:
     live = counts["settled"] > 0
     mode = "LIVE" if live else ("PRE_FREEZE" if counts["official"] else "DRY_RUN_PREVIEW")
     n_bt = sum(v["preds"].height for v in bt.values())
-    if live:
-        disclaimer = ""
-    else:
-        disclaimer = (
-            f" Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results on "
-            f"{n_bt:,} historical games (NBA/CFB/NFL, through Dec 23 2026) scored against historical closing "
-            f"sportsbook lines. Slate probabilities"
-            + (f" for {counts['preview']} games are DRY_RUN_PREVIEW freezes: real model output and real "
-               "Kalshi/DraftKings quotes captured Dec 23, but not official and not git-tagged."
-               if counts["preview"] else " come from official freezes.")
-            + f" Official tagged freezes so far: {counts['official']}.")
+    disclaimer = (
+        f" Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's "
+        f"production model on {n_bt:,} historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical "
+        f"closing sportsbook lines. No model beats the closing market. Slate probabilities"
+        + (f" for {counts['preview']} games are DRY_RUN_PREVIEW freezes: real model output and real pre-game "
+           "quotes, but not official and not git-tagged."
+           if counts["preview"] else " come from official freezes.")
+        + f" Official tagged freezes so far: {counts['official']}, of which {counts['settled']} settled.")
 
     pending = [g for g in games if g["status"] in {"PENDING", "FROZEN"}
                and datetime.fromisoformat(g["freeze_hard_stop_utc"].replace("Z", "+00:00")) > now]
@@ -493,16 +528,19 @@ def build_dashboard(root: Path, now: datetime | None = None) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA, "mode": mode, "disclaimer": disclaimer.strip(), "generated_at_utc": _iso(now),
         "window": WINDOW, "repo": {"url": REPO_URL, "branch": "main"},
-        "metrics_basis": "walk_forward_backtest" if not live else "live_tagged",
+        "metrics_basis": "walk_forward_backtest",  # live results have their own block and never relabel the backtest
         "telemetry": {
             "dq_status": dq_status, "dq_gates": dq_gates,
-            "receipts": {"verified": counts["verified"], "total": counts["official"], "expected": len(games)},
+            "receipts": {"verified": counts["verified"], "total": counts["official"],
+                         "expected": counts["modelled"]},
             "next_freeze": nf, "git_sha": sha, "git_sha_short": short,
             "last_run_utc": _iso(last.get("started_at_utc")), "last_run_id": last.get("run_id"),
         },
         "sports": list(SCOPES), "champion_rung": CHAMPION,
         "rungs": [{"id": r, "rung": n, "name": name} for r, n, name, _ in RUNG_META],
         "ladder": ladder, "rolling_bss": rolling, "reliability": reliab, "slate": games, "runs": runs,
+        "models": [c | {"sport": SPORT_LABEL[c["sport"]]} for c in production.model_cards(root)],
+        "live": live_block(root, games),
     }
 
 

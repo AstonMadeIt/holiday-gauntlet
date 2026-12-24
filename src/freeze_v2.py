@@ -6,6 +6,9 @@ name exists, so a freeze can be neither overwritten nor seen half-written. The d
 
 Local clocks can be wrong, so the public proof of time is the git tag pushed after the freeze; this
 module writes the bytes that get tagged. Dry runs go to a separate directory and are marked as such.
+
+Each sport freezes with the version ``src.production`` assigns it (v1 for NFL and NBA, v2b_full for CFB and NCAAM).
+The receipt records that as ``model_version``, with ``model_fingerprint`` identifying the exact code and training rows.
 """
 
 from __future__ import annotations
@@ -24,9 +27,10 @@ from typing import Any, Literal
 
 import polars as pl
 
-from src import dq, paths
-from src.features import FEATURE_COLUMNS, FREEZE_LEAD, build_features, load_games, with_outcomes
-from src.ladder import RUNGS, FittedLadder, fit_ladder
+from src import dq, paths, production
+from src.features import FREEZE_LEAD, build_features, load_games, with_outcomes
+from src.ladder import RUNGS, FittedLadder
+from src.ladder_v2 import FittedArm
 from src.market import MarketSnapshot, live_snapshots, saved_snapshots, snapshots_frame
 from src.team_xref import SPORTS, Sport, by_key
 from src.telemetry import RunLogger, canonical_json, code_sha256, git_sha, sha256_bytes
@@ -121,7 +125,7 @@ def blindspots(row: dict[str, Any], snap: MarketSnapshot, probs: dict[str, float
     return flags
 
 
-def freeze_game(row: dict[str, Any], probs: dict[str, float], ladder: FittedLadder, snap: MarketSnapshot,
+def freeze_game(row: dict[str, Any], probs: dict[str, float], ladder: FittedLadder | FittedArm, snap: MarketSnapshot,
                 out_dir: Path, mode: Mode, run_id: str, inputs: dict[str, str], gates: list[str],
                 clock: Clock = _now) -> FrozenGame:
     """Publish one freeze and its receipt. Raises rather than writing late, twice or with a leak."""
@@ -135,7 +139,7 @@ def freeze_game(row: dict[str, Any], probs: dict[str, float], ladder: FittedLadd
         raise ValueError(f"{row['game_uid']}: point-in-time ordering violated")
     if set(probs) != set(RUNGS) or not all(0 < p < 1 for p in probs.values()):
         raise ValueError(f"{row['game_uid']}: incomplete or invalid probabilities")
-    features = {c: None if row[c] is None or math.isnan(row[c]) else row[c] for c in FEATURE_COLUMNS}
+    features = {c: None if row[c] is None or math.isnan(row[c]) else row[c] for c in ladder.columns}
     home, away = by_key(row["sport"], row["home_key"]), by_key(row["sport"], row["away_key"])
     flags = blindspots(row, snap, probs, now)
     if row["start_utc"] != snap.start_utc:
@@ -147,10 +151,11 @@ def freeze_game(row: dict[str, Any], probs: dict[str, float], ladder: FittedLadd
         "hard_stop_utc": (start - FREEZE_LEAD).isoformat(), "as_of_utc": row["as_of_utc"].isoformat(),
         "last_input_utc": row["last_input_utc"].isoformat() if row["last_input_utc"] else None,
         "frozen_at_utc": now.isoformat(), "run_id": run_id, "git_sha": git_sha(), "code_sha256": code_sha256(),
-        "model_version": ladder.version,
-        "training": {"rows": ladder.n_train, "last_completed_at": ladder.train_end, "sha256": ladder.train_sha256,
+        "model_version": ladder.model_version, "model_fingerprint": ladder.version,
+        "training": {"target": ladder.target,
+                     "rows": ladder.n_train, "last_completed_at": ladder.train_end, "sha256": ladder.train_sha256,
                      "blend_weights": ladder.weights,
-                     "calibration": {r: c.method for r, c in ladder.calibrators.items()}},
+                     "calibration": ladder.calibration},
         "p_home": probs, "features": features, "feature_sha256": sha256_bytes(canonical_json(features)),
         "market_snapshot": {**snap.to_dict(), "read_only": True}, "blindspot_flags": flags,
         "input_sha256": inputs, "dq_gates_passed": gates,
@@ -169,10 +174,11 @@ def ensure_receipt(freeze_path: Path) -> Path:
     if not target.exists():
         payload = freeze_path.read_bytes()
         doc = json.loads(payload)
-        kept = ("game_id", "mode", "frozen_at_utc", "start_utc", "model_version", "git_sha", "code_sha256")
+        kept = ("game_id", "mode", "frozen_at_utc", "start_utc", "model_version", "model_fingerprint", "git_sha",
+                "code_sha256")
         publish_atomic(target, canonical_json({
             "schema": "holiday-gauntlet/receipt/v2", "file": freeze_path.name, "sha256": sha256_bytes(payload),
-            "bytes": len(payload), **{k: doc[k] for k in kept}}) + b"\n")
+            "bytes": len(payload), **{k: doc[k] for k in kept if k in doc}}) + b"\n")
     return target
 
 
@@ -201,9 +207,12 @@ def freeze_slate(day: str, sports: tuple[Sport, ...], mode: Mode, source: Litera
     missed: list[str] = []
     for sport in sports:
         with logger.stage("market_snapshot", sport) as rec:
-            snaps = (live_snapshots(day, (sport,)) if source == "live" else saved_snapshots(day, sports=(sport,)))
+            snaps = (live_snapshots(day, (sport,), require_kalshi=mode == "official") if source == "live"
+                     else saved_snapshots(day, sports=(sport,)))
             rec.row_count = len(snaps)
             rec.input_sha256 = snaps[0].raw_sha256["kalshi"] if snaps else None
+            if snaps:
+                rec.extra["source"] = snaps[0].source
         now = clock()
         due = [s for s in snaps if within is None or s.start_utc - now <= within]
         # Games still flagged "pre" by ESPN after their start (delayed tip) are past the hard stop:
@@ -226,13 +235,17 @@ def freeze_slate(day: str, sports: tuple[Sport, ...], mode: Mode, source: Litera
             games = load_games(sport)
             dq.run_gate(games, dq.games_contract(sport), logger, sport)
             inputs = {"games": sha256_bytes(games.write_csv().encode()), **due[0].raw_sha256}
-            table = with_outcomes(build_features(games, sport, now_utc=now), games)
+            table = with_outcomes(production.feature_table(games, sport, logger, now), games)
             rec.row_count, rec.input_sha256 = table.height, inputs["games"]
-        # Training rows need their own historical as-of times, not today's.
-        history = with_outcomes(build_features(games, sport), games).filter(pl.col("completed_at") < now)
+        # Training rows need their own historical as-of times, not today's. ``now`` only caps games still to start, so
+        # finished rows in the (slow) v2 table already have them.
+        past = (with_outcomes(build_features(games, sport), games)
+                if production.MODEL_VERSION[sport] == production.V1 else table)
+        history = past.filter(pl.col("completed_at") < now)
         with logger.stage("fit", sport, inputs["games"]) as rec:
-            ladder = fit_ladder(history, sport)
-            rec.row_count, rec.extra = ladder.n_train, {"model_version": ladder.version}
+            ladder = production.fit(history, sport)
+            rec.row_count, rec.extra = ladder.n_train, {"model_version": ladder.model_version,
+                                                    "model_fingerprint": ladder.version}
         rows = table.filter(pl.col("game_uid").is_in([s.game_uid for s in due]))
         absent = {s.game_uid for s in due} - set(rows["game_uid"])
         if absent:
