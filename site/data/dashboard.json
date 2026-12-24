@@ -1,8 +1,8 @@
 {
  "schema_version": "holiday-gauntlet/dashboard/v1",
- "mode": "DRY_RUN_PREVIEW",
- "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results on 8,153 historical games (NBA/CFB/NFL, through Dec 23 2026) scored against historical closing sportsbook lines. Slate probabilities for 23 games are DRY_RUN_PREVIEW freezes: real model output and real Kalshi/DraftKings quotes captured Dec 23, but not official and not git-tagged. Official tagged freezes so far: 0.",
- "generated_at_utc": "2026-12-23T23:26:47Z",
+ "mode": "PRE_FREEZE",
+ "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results on 8,153 historical games (NBA/CFB/NFL, through Dec 23 2026) scored against historical closing sportsbook lines. Slate probabilities for 23 games are DRY_RUN_PREVIEW freezes: real model output and real Kalshi/DraftKings quotes captured Dec 23, but not official and not git-tagged. Official tagged freezes so far: 8.",
+ "generated_at_utc": "2026-12-24T00:39:56Z",
  "window": {
   "start_date": "2026-12-25",
   "end_date": "2027-01-05",
@@ -66,21 +66,21 @@
    }
   ],
   "receipts": {
-   "verified": 0,
-   "total": 0,
-   "expected": 147
+   "verified": 8,
+   "total": 8,
+   "expected": 169
   },
   "next_freeze": {
-   "game_id": "nba-401909097",
-   "label": "SA @ NY",
+   "game_id": "nba-401910180",
+   "label": "TOR @ MEM",
    "sport": "NBA",
-   "start_utc": "2026-12-25T17:00:00Z",
-   "hard_stop_utc": "2026-12-25T16:50:00Z"
+   "start_utc": "2026-12-24T01:00:00Z",
+   "hard_stop_utc": "2026-12-24T00:50:00Z"
   },
-  "git_sha": null,
-  "git_sha_short": "uncommitted",
-  "last_run_utc": "2026-12-23T23:26:06Z",
-  "last_run_id": "20261223T232606Z-795cf0f7"
+  "git_sha": "4971f80530cda702d99440641a5f0a65288c1404",
+  "git_sha_short": "4971f80",
+  "last_run_utc": "2026-12-24T00:39:08Z",
+  "last_run_id": "20261224T003908Z-d2bfed86"
  },
  "sports": [
   "ALL",
@@ -3311,6 +3311,2311 @@
   }
  },
  "slate": [
+  {
+   "game_id": "cfb-401874412",
+   "sport": "CFP",
+   "espn_event_id": "401874412",
+   "away": "UL",
+   "home": "JXST",
+   "neutral_site": true,
+   "event_name": "AWM New Orleans Bowl",
+   "week": 1,
+   "start_utc": "2026-12-23T19:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-23T18:50:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": null,
+   "market_source": null,
+   "edge": null,
+   "market_snapshot": null,
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/cfb-401874412",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-23T19:00:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "cfb-401874413",
+   "sport": "CFP",
+   "espn_event_id": "401874413",
+   "away": "UTSA",
+   "home": "AFA",
+   "neutral_site": true,
+   "event_name": "Lockheed Martin Armed Forces Bowl",
+   "week": 1,
+   "start_utc": "2026-12-23T22:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-23T22:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": null,
+   "market_source": null,
+   "edge": null,
+   "market_snapshot": null,
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/cfb-401874413",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-23T22:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910172",
+   "sport": "NBA",
+   "espn_event_id": "401910172",
+   "away": "DET",
+   "home": "ATL",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-23T23:50:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": null,
+   "market_source": null,
+   "edge": null,
+   "market_snapshot": null,
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910172",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:00:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910173",
+   "sport": "NBA",
+   "espn_event_id": "401910173",
+   "away": "CHA",
+   "home": "ORL",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-23T23:50:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": null,
+   "market_source": null,
+   "edge": null,
+   "market_snapshot": null,
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910173",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:00:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910174",
+   "sport": "NBA",
+   "espn_event_id": "401910174",
+   "away": "CLE",
+   "home": "WSH",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-23T23:50:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": null,
+   "market_source": null,
+   "edge": null,
+   "market_snapshot": null,
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910174",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:00:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "cfb-401915245",
+   "sport": "CFP",
+   "espn_event_id": "401915245",
+   "away": "STAN",
+   "home": "ORST",
+   "neutral_site": true,
+   "event_name": "San Diego County Credit Union Poinsettia Bowl",
+   "week": 1,
+   "start_utc": "2026-12-24T00:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.526087,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "ORST -1.5",
+     "ml_home": -122,
+     "ml_away": 102,
+     "over_under": 65.5,
+     "p_home_raw": 0.54955,
+     "p_away_raw": 0.49505,
+     "p_home_devig": 0.526087,
+     "vig": 0.044599,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/cfb-401915245",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910175",
+   "sport": "NBA",
+   "espn_event_id": "401910175",
+   "away": "POR",
+   "home": "BOS",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.790202,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "BOS -10.5",
+     "ml_home": -463,
+     "ml_away": 358,
+     "over_under": 216.5,
+     "p_home_raw": 0.82238,
+     "p_away_raw": 0.218341,
+     "p_home_devig": 0.790202,
+     "vig": 0.040721,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910175",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910176",
+   "sport": "NBA",
+   "espn_event_id": "401910176",
+   "away": "SA",
+   "home": "BKN",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.195682,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "SA -11.5",
+     "ml_home": 391,
+     "ml_away": -514,
+     "over_under": 216.5,
+     "p_home_raw": 0.203666,
+     "p_away_raw": 0.837134,
+     "p_home_devig": 0.195682,
+     "vig": 0.0408,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910176",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910177",
+   "sport": "NBA",
+   "espn_event_id": "401910177",
+   "away": "CHI",
+   "home": "MIA",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.744576,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "MIA -8.5",
+     "ml_home": -345,
+     "ml_away": 276,
+     "over_under": 236.5,
+     "p_home_raw": 0.775281,
+     "p_away_raw": 0.265957,
+     "p_home_devig": 0.744576,
+     "vig": 0.041238,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910177",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910178",
+   "sport": "NBA",
+   "espn_event_id": "401910178",
+   "away": "UTAH",
+   "home": "NY",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.727041,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "NY -8.5",
+     "ml_home": -311,
+     "ml_away": 252,
+     "over_under": 226.5,
+     "p_home_raw": 0.756691,
+     "p_away_raw": 0.284091,
+     "p_home_devig": 0.727041,
+     "vig": 0.040782,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910178",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910179",
+   "sport": "NBA",
+   "espn_event_id": "401910179",
+   "away": "HOU",
+   "home": "PHI",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T00:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:20:00Z",
+   "status": "MISSED_FREEZE",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.314854,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "HOU -6.5",
+     "ml_home": 205,
+     "ml_away": -249,
+     "over_under": 224.5,
+     "p_home_raw": 0.327869,
+     "p_away_raw": 0.713467,
+     "p_home_devig": 0.314854,
+     "vig": 0.041336,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910179",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T00:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910180",
+   "sport": "NBA",
+   "espn_event_id": "401910180",
+   "away": "TOR",
+   "home": "MEM",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T01:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.672622,
+    "r1_elo": 0.631965,
+    "r5_ensemble": 0.664786,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.685733,
+    "r4_xgboost": 0.668752
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.664786,
+   "market_p_home": 0.695,
+   "market_source": "kalshi",
+   "edge": -0.030214,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23TORMEM-MEM",
+     "event_ticker": "KXNBAGAME-26DEC23TORMEM",
+     "yes_bid": 0.69,
+     "yes_ask": 0.7,
+     "mid": 0.695,
+     "p_home_devig": 0.695,
+     "spread": 0.01
+    },
+    "draftkings": {
+     "details": "MEM -6.5",
+     "ml_home": -249,
+     "ml_away": 205,
+     "over_under": 218.5,
+     "p_home_raw": 0.713467,
+     "p_away_raw": 0.327869,
+     "p_home_devig": 0.692799,
+     "vig": 0.041336,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910180",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "b5a55567a1c4957c30892ea527dec215eb43f56254ca94d617f07b1a3246279b",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T01:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "TOR",
+     "away_name": "Toronto Raptors",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "5b2971cad8d1fdf10963162cc206bed15c2868a9fed34d2b2961b44af66b1629",
+     "features": {
+      "adj10_diff": 2.2962041619396603,
+      "adj20_diff": 8.334430719371513,
+      "adj5_diff": 0.8356345774705591,
+      "b2b_away": 1.0,
+      "b2b_home": 0.0,
+      "def10_diff": -6.4387096345787285,
+      "def20_diff": -5.559780004863271,
+      "def5_diff": 1.3031354957074512,
+      "elo_diff": 93.921791886949,
+      "neutral": 0.0,
+      "off10_diff": -3.0555059206852775,
+      "off20_diff": 2.210720936702401,
+      "off5_diff": 4.1974738475008735,
+      "pd10_diff": 3.5,
+      "pd20_diff": 7.9,
+      "pd5_diff": 3.0,
+      "rest_away": 1.0,
+      "rest_diff": 1.0,
+      "rest_home": 2.0,
+      "season_games_away": 29.0,
+      "season_games_home": 31.0,
+      "three_in_four_away": 1.0,
+      "three_in_four_home": 1.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.345146+00:00",
+     "game_id": "nba-401910180",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T00:50:00+00:00",
+     "home": "MEM",
+     "home_name": "Memphis Grizzlies",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-23T03:30:00+00:00",
+     "market_snapshot": {
+      "away_key": "TOR",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": 205,
+      "dk_ml_home": -249,
+      "dk_p_home_mult": 0.6851459244891515,
+      "dk_p_home_power": 0.6967818029291851,
+      "dk_p_home_shin": 0.6927990981257927,
+      "game_uid": "nba-401910180",
+      "home_key": "MEM",
+      "kalshi": {
+       "ask_away": 0.31,
+       "ask_home": 0.7,
+       "bid_away": 0.3,
+       "bid_home": 0.69,
+       "event_ticker": "KXNBAGAME-26DEC23TORMEM",
+       "last_home": 0.7,
+       "max_spread": 0.01,
+       "open_interest": 26972.59,
+       "p_home": 0.695
+      },
+      "neutral": false,
+      "p_home_devig": 0.695,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T01:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.672622,
+      "elo": 0.631965,
+      "ensemble": 0.664786,
+      "home": 0.553309,
+      "ridge": 0.685733,
+      "xgboost": 0.668752
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T01:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910180.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910181",
+   "sport": "NBA",
+   "espn_event_id": "401910181",
+   "away": "MIN",
+   "home": "MIL",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T01:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.241503,
+    "r1_elo": 0.226149,
+    "r5_ensemble": 0.225027,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.205698,
+    "r4_xgboost": 0.226929
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.225027,
+   "market_p_home": 0.175,
+   "market_source": "kalshi",
+   "edge": 0.050027,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23MINMIL-MIL",
+     "event_ticker": "KXNBAGAME-26DEC23MINMIL",
+     "yes_bid": 0.17,
+     "yes_ask": 0.18,
+     "mid": 0.175,
+     "p_home_devig": 0.175,
+     "spread": 0.01
+    },
+    "draftkings": {
+     "details": "MIN -11.5",
+     "ml_home": 393,
+     "ml_away": -517,
+     "over_under": 226.5,
+     "p_home_raw": 0.20284,
+     "p_away_raw": 0.837925,
+     "p_home_devig": 0.182457,
+     "vig": 0.040765,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910181",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "ce8ffd65d94d2f17d011a6b398eac76894a108fd24c8ef05629991f2c14ed360",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T01:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "MIN",
+     "away_name": "Minnesota Timberwolves",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "a7273e28388875fc50ad9dcd0902c2773c9c072aef382369e8002f235b501f31",
+     "features": {
+      "adj10_diff": -0.41057092473647927,
+      "adj20_diff": 0.04276979647914203,
+      "adj5_diff": 2.359906874314324,
+      "b2b_away": 0.0,
+      "b2b_home": 0.0,
+      "def10_diff": 7.854098454378459,
+      "def20_diff": 10.071920043390676,
+      "def5_diff": -2.428126452875219,
+      "elo_diff": -213.7051223178389,
+      "neutral": 0.0,
+      "off10_diff": -5.4158484867954115,
+      "off20_diff": -3.3850262956304107,
+      "off5_diff": -13.280454969483785,
+      "pd10_diff": -13.4,
+      "pd20_diff": -13.75,
+      "pd5_diff": -10.8,
+      "rest_away": 2.0,
+      "rest_diff": 0.0,
+      "rest_home": 2.0,
+      "season_games_away": 30.0,
+      "season_games_home": 31.0,
+      "three_in_four_away": 0.0,
+      "three_in_four_home": 1.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.347336+00:00",
+     "game_id": "nba-401910181",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T00:50:00+00:00",
+     "home": "MIL",
+     "home_name": "Milwaukee Bucks",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-22T04:30:00+00:00",
+     "market_snapshot": {
+      "away_key": "MIN",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": -517,
+      "dk_ml_home": 393,
+      "dk_p_home_mult": 0.1948948294433336,
+      "dk_p_home_power": 0.17544307960574093,
+      "dk_p_home_shin": 0.18245715544363386,
+      "game_uid": "nba-401910181",
+      "home_key": "MIL",
+      "kalshi": {
+       "ask_away": 0.83,
+       "ask_home": 0.18,
+       "bid_away": 0.82,
+       "bid_home": 0.17,
+       "event_ticker": "KXNBAGAME-26DEC23MINMIL",
+       "last_home": 0.18,
+       "max_spread": 0.01,
+       "open_interest": 52525.5,
+       "p_home": 0.175
+      },
+      "neutral": false,
+      "p_home_devig": 0.175,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T01:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.241503,
+      "elo": 0.226149,
+      "ensemble": 0.225027,
+      "home": 0.553309,
+      "ridge": 0.205698,
+      "xgboost": 0.226929
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T01:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910181.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910182",
+   "sport": "NBA",
+   "espn_event_id": "401910182",
+   "away": "OKC",
+   "home": "NO",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T01:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T00:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.332036,
+    "r1_elo": 0.278395,
+    "r5_ensemble": 0.32201,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.338539,
+    "r4_xgboost": 0.339117
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.32201,
+   "market_p_home": 0.435,
+   "market_source": "kalshi",
+   "edge": -0.11299,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23OKCNOP-NO",
+     "event_ticker": "KXNBAGAME-26DEC23OKCNOP",
+     "yes_bid": 0.43,
+     "yes_ask": 0.44,
+     "mid": 0.435,
+     "p_home_devig": 0.435,
+     "spread": 0.01
+    },
+    "draftkings": {
+     "details": "OKC -2.5",
+     "ml_home": 118,
+     "ml_away": -140,
+     "over_under": 226.5,
+     "p_home_raw": 0.458716,
+     "p_away_raw": 0.583333,
+     "p_home_devig": 0.437691,
+     "vig": 0.042049,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    },
+    {
+     "code": "model_market_gap_over_10pp",
+     "severity": "warn",
+     "note": "Ensemble and market differ by more than 10 points."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910182",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "853d4ac0bbf794375478dc34f8475f191df9b322910872bbcff9e13dcf748441",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T01:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "OKC",
+     "away_name": "Oklahoma City Thunder",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled",
+      "model_market_gap_over_10pp"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "edb27fc22dc13d62c19f39e2601b81e417d973390c799f1db2060c392319575a",
+     "features": {
+      "adj10_diff": 3.572186834942458,
+      "adj20_diff": 2.2934350216859354,
+      "adj5_diff": -0.9149973761348775,
+      "b2b_away": 1.0,
+      "b2b_home": 0.0,
+      "def10_diff": -5.076017827451082,
+      "def20_diff": 0.13691668551230407,
+      "def5_diff": -6.011308346782869,
+      "elo_diff": -165.4550414405121,
+      "neutral": 0.0,
+      "off10_diff": -9.924462847355016,
+      "off20_diff": -7.575446229481884,
+      "off5_diff": -15.550003397262557,
+      "pd10_diff": -4.9,
+      "pd20_diff": -7.8999999999999995,
+      "pd5_diff": -10.0,
+      "rest_away": 1.0,
+      "rest_diff": 1.0,
+      "rest_home": 2.0,
+      "season_games_away": 29.0,
+      "season_games_home": 31.0,
+      "three_in_four_away": 1.0,
+      "three_in_four_home": 1.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.349113+00:00",
+     "game_id": "nba-401910182",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T00:50:00+00:00",
+     "home": "NO",
+     "home_name": "New Orleans Pelicans",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-23T04:30:00+00:00",
+     "market_snapshot": {
+      "away_key": "OKC",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": -140,
+      "dk_ml_home": 118,
+      "dk_p_home_mult": 0.4402054292002935,
+      "dk_p_home_power": 0.43642318288945703,
+      "dk_p_home_shin": 0.43769113149847094,
+      "game_uid": "nba-401910182",
+      "home_key": "NO",
+      "kalshi": {
+       "ask_away": 0.57,
+       "ask_home": 0.44,
+       "bid_away": 0.56,
+       "bid_home": 0.43,
+       "event_ticker": "KXNBAGAME-26DEC23OKCNOP",
+       "last_home": 0.44,
+       "max_spread": 0.01,
+       "open_interest": 46355.02,
+       "p_home": 0.435
+      },
+      "neutral": false,
+      "p_home_devig": 0.435,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T01:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.332036,
+      "elo": 0.278395,
+      "ensemble": 0.32201,
+      "home": 0.553309,
+      "ridge": 0.338539,
+      "xgboost": 0.339117
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T01:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910182.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "cfb-401874414",
+   "sport": "CFP",
+   "espn_event_id": "401874414",
+   "away": "LIB",
+   "home": "UNM",
+   "neutral_site": true,
+   "event_name": "Frisco Bowl",
+   "week": 1,
+   "start_utc": "2026-12-24T02:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T01:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.6621,
+    "r1_elo": 0.612027,
+    "r5_ensemble": 0.598493,
+    "r0_home": 0.521212,
+    "r2_ridge": 0.546171,
+    "r4_xgboost": 0.573995
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.598493,
+   "market_p_home": 0.415,
+   "market_source": "kalshi",
+   "edge": 0.183493,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNCAAFGAME-26DEC23LIBUNM-UNM",
+     "event_ticker": "KXNCAAFGAME-26DEC23LIBUNM",
+     "yes_bid": 0.41,
+     "yes_ask": 0.42,
+     "mid": 0.415,
+     "p_home_devig": 0.415,
+     "spread": 0.01
+    },
+    "draftkings": {
+     "details": "LIB -3",
+     "ml_home": 130,
+     "ml_away": -155,
+     "over_under": 45.5,
+     "p_home_raw": 0.434783,
+     "p_away_raw": 0.607843,
+     "p_home_devig": 0.41347,
+     "vig": 0.042626,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:46Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    },
+    {
+     "code": "opt_outs_and_transfers_not_modelled",
+     "severity": "info",
+     "note": "Bowl opt-outs and transfers are not modelled."
+    },
+    {
+     "code": "neutral_site",
+     "severity": "info",
+     "note": "Neutral site: no home edge applied."
+    },
+    {
+     "code": "model_market_gap_over_10pp",
+     "severity": "warn",
+     "note": "Ensemble and market differ by more than 10 points."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/cfb-401874414",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "aeddaed036d5e3a3819ed1d2a1be1c7e154400b393760a1f15cc382d09a4226e",
+    "as_of_utc": "2026-12-24T00:38:46Z",
+    "frozen_at_utc": "2026-12-24T00:38:50Z",
+    "start_utc": "2026-12-24T02:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:46.985138+00:00",
+     "away": "LIB",
+     "away_name": "Liberty",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled",
+      "opt_outs_and_transfers_not_modelled",
+      "neutral_site",
+      "model_market_gap_over_10pp"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "756dc53a6353f91ca032f2991a80a479c24c716e145d72f86700c20135d49e3d",
+     "features": {
+      "adj10_diff": -3.432760604874032,
+      "adj20_diff": 0.26348035158985095,
+      "adj5_diff": 2.8726780768850144,
+      "b2b_away": 0.0,
+      "b2b_home": 0.0,
+      "def10_diff": -0.33312053729730895,
+      "def20_diff": -0.5426541010029338,
+      "def5_diff": -0.798819010070476,
+      "elo_diff": 79.18755236004131,
+      "neutral": 1.0,
+      "off10_diff": -1.3745416070474796,
+      "off20_diff": -0.9014440218883735,
+      "off5_diff": -1.929013046748044,
+      "pd10_diff": -4.799999999999999,
+      "pd20_diff": 1.8500000000000014,
+      "pd5_diff": -3.0,
+      "rest_away": 19.0,
+      "rest_diff": 0.0,
+      "rest_home": 19.0,
+      "season_games_away": 13.0,
+      "season_games_home": 13.0,
+      "three_in_four_away": 0.0,
+      "three_in_four_home": 0.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:50.800207+00:00",
+     "game_id": "cfb-401874414",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T01:50:00+00:00",
+     "home": "UNM",
+     "home_name": "New Mexico",
+     "input_sha256": {
+      "espn": "c78118bdb264f43e148e5834d80a2379abf2d01477868b6dd20782ab32babf80",
+      "games": "378eec96bc82d551453bb635f550ef740ddc4f5fbf06d299213a7d3461c2f11b",
+      "kalshi": "a4344924dbf74a21b313cf51819c768b85bf9d1bae4c15e58b35bea5ab96b44a"
+     },
+     "last_input_utc": "2026-12-05T07:00:00+00:00",
+     "market_snapshot": {
+      "away_key": "2335",
+      "captured_at_utc": "2026-12-24T00:38:46.363989+00:00",
+      "dk_ml_away": -155,
+      "dk_ml_home": 130,
+      "dk_p_home_mult": 0.4170073589533933,
+      "dk_p_home_power": 0.4116765219659684,
+      "dk_p_home_shin": 0.41346973572037515,
+      "game_uid": "cfb-401874414",
+      "home_key": "167",
+      "kalshi": {
+       "ask_away": 0.59,
+       "ask_home": 0.42,
+       "bid_away": 0.58,
+       "bid_home": 0.41,
+       "event_ticker": "KXNCAAFGAME-26DEC23LIBUNM",
+       "last_home": 0.42,
+       "max_spread": 0.01,
+       "open_interest": 218151.54,
+       "p_home": 0.415
+      },
+      "neutral": true,
+      "p_home_devig": 0.415,
+      "raw_sha256": {
+       "espn": "c78118bdb264f43e148e5834d80a2379abf2d01477868b6dd20782ab32babf80",
+       "kalshi": "a4344924dbf74a21b313cf51819c768b85bf9d1bae4c15e58b35bea5ab96b44a"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "cfb",
+      "start_utc": "2026-12-24T02:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-cfb-36bc669c7dd687d2",
+     "neutral_site": true,
+     "p_home": {
+      "catboost": 0.6621,
+      "elo": 0.612027,
+      "ensemble": 0.598493,
+      "home": 0.521212,
+      "ridge": 0.546171,
+      "xgboost": 0.573995
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "cfb",
+     "start_utc": "2026-12-24T02:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.24910849806227717,
+       "elo": 0.25102582544578356,
+       "ridge": 0.2514633549301778,
+       "xgboost": 0.24840232156176142
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 06:30:00+00:00",
+      "rows": 3681,
+      "sha256": "b5a3066482e82fb98f386ec4453af88540d5f820d3d43ba8abd2ceddf61b3fcf"
+     }
+    },
+    "path": "freeze/cfb-401874414.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910183",
+   "sport": "NBA",
+   "espn_event_id": "401910183",
+   "away": "IND",
+   "home": "PHX",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T02:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T01:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.63412,
+    "r1_elo": 0.689759,
+    "r5_ensemble": 0.65027,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.623337,
+    "r4_xgboost": 0.653999
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.65027,
+   "market_p_home": 0.537313,
+   "market_source": "kalshi",
+   "edge": 0.112957,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23INDPHX-PHX",
+     "event_ticker": "KXNBAGAME-26DEC23INDPHX",
+     "yes_bid": 0.53,
+     "yes_ask": 0.55,
+     "mid": 0.54,
+     "p_home_devig": 0.537313,
+     "spread": 0.02
+    },
+    "draftkings": {
+     "details": "PHX -1.5",
+     "ml_home": -124,
+     "ml_away": 105,
+     "over_under": 225.5,
+     "p_home_raw": 0.553571,
+     "p_away_raw": 0.487805,
+     "p_home_devig": 0.532883,
+     "vig": 0.041376,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    },
+    {
+     "code": "model_market_gap_over_10pp",
+     "severity": "warn",
+     "note": "Ensemble and market differ by more than 10 points."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910183",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "295496a4adda08d78eb379b6818a3428125bb3ea5ddc6aa0120cda849b52e927",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T02:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "IND",
+     "away_name": "Indiana Pacers",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled",
+      "model_market_gap_over_10pp"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "7d5c4f088f193a50239a76eb8924dd4bee0b70983c59935603ee7e74b31093de",
+     "features": {
+      "adj10_diff": -10.378206188860906,
+      "adj20_diff": -4.344150169306953,
+      "adj5_diff": 3.003422983620224,
+      "b2b_away": 0.0,
+      "b2b_home": 0.0,
+      "def10_diff": 2.543033728249384,
+      "def20_diff": -0.8489988734697107,
+      "def5_diff": -5.077846050350104,
+      "elo_diff": 138.79927928372877,
+      "neutral": 0.0,
+      "off10_diff": -4.912643108942802,
+      "off20_diff": 0.38198150480221216,
+      "off5_diff": -1.9419274658233547,
+      "pd10_diff": -7.299999999999999,
+      "pd20_diff": 1.4,
+      "pd5_diff": 2.999999999999999,
+      "rest_away": 2.0,
+      "rest_diff": 0.0,
+      "rest_home": 2.0,
+      "season_games_away": 29.0,
+      "season_games_home": 29.0,
+      "three_in_four_away": 1.0,
+      "three_in_four_home": 1.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.351109+00:00",
+     "game_id": "nba-401910183",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T01:50:00+00:00",
+     "home": "PHX",
+     "home_name": "Phoenix Suns",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-22T06:30:00+00:00",
+     "market_snapshot": {
+      "away_key": "IND",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": 105,
+      "dk_ml_home": -124,
+      "dk_p_home_mult": 0.5315767461313258,
+      "dk_p_home_power": 0.5335391170552537,
+      "dk_p_home_shin": 0.5328832752613241,
+      "game_uid": "nba-401910183",
+      "home_key": "PHX",
+      "kalshi": {
+       "ask_away": 0.47,
+       "ask_home": 0.55,
+       "bid_away": 0.46,
+       "bid_home": 0.53,
+       "event_ticker": "KXNBAGAME-26DEC23INDPHX",
+       "last_home": 0.55,
+       "max_spread": 0.02,
+       "open_interest": 74586.06,
+       "p_home": 0.537313432835821
+      },
+      "neutral": false,
+      "p_home_devig": 0.537313432835821,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T02:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.63412,
+      "elo": 0.689759,
+      "ensemble": 0.65027,
+      "home": 0.553309,
+      "ridge": 0.623337,
+      "xgboost": 0.653999
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T02:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910183.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910184",
+   "sport": "NBA",
+   "espn_event_id": "401910184",
+   "away": "DEN",
+   "home": "LAL",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T03:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T02:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.656806,
+    "r1_elo": 0.728506,
+    "r5_ensemble": 0.684542,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.685955,
+    "r4_xgboost": 0.666695
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.684542,
+   "market_p_home": 0.595,
+   "market_source": "kalshi",
+   "edge": 0.089542,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23DENLAL-LAL",
+     "event_ticker": "KXNBAGAME-26DEC23DENLAL",
+     "yes_bid": 0.59,
+     "yes_ask": 0.6,
+     "mid": 0.595,
+     "p_home_devig": 0.595,
+     "spread": 0.01
+    },
+    "draftkings": {
+     "details": "LAL -3.5",
+     "ml_home": -166,
+     "ml_away": 139,
+     "over_under": 233.5,
+     "p_home_raw": 0.62406,
+     "p_away_raw": 0.41841,
+     "p_home_devig": 0.602825,
+     "vig": 0.04247,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910184",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "14d8ae33d557dc44bb964feed017dc4b80e9426b3b9b08660e472aa3da0e94e6",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T03:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "DEN",
+     "away_name": "Denver Nuggets",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "ad8dd06bcaccede999b827dc2da241e702a448e71ad55f76c0607ecd35dafd1c",
+     "features": {
+      "adj10_diff": 3.1700647050902004,
+      "adj20_diff": 2.3685239080734304,
+      "adj5_diff": -4.755011806232139,
+      "b2b_away": 0.0,
+      "b2b_home": 0.0,
+      "def10_diff": -1.409770647100686,
+      "def20_diff": -2.874596956983325,
+      "def5_diff": 4.5154204483638125,
+      "elo_diff": 171.46906913482712,
+      "neutral": 0.0,
+      "off10_diff": 4.328383221844092,
+      "off20_diff": 1.5536178690388596,
+      "off5_diff": 2.9699884370464105,
+      "pd10_diff": 5.5,
+      "pd20_diff": 4.25,
+      "pd5_diff": -2.1999999999999993,
+      "rest_away": 2.0,
+      "rest_diff": 0.0,
+      "rest_home": 2.0,
+      "season_games_away": 27.0,
+      "season_games_home": 29.0,
+      "three_in_four_away": 0.0,
+      "three_in_four_home": 0.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.353084+00:00",
+     "game_id": "nba-401910184",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T02:50:00+00:00",
+     "home": "LAL",
+     "home_name": "Los Angeles Lakers",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-22T07:00:00+00:00",
+     "market_snapshot": {
+      "away_key": "DEN",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": 139,
+      "dk_ml_home": -166,
+      "dk_p_home_mult": 0.5986359658387905,
+      "dk_p_home_power": 0.6049538296482463,
+      "dk_p_home_shin": 0.6028250542674679,
+      "game_uid": "nba-401910184",
+      "home_key": "LAL",
+      "kalshi": {
+       "ask_away": 0.41,
+       "ask_home": 0.6,
+       "bid_away": 0.4,
+       "bid_home": 0.59,
+       "event_ticker": "KXNBAGAME-26DEC23DENLAL",
+       "last_home": 0.6,
+       "max_spread": 0.01,
+       "open_interest": 164328.26,
+       "p_home": 0.595
+      },
+      "neutral": false,
+      "p_home_devig": 0.595,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T03:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.656806,
+      "elo": 0.728506,
+      "ensemble": 0.684542,
+      "home": 0.553309,
+      "ridge": 0.685955,
+      "xgboost": 0.666695
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T03:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910184.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910185",
+   "sport": "NBA",
+   "espn_event_id": "401910185",
+   "away": "DAL",
+   "home": "SAC",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T03:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T02:50:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.288446,
+    "r1_elo": 0.283092,
+    "r5_ensemble": 0.270881,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.279206,
+    "r4_xgboost": 0.232526
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.270881,
+   "market_p_home": 0.292079,
+   "market_source": "kalshi",
+   "edge": -0.021198,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23DALSAC-SAC",
+     "event_ticker": "KXNBAGAME-26DEC23DALSAC",
+     "yes_bid": 0.29,
+     "yes_ask": 0.3,
+     "mid": 0.295,
+     "p_home_devig": 0.292079,
+     "spread": 0.01
+    },
+    "draftkings": {
+     "details": "DAL -7.5",
+     "ml_home": 221,
+     "ml_away": -270,
+     "over_under": 226.5,
+     "p_home_raw": 0.311526,
+     "p_away_raw": 0.72973,
+     "p_home_devig": 0.290898,
+     "vig": 0.041256,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910185",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "2646aeb257518e5ca4e524be07ebe346ccab762839baf09470529c14fd6e19bb",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T03:00:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "DAL",
+     "away_name": "Dallas Mavericks",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "3e494cb58b8762b223eef318151c3a0b855ffe8c09a4805a6b006f214024b3db",
+     "features": {
+      "adj10_diff": -7.728350090106592,
+      "adj20_diff": -7.37207277964513,
+      "adj5_diff": -10.846604634984237,
+      "b2b_away": 1.0,
+      "b2b_home": 0.0,
+      "def10_diff": 1.4622616992626973,
+      "def20_diff": 4.852020529194789,
+      "def5_diff": 0.7910286155293136,
+      "elo_diff": -161.41462619890967,
+      "neutral": 0.0,
+      "off10_diff": -13.79824864877223,
+      "off20_diff": -9.828963017983924,
+      "off5_diff": -20.00804484190911,
+      "pd10_diff": -15.600000000000001,
+      "pd20_diff": -14.75,
+      "pd5_diff": -21.200000000000003,
+      "rest_away": 1.0,
+      "rest_diff": 1.0,
+      "rest_home": 2.0,
+      "season_games_away": 28.0,
+      "season_games_home": 28.0,
+      "three_in_four_away": 0.0,
+      "three_in_four_home": 1.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.354837+00:00",
+     "game_id": "nba-401910185",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T02:50:00+00:00",
+     "home": "SAC",
+     "home_name": "Sacramento Kings",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-23T07:00:00+00:00",
+     "market_snapshot": {
+      "away_key": "DAL",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": -270,
+      "dk_ml_home": 221,
+      "dk_p_home_mult": 0.29918331042289964,
+      "dk_p_home_power": 0.28655675646004336,
+      "dk_p_home_shin": 0.29089837501052446,
+      "game_uid": "nba-401910185",
+      "home_key": "SAC",
+      "kalshi": {
+       "ask_away": 0.72,
+       "ask_home": 0.3,
+       "bid_away": 0.71,
+       "bid_home": 0.29,
+       "event_ticker": "KXNBAGAME-26DEC23DALSAC",
+       "last_home": 0.3,
+       "max_spread": 0.01,
+       "open_interest": 15016.75,
+       "p_home": 0.29207920792079206
+      },
+      "neutral": false,
+      "p_home_devig": 0.29207920792079206,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T03:00:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.288446,
+      "elo": 0.283092,
+      "ensemble": 0.270881,
+      "home": 0.553309,
+      "ridge": 0.279206,
+      "xgboost": 0.232526
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T03:00:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910185.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nba-401910186",
+   "sport": "NBA",
+   "espn_event_id": "401910186",
+   "away": "GS",
+   "home": "LAC",
+   "neutral_site": false,
+   "event_name": null,
+   "week": null,
+   "start_utc": "2026-12-24T03:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T03:20:00Z",
+   "status": "FROZEN",
+   "preview": false,
+   "predictions": {
+    "r3_catboost": 0.406312,
+    "r1_elo": 0.457447,
+    "r5_ensemble": 0.42158,
+    "r0_home": 0.553309,
+    "r2_ridge": 0.440055,
+    "r4_xgboost": 0.382096
+   },
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": 0.42158,
+   "market_p_home": 0.373134,
+   "market_source": "kalshi",
+   "edge": 0.048446,
+   "market_snapshot": {
+    "kalshi": {
+     "ticker": "KXNBAGAME-26DEC23GSWLAC-LAC",
+     "event_ticker": "KXNBAGAME-26DEC23GSWLAC",
+     "yes_bid": 0.37,
+     "yes_ask": 0.38,
+     "mid": 0.375,
+     "p_home_devig": 0.373134,
+     "spread": 0.02
+    },
+    "draftkings": {
+     "details": "GS -4.5",
+     "ml_home": 151,
+     "ml_away": -180,
+     "over_under": 228.5,
+     "p_home_raw": 0.398406,
+     "p_away_raw": 0.642857,
+     "p_home_devig": 0.377775,
+     "vig": 0.041264,
+     "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
+    },
+    "captured_at_utc": "2026-12-24T00:38:40Z",
+    "frozen": true
+   },
+   "blindspots": [
+    {
+     "code": "injuries_and_lineups_not_modelled",
+     "severity": "info",
+     "note": "No injury or lineup feed enters the model."
+    }
+   ],
+   "result": null,
+   "receipt": {
+    "state": "FROZEN",
+    "preview": false,
+    "tag": "freeze/nba-401910186",
+    "tag_url": null,
+    "commit": "4971f80530cda702d99440641a5f0a65288c1404",
+    "sha256": "aad983a84c1d7c36f9b2b043892c02808f8c2de585b2c09b16f32dcf56d9d4f9",
+    "as_of_utc": "2026-12-24T00:38:41Z",
+    "frozen_at_utc": "2026-12-24T00:38:46Z",
+    "start_utc": "2026-12-24T03:30:00Z",
+    "provenance_ok": true,
+    "freeze_json": {
+     "as_of_utc": "2026-12-24T00:38:41.232630+00:00",
+     "away": "GS",
+     "away_name": "Golden State Warriors",
+     "blindspot_flags": [
+      "injuries_and_lineups_not_modelled"
+     ],
+     "code_sha256": "2ef940bdc9af3a736db0d9b9eac80bf98746950e26e989794bcff521fd68f702",
+     "dq_gates_passed": [
+      "games",
+      "market",
+      "freeze"
+     ],
+     "feature_sha256": "64db3f41dbf62e05bd6acd3c86b89a2df75e6ed7d38dfd1ddecaa338bf142d8d",
+     "features": {
+      "adj10_diff": -3.6461256612951933,
+      "adj20_diff": -2.201903538009987,
+      "adj5_diff": -6.857431845027846,
+      "b2b_away": 1.0,
+      "b2b_home": 0.0,
+      "def10_diff": -2.3478986778597744,
+      "def20_diff": 1.6903593520246716,
+      "def5_diff": -6.612744682319999,
+      "elo_diff": -29.640859719920854,
+      "neutral": 0.0,
+      "off10_diff": -12.12474585139843,
+      "off20_diff": -3.9939529125123556,
+      "off5_diff": -17.86896063324913,
+      "pd10_diff": -10.1,
+      "pd20_diff": -5.85,
+      "pd5_diff": -11.6,
+      "rest_away": 1.0,
+      "rest_diff": 1.0,
+      "rest_home": 2.0,
+      "season_games_away": 29.0,
+      "season_games_home": 28.0,
+      "three_in_four_away": 1.0,
+      "three_in_four_home": 1.0
+     },
+     "frozen_at_utc": "2026-12-24T00:38:46.356550+00:00",
+     "game_id": "nba-401910186",
+     "git_sha": "4c18a261a653ad4b895ea3bad04e655eb45fb621-dirty",
+     "hard_stop_utc": "2026-12-24T03:20:00+00:00",
+     "home": "LAC",
+     "home_name": "LA Clippers",
+     "input_sha256": {
+      "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
+      "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+     },
+     "last_input_utc": "2026-12-23T07:00:00+00:00",
+     "market_snapshot": {
+      "away_key": "GS",
+      "captured_at_utc": "2026-12-24T00:38:40.440428+00:00",
+      "dk_ml_away": -180,
+      "dk_ml_home": 151,
+      "dk_p_home_mult": 0.382618201694452,
+      "dk_p_home_power": 0.3753117293257389,
+      "dk_p_home_shin": 0.3777746158224245,
+      "game_uid": "nba-401910186",
+      "home_key": "LAC",
+      "kalshi": {
+       "ask_away": 0.64,
+       "ask_home": 0.38,
+       "bid_away": 0.62,
+       "bid_home": 0.37,
+       "event_ticker": "KXNBAGAME-26DEC23GSWLAC",
+       "last_home": 0.38,
+       "max_spread": 0.02,
+       "open_interest": 42552.03,
+       "p_home": 0.373134328358209
+      },
+      "neutral": false,
+      "p_home_devig": 0.373134328358209,
+      "raw_sha256": {
+       "espn": "663fe1a57d833693e3113f595ea0d7e33182374f0363181548d81bab0d9f6d0c",
+       "kalshi": "025175f7aab24dec462e75f761a320f54b6b690e2e6cdd4eaa6a7c6b8c2fc15c"
+      },
+      "read_only": true,
+      "source": "live",
+      "sport": "nba",
+      "start_utc": "2026-12-24T03:30:00+00:00"
+     },
+     "mode": "official",
+     "model_version": "ladder-nba-c98e2162c24e753f",
+     "neutral_site": false,
+     "p_home": {
+      "catboost": 0.406312,
+      "elo": 0.457447,
+      "ensemble": 0.42158,
+      "home": 0.553309,
+      "ridge": 0.440055,
+      "xgboost": 0.382096
+     },
+     "run_id": "20261224T003839Z-54dbcafd",
+     "schema": "holiday-gauntlet/freeze/v2",
+     "sport": "nba",
+     "start_utc": "2026-12-24T03:30:00+00:00",
+     "training": {
+      "blend_weights": {
+       "catboost": 0.2495164993520973,
+       "elo": 0.2502323670011248,
+       "ridge": 0.2516784197998676,
+       "xgboost": 0.24857271384691032
+      },
+      "calibration": {
+       "catboost": "platt",
+       "xgboost": "platt"
+      },
+      "last_completed_at": "2026-12-23 07:00:00+00:00",
+      "rows": 6965,
+      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+     }
+    },
+    "path": "freeze/nba-401910186.json",
+    "verification": {
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "cfb-401874415",
+   "sport": "CFP",
+   "espn_event_id": "401874415",
+   "away": "WYO",
+   "home": "TULN",
+   "neutral_site": true,
+   "event_name": "Isleta New Mexico Bowl",
+   "week": 1,
+   "start_utc": "2026-12-24T19:30:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T19:20:00Z",
+   "status": "PENDING",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.473913,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "WYO -1.5",
+     "ml_home": 102,
+     "ml_away": -122,
+     "over_under": 46.5,
+     "p_home_raw": 0.49505,
+     "p_away_raw": 0.54955,
+     "p_home_devig": 0.473913,
+     "vig": 0.044599,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/cfb-401874415",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-24T19:30:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "cfb-401874416",
+   "sport": "CFP",
+   "espn_event_id": "401874416",
+   "away": "SDSU",
+   "home": "UNLV",
+   "neutral_site": true,
+   "event_name": "Sheraton Hawai\u02bbi Bowl",
+   "week": 1,
+   "start_utc": "2026-12-25T00:00:00Z",
+   "freeze_hard_stop_utc": "2026-12-24T23:50:00Z",
+   "status": "PENDING",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.57206,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "UNLV -3",
+     "ml_home": -148,
+     "ml_away": 124,
+     "over_under": 50.5,
+     "p_home_raw": 0.596774,
+     "p_away_raw": 0.446429,
+     "p_home_devig": 0.57206,
+     "vig": 0.043203,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/cfb-401874416",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-25T00:00:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
+  {
+   "game_id": "nfl-401873140",
+   "sport": "NFL",
+   "espn_event_id": "401873140",
+   "away": "HOU",
+   "home": "PHI",
+   "neutral_site": false,
+   "event_name": null,
+   "week": 16,
+   "start_utc": "2026-12-25T01:15:00Z",
+   "freeze_hard_stop_utc": "2026-12-25T01:05:00Z",
+   "status": "PENDING",
+   "preview": false,
+   "predictions": null,
+   "champion_rung": "r5_ensemble",
+   "champion_p_home": null,
+   "market_p_home": 0.248332,
+   "market_source": "draftkings",
+   "edge": null,
+   "market_snapshot": {
+    "kalshi": null,
+    "draftkings": {
+     "details": "HOU -7",
+     "ml_home": 287,
+     "ml_away": -359,
+     "over_under": 35.5,
+     "p_home_raw": 0.258398,
+     "p_away_raw": 0.782135,
+     "p_home_devig": 0.248332,
+     "vig": 0.040533,
+     "source": "DraftKings via ESPN scoreboard odds (slate snapshot 2026-12-23, multiplicative de-vig)"
+    },
+    "captured_at_utc": null,
+    "frozen": false
+   },
+   "blindspots": [],
+   "result": null,
+   "receipt": {
+    "state": "NOT_FROZEN",
+    "preview": false,
+    "tag": "freeze/nfl-401873140",
+    "tag_url": null,
+    "commit": null,
+    "sha256": null,
+    "as_of_utc": null,
+    "start_utc": "2026-12-25T01:15:00Z",
+    "provenance_ok": null,
+    "freeze_json": null,
+    "verification": {
+     "tag_exists": false,
+     "bytes_match_tag": null,
+     "commit_before_start": null,
+     "as_of_before_start": null
+    },
+    "postmortem": null
+   }
+  },
   {
    "game_id": "nba-401909097",
    "sport": "NBA",
@@ -13844,536 +16149,6 @@
  ],
  "runs": [
   {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "dq:freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 44.929,
-   "row_count": 3,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 1.657,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873141, mode=dry_run, sha256=18fbf166781d\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 0.99,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873142, mode=dry_run, sha256=fc0c5325b38c\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 0.937,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873143, mode=dry_run, sha256=58c54e524629\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "market_snapshot",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 30.936,
-   "row_count": 5,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "dq:market",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 22.587,
-   "row_count": 5,
-   "detail": "checks=11, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "dq:games",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 29.419,
-   "row_count": 7836,
-   "detail": "checks=17, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:30Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze_features",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1044.563,
-   "row_count": 7836,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:32Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "fit",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 2206.168,
-   "row_count": 6965,
-   "detail": "model_version=ladder-nba-f2c28cb255099026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:34Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "dq:freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 46.178,
-   "row_count": 5,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:35Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1.425,
-   "row_count": 1,
-   "detail": "game_id=nba-401909097, mode=dry_run, sha256=8a9c83176375\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:35Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.914,
-   "row_count": 1,
-   "detail": "game_id=nba-401909098, mode=dry_run, sha256=b5f42828d775\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:35Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.871,
-   "row_count": 1,
-   "detail": "game_id=nba-401909099, mode=dry_run, sha256=d4c2f9334414\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:35Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.918,
-   "row_count": 1,
-   "detail": "game_id=nba-401909100, mode=dry_run, sha256=ee9bedc67487\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:35Z",
-   "run_id": "20261223T231627Z-4cb5b08f",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.863,
-   "row_count": 1,
-   "detail": "game_id=nba-401909101, mode=dry_run, sha256=25bb4419511f\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:37Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "market_snapshot",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 31.438,
-   "row_count": 3,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:37Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "dq:market",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 34.027,
-   "row_count": 3,
-   "detail": "checks=11, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:37Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "dq:games",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 28.633,
-   "row_count": 4101,
-   "detail": "checks=17, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:37Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze_features",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 599.664,
-   "row_count": 4101,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:38Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "fit",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 1764.17,
-   "row_count": 3955,
-   "detail": "model_version=ladder-nfl-7bf3e3f99c49b056"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "dq:freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 44.843,
-   "row_count": 3,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 1.468,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873141, mode=dry_run, sha256=9639d790d9f9\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 1.008,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873142, mode=dry_run, sha256=8edfd30e760a\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 0.873,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873143, mode=dry_run, sha256=d37c51516eee\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "market_snapshot",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 30.677,
-   "row_count": 5,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "dq:market",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 20.791,
-   "row_count": 5,
-   "detail": "checks=11, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "dq:games",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 29.0,
-   "row_count": 7836,
-   "detail": "checks=17, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:40Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze_features",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1001.796,
-   "row_count": 7836,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:42Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "fit",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 2158.931,
-   "row_count": 6965,
-   "detail": "model_version=ladder-nba-f2c28cb255099026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:44Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "dq:freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 47.266,
-   "row_count": 5,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:44Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1.502,
-   "row_count": 1,
-   "detail": "game_id=nba-401909097, mode=dry_run, sha256=b0797242a913\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:44Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.98,
-   "row_count": 1,
-   "detail": "game_id=nba-401909098, mode=dry_run, sha256=f6e93dc262ae\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:44Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.966,
-   "row_count": 1,
-   "detail": "game_id=nba-401909099, mode=dry_run, sha256=ff55b1a7f63a\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:44Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.88,
-   "row_count": 1,
-   "detail": "game_id=nba-401909100, mode=dry_run, sha256=28ea3df287df\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:44Z",
-   "run_id": "20261223T231637Z-8abb27c6",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.916,
-   "row_count": 1,
-   "detail": "game_id=nba-401909101, mode=dry_run, sha256=039e05d84120\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:45Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "market_snapshot",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 509.958,
-   "row_count": 2,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:46Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "dq:market",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 37.165,
-   "row_count": 2,
-   "detail": "checks=11, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:46Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "dq:games",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 30.343,
-   "row_count": 4101,
-   "detail": "checks=17, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:46Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze_features",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 617.093,
-   "row_count": 4101,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:47Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "fit",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 1778.982,
-   "row_count": 3955,
-   "detail": "model_version=ladder-nfl-7bf3e3f99c49b056"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:49Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "dq:freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 45.461,
-   "row_count": 2,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:49Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 1.608,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873145, mode=dry_run, sha256=effb91fac073\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:49Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze",
-   "sport": "NFL",
-   "status": "PASS",
-   "duration_ms": 0.985,
-   "row_count": 1,
-   "detail": "game_id=nfl-401873147, mode=dry_run, sha256=90864e46c336\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:49Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "market_snapshot",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1296.887,
-   "row_count": 8,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:50Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "dq:market",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 24.285,
-   "row_count": 8,
-   "detail": "checks=11, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:50Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "dq:games",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 28.896,
-   "row_count": 7836,
-   "detail": "checks=17, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:50Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze_features",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1031.111,
-   "row_count": 7836,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:52Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "fit",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 2148.317,
-   "row_count": 6965,
-   "detail": "model_version=ladder-nba-f2c28cb255099026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:54Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "dq:freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 44.656,
-   "row_count": 8,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:54Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1.358,
-   "row_count": 1,
-   "detail": "game_id=nba-401910187, mode=dry_run, sha256=bdb54168b248\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:54Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 1.008,
-   "row_count": 1,
-   "detail": "game_id=nba-401910188, mode=dry_run, sha256=d49bf410e4f2\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:54Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.941,
-   "row_count": 1,
-   "detail": "game_id=nba-401910189, mode=dry_run, sha256=b2f60a8c9522\u2026"
-  },
-  {
-   "ts_utc": "2026-12-23T23:16:54Z",
-   "run_id": "20261223T231645Z-562e8f9a",
-   "stage": "freeze",
-   "sport": "NBA",
-   "status": "PASS",
-   "duration_ms": 0.912,
-   "row_count": 1,
-   "detail": "game_id=nba-401910190, mode=dry_run, sha256=e225b535ac5d\u2026"
-  },
-  {
    "ts_utc": "2026-12-23T23:16:54Z",
    "run_id": "20261223T231645Z-562e8f9a",
    "stage": "freeze",
@@ -14642,6 +16417,536 @@
    "duration_ms": 1126.027,
    "row_count": 147,
    "detail": "mode=DRY_RUN_PREVIEW, sha256=1c562e405b01\u2026"
+  },
+  {
+   "ts_utc": "2026-12-23T23:26:47Z",
+   "run_id": "20261223T232647Z-b746776f",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 1142.822,
+   "row_count": 147,
+   "detail": "mode=DRY_RUN_PREVIEW, sha256=d8b78cf7c913\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:14Z",
+   "run_id": "20261224T003713Z-dcffe11f",
+   "stage": "refresh",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 840.901,
+   "row_count": null,
+   "detail": "extra_file=nba_schedule_2027.parquet"
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:14Z",
+   "run_id": "20261224T003713Z-dcffe11f",
+   "stage": "refresh",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 150.904,
+   "row_count": null,
+   "detail": "extra_file=nba_team_box_2027.parquet"
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:15Z",
+   "run_id": "20261224T003713Z-dcffe11f",
+   "stage": "refresh",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 275.58,
+   "row_count": null,
+   "detail": "extra_file=cfb_schedules_2026.parquet"
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:15Z",
+   "run_id": "20261224T003713Z-dcffe11f",
+   "stage": "refresh",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 163.726,
+   "row_count": null,
+   "detail": "extra_file=team_box_2026.parquet"
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:15Z",
+   "run_id": "20261224T003713Z-dcffe11f",
+   "stage": "refresh",
+   "sport": "NFL",
+   "status": "PASS",
+   "duration_ms": 868.923,
+   "row_count": null,
+   "detail": "extra_file=nfl_games.csv"
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:27Z",
+   "run_id": "20261224T003727Z-8fa22bd8",
+   "stage": "market_snapshot",
+   "sport": "NFL",
+   "status": "PASS",
+   "duration_ms": 704.366,
+   "row_count": 0,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:28Z",
+   "run_id": "20261224T003727Z-8fa22bd8",
+   "stage": "market_snapshot",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 654.112,
+   "row_count": 12,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:37:29Z",
+   "run_id": "20261224T003727Z-8fa22bd8",
+   "stage": "dq:market",
+   "sport": "NBA",
+   "status": "FAIL",
+   "duration_ms": 124.799,
+   "row_count": 12,
+   "detail": "DQCircuitBreakerError: DQ gate 'market' tripped: temporal:captured_at_utc<start_utc: 5 not strictly before"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:18Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "market_snapshot",
+   "sport": "NFL",
+   "status": "PASS",
+   "duration_ms": 786.34,
+   "row_count": 0,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:18Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "market_snapshot",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 643.735,
+   "row_count": 12,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:19Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "dq:market",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 134.069,
+   "row_count": 7,
+   "detail": "checks=11, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:19Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "dq:games",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 27.229,
+   "row_count": 7836,
+   "detail": "checks=17, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:19Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze_features",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1234.051,
+   "row_count": 7836,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:21Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "fit",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 3129.489,
+   "row_count": 6965,
+   "detail": "model_version=ladder-nba-c98e2162c24e753f"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "dq:freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 40.907,
+   "row_count": 7,
+   "detail": "checks=26, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 2.669,
+   "row_count": 1,
+   "detail": "game_id=nba-401910180, mode=dry_run, sha256=e74ddd4ee4ca\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.972,
+   "row_count": 1,
+   "detail": "game_id=nba-401910181, mode=dry_run, sha256=c8b59a9d5ba4\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.781,
+   "row_count": 1,
+   "detail": "game_id=nba-401910182, mode=dry_run, sha256=c207d0bd859e\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.792,
+   "row_count": 1,
+   "detail": "game_id=nba-401910183, mode=dry_run, sha256=6be403be960d\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.717,
+   "row_count": 1,
+   "detail": "game_id=nba-401910184, mode=dry_run, sha256=b9d8e06ed477\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.686,
+   "row_count": 1,
+   "detail": "game_id=nba-401910185, mode=dry_run, sha256=48ef6945f0c6\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.689,
+   "row_count": 1,
+   "detail": "game_id=nba-401910186, mode=dry_run, sha256=45d2f8d5626b\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "market_snapshot",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 589.331,
+   "row_count": 2,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "dq:market",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 30.369,
+   "row_count": 1,
+   "detail": "checks=11, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "dq:games",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 26.649,
+   "row_count": 18934,
+   "detail": "checks=17, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:25Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze_features",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 887.88,
+   "row_count": 3994,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:27Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "fit",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 1987.079,
+   "row_count": 3681,
+   "detail": "model_version=ladder-cfb-36bc669c7dd687d2"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:29Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "dq:freeze",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 38.081,
+   "row_count": 1,
+   "detail": "checks=26, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:29Z",
+   "run_id": "20261224T003818Z-0f82568f",
+   "stage": "freeze",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 2.283,
+   "row_count": 1,
+   "detail": "game_id=cfb-401874414, mode=dry_run, sha256=2296da597e81\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:39Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "market_snapshot",
+   "sport": "NFL",
+   "status": "PASS",
+   "duration_ms": 676.921,
+   "row_count": 0,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:40Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "market_snapshot",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 800.548,
+   "row_count": 12,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:41Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "dq:market",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 37.829,
+   "row_count": 7,
+   "detail": "checks=11, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:41Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "dq:games",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 26.391,
+   "row_count": 7836,
+   "detail": "checks=17, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:41Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze_features",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1237.371,
+   "row_count": 7836,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:43Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "fit",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 2755.997,
+   "row_count": 6965,
+   "detail": "model_version=ladder-nba-c98e2162c24e753f"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "dq:freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 38.544,
+   "row_count": 7,
+   "detail": "checks=26, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 2.091,
+   "row_count": 1,
+   "detail": "game_id=nba-401910180, mode=official, sha256=b5a55567a1c4\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.694,
+   "row_count": 1,
+   "detail": "game_id=nba-401910181, mode=official, sha256=ce8ffd65d94d\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.891,
+   "row_count": 1,
+   "detail": "game_id=nba-401910182, mode=official, sha256=853d4ac0bbf7\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.888,
+   "row_count": 1,
+   "detail": "game_id=nba-401910183, mode=official, sha256=295496a4adda\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.674,
+   "row_count": 1,
+   "detail": "game_id=nba-401910184, mode=official, sha256=14d8ae33d557\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.633,
+   "row_count": 1,
+   "detail": "game_id=nba-401910185, mode=official, sha256=2646aeb25751\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "NBA",
+   "status": "PASS",
+   "duration_ms": 1.619,
+   "row_count": 1,
+   "detail": "game_id=nba-401910186, mode=official, sha256=aad983a84c1d\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "market_snapshot",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 626.408,
+   "row_count": 2,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:46Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "dq:market",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 27.625,
+   "row_count": 1,
+   "detail": "checks=11, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:47Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "dq:games",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 26.162,
+   "row_count": 18934,
+   "detail": "checks=17, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:47Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze_features",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 878.815,
+   "row_count": 3994,
+   "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:48Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "fit",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 2097.102,
+   "row_count": 3681,
+   "detail": "model_version=ladder-cfb-36bc669c7dd687d2"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:50Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "dq:freeze",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 38.053,
+   "row_count": 1,
+   "detail": "checks=26, violations={}"
+  },
+  {
+   "ts_utc": "2026-12-24T00:38:50Z",
+   "run_id": "20261224T003839Z-54dbcafd",
+   "stage": "freeze",
+   "sport": "CFP",
+   "status": "PASS",
+   "duration_ms": 2.158,
+   "row_count": 1,
+   "detail": "game_id=cfb-401874414, mode=official, sha256=aeddaed036d5\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:39:04Z",
+   "run_id": "20261224T003904Z-204b31fe",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 1618.375,
+   "row_count": 169,
+   "detail": "mode=PRE_FREEZE, sha256=1900be0133b3\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T00:39:08Z",
+   "run_id": "20261224T003908Z-d2bfed86",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 9.899,
+   "row_count": 8,
+   "detail": "skipped_hand_edited=0, unchanged=8, written=0"
   }
  ]
 }
