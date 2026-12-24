@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
@@ -81,7 +82,9 @@ def run() -> None:
     table.write_parquet(OUT / "ncaam_features_v2.parquet")
     with logger.stage("walk_forward_v2", "ncaam") as rec:
         pairs = ladder_v2.blocks(table, "ncaam")
-        with ProcessPoolExecutor(WORKERS, initializer=one_thread) as pool:  # largest training sets first
+        # Spawn, not fork: a forked child can inherit a locked Polars thread pool and hang.
+        spawn = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(WORKERS, mp_context=spawn, initializer=one_thread) as pool:  # largest first
             done = list(pool.map(fit_block, pairs[::-1]))
         preds = pl.concat(done).sort("start_utc", "game_uid")
         rec.row_count = preds.height
