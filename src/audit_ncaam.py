@@ -8,6 +8,7 @@ backtest's saved rows bit for bit. Then deliberate leaks are injected, and the s
 from __future__ import annotations
 
 import json
+import multiprocessing
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta
@@ -61,11 +62,22 @@ def refit(k: int) -> dict[str, Any]:
     opens = saved["block_open"].unique().sort()[k]
     kept, stats = truncate(games, load_stats("ncaam", games), opens)
     table = build_table(kept, stats, conferences)
-    first = table.filter(pl.col("as_of_utc") == opens).with_columns(block_open=pl.lit(opens))
-    preds = fit_block((table.filter(pl.col("completed_at") < opens), first))
+    train, sharp = table.filter(pl.col("completed_at") < opens), table.filter(pl.col("as_of_utc") == opens)
+    full = pl.read_parquet(OUT / "ncaam_features_v2.parquet")
+    old_train, old_block = next(p for p in ladder_v2.blocks(full, "ncaam") if p[1]["block_open"][0] == opens)
+    # Matrix products round differently for different row counts (about 1e-16), so the rebuilt rows are predicted
+    # inside a block of the original shape. The other rows are padding: they are never compared or trained on.
+    inside = pl.col("game_uid").is_in(sharp["game_uid"].implode())
+    others = old_block.drop("block_open").filter(~inside)
+    padded = pl.concat([others, sharp.select(others.columns)])
+    order = old_block.select("game_uid")
+    padded = order.join(padded, on="game_uid", how="left", validate="1:1", maintain_order="left")
+    preds = fit_block((train, padded.select(sharp.columns).with_columns(block_open=pl.lit(opens)))).filter(inside)
     cols = tuple(c for c in preds.columns if "__" in c)
-    return {"block_open": str(opens), "rows": preds.height, "columns": len(cols),
-            "mismatches": mismatches(saved, preds, cols)}
+    return {"block_open": str(opens), "train_rows": train.height,
+            "train_mismatches": abs(old_train.height - train.height)
+            + mismatches(old_train, train, (*COLUMNS, "home_margin", "home_win")),
+            "rows": preds.height, "columns": len(cols), "mismatches": mismatches(saved, preds, cols)}
 
 
 def _same(games: pl.DataFrame) -> pl.DataFrame:
@@ -141,11 +153,12 @@ def main() -> None:
     cutoffs = [t for part in (slots.filter(window), slots.filter(~window))
                for t in part["as_of_utc"].gather(sorted(rng.choice(part.height, 12, replace=False).tolist()))]
     blocks = saved["block_open"].n_unique()
-    with ProcessPoolExecutor(8, max_tasks_per_child=1) as pool:
+    with ProcessPoolExecutor(8, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1) as pool:
         refits = [pool.submit(refit, k) for k in (blocks // 3, blocks - 1)]
         checks, bugs = pool.map(check, cutoffs), pool.map(inject, BUGS)
         out = {"features": list(checks), "refits": [r.result() for r in refits], "injected": list(bugs)}
-    clean = (all(c["mismatches"] == 0 for c in out["features"]) and all(r["mismatches"] == 0 for r in out["refits"])
+    clean = (all(c["mismatches"] == 0 for c in out["features"])
+             and all(r["mismatches"] == r["train_mismatches"] == 0 for r in out["refits"])
              and all(b["caught"] == (not b["bug"].startswith("control")) for b in out["injected"]))
     summary = {"sharp_rows": sum(c["sharp_rows"] for c in out["features"]), "cutoffs": len(cutoffs), "clean": clean}
     (OUT / "ncaam_audit.json").write_text(json.dumps({"summary": summary, **out}, indent=2) + "\n")

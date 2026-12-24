@@ -1,0 +1,232 @@
+{
+  "summary": {
+    "sharp_rows": 193,
+    "cutoffs": 24,
+    "clean": true
+  },
+  "features": [
+    {
+      "cutoff": "2023-12-21 00:50:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 7535,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2023-12-22 00:50:00+00:00",
+      "sharp_rows": 10,
+      "sharp_mismatches": 0,
+      "rows": 7603,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2023-12-29 23:50:00+00:00",
+      "sharp_rows": 14,
+      "sharp_mismatches": 0,
+      "rows": 7726,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2025-01-05 20:50:00+00:00",
+      "sharp_rows": 4,
+      "sharp_mismatches": 0,
+      "rows": 13863,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2025-12-20 17:50:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 19097,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2025-12-21 20:50:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 19187,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2025-12-28 18:50:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 19262,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2025-12-31 18:50:00+00:00",
+      "sharp_rows": 16,
+      "sharp_mismatches": 0,
+      "rows": 19394,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-01-04 19:50:00+00:00",
+      "sharp_rows": 5,
+      "sharp_mismatches": 0,
+      "rows": 19628,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-12-20 18:50:00+00:00",
+      "sharp_rows": 8,
+      "sharp_mismatches": 0,
+      "rows": 25042,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-12-20 20:50:00+00:00",
+      "sharp_rows": 4,
+      "sharp_mismatches": 0,
+      "rows": 25049,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-12-21 23:50:00+00:00",
+      "sharp_rows": 17,
+      "sharp_mismatches": 0,
+      "rows": 25094,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2023-11-15 00:50:00+00:00",
+      "sharp_rows": 16,
+      "sharp_mismatches": 0,
+      "rows": 6105,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2023-11-19 21:50:00+00:00",
+      "sharp_rows": 4,
+      "sharp_mismatches": 0,
+      "rows": 6346,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2023-11-26 17:50:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 6679,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2024-01-13 17:50:00+00:00",
+      "sharp_rows": 9,
+      "sharp_mismatches": 0,
+      "rows": 8350,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2024-03-07 01:50:00+00:00",
+      "sharp_rows": 4,
+      "sharp_mismatches": 0,
+      "rows": 10912,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2024-11-23 18:50:00+00:00",
+      "sharp_rows": 4,
+      "sharp_mismatches": 0,
+      "rows": 12288,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2025-02-08 19:50:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 15451,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-02-12 00:50:00+00:00",
+      "sharp_rows": 9,
+      "sharp_mismatches": 0,
+      "rows": 21413,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-02-28 21:20:00+00:00",
+      "sharp_rows": 6,
+      "sharp_mismatches": 0,
+      "rows": 22273,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-03-05 00:50:00+00:00",
+      "sharp_rows": 5,
+      "sharp_mismatches": 0,
+      "rows": 22457,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-03-07 18:50:00+00:00",
+      "sharp_rows": 15,
+      "sharp_mismatches": 0,
+      "rows": 22581,
+      "mismatches": 0
+    },
+    {
+      "cutoff": "2026-11-16 23:50:00+00:00",
+      "sharp_rows": 7,
+      "sharp_mismatches": 0,
+      "rows": 23606,
+      "mismatches": 0
+    }
+  ],
+  "refits": [
+    {
+      "block_open": "2024-11-04 16:50:00+00:00",
+      "train_rows": 11441,
+      "train_mismatches": 0,
+      "rows": 1,
+      "columns": 35,
+      "mismatches": 0
+    },
+    {
+      "block_open": "2026-12-01 15:50:00+00:00",
+      "train_rows": 24260,
+      "train_mismatches": 0,
+      "rows": 1,
+      "columns": 35,
+      "mismatches": 0
+    }
+  ],
+  "injected": [
+    {
+      "bug": "control: no bug",
+      "rows_flagged": 0,
+      "caught": false
+    },
+    {
+      "bug": "box scores visible at the final whistle",
+      "rows_flagged": 45,
+      "caught": true
+    },
+    {
+      "bug": "box scores visible at tip-off",
+      "rows_flagged": 46,
+      "caught": true
+    },
+    {
+      "bug": "results visible at tip-off",
+      "rows_flagged": 29,
+      "caught": true
+    },
+    {
+      "bug": "own result visible before the start",
+      "rows_flagged": 44,
+      "caught": true
+    },
+    {
+      "bug": "update before snapshot at equal times",
+      "rows_flagged": 1,
+      "caught": true
+    },
+    {
+      "bug": "season prior taken from the same season's final ratings",
+      "rows_flagged": 47,
+      "caught": true
+    }
+  ]
+}
