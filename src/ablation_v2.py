@@ -15,6 +15,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 from polars.testing import assert_frame_equal
+from threadpoolctl import threadpool_limits
 
 from src import dq, ladder, ladder_v2, ortho, paths
 from src.features import build_features, load_games, with_outcomes
@@ -40,6 +41,7 @@ COMPARISONS: tuple[tuple[str, str, str], ...] = (
 
 def run(sport: Sport) -> str:
     """Build features, walk forward, and save one prediction row per v1 out-of-sample game."""
+    threadpool_limits(1, user_api="blas")  # BLAS threads competing with the tree learners cost far more than they save
     logger = RunLogger()
     games = load_games(sport)
     stats = load_stats(sport, games)
@@ -157,7 +159,7 @@ def main() -> int:
     parser.add_argument("--score-only", action="store_true")
     args = parser.parse_args()
     if not args.score_only:
-        with ProcessPoolExecutor(3) as pool:
+        with ProcessPoolExecutor(2) as pool:
             for line in pool.map(run, args.sports):
                 print(line, flush=True)
     results = {s: score(s) for s in args.sports}
