@@ -137,7 +137,7 @@ def _bss_ci(p: np.ndarray, m: np.ndarray, y: np.ndarray) -> list[float] | None:
 def ladder_rows(frame: pl.DataFrame) -> list[dict[str, Any]]:
     sports = frame["sport"].unique().to_list()
     v2 = len(sports) == 1 and production.MODEL_VERSION[sports[0]] != production.V1
-    y_all = frame["home_win"].to_numpy().astype(float)
+    # Every row, market included, is scored on the priced games only, so each BSS follows from the two Briers shown.
     mk = frame.filter(pl.col("p_market").is_not_null())
     ym, pm = mk["home_win"].to_numpy().astype(float), mk["p_market"].to_numpy()
     rows = []
@@ -151,11 +151,10 @@ def ladder_rows(frame: pl.DataFrame) -> list[dict[str, Any]]:
                      "bss_vs_market": 0.0, "bss_ci95": None, "ece": _r(ece(pm, ym)), "kelly_roi_shadow": None}
         else:
             col = "p_" + rid.split("_", 1)[1]
-            p_all, q = frame[col].to_numpy(), mk[col].to_numpy()
-            base |= {"games_scored": frame.height, "brier": _r(brier(p_all, y_all)),
-                     "log_loss": _r(log_loss(p_all, y_all)),
+            q = mk[col].to_numpy()
+            base |= {"games_scored": mk.height, "brier": _r(brier(q, ym)), "log_loss": _r(log_loss(q, ym)),
                      "bss_vs_market": _r(1 - brier(q, ym) / brier(pm, ym)), "bss_ci95": _bss_ci(q, pm, ym),
-                     "ece": _r(ece(p_all, y_all)), "kelly_roi_shadow": None}
+                     "ece": _r(ece(q, ym)), "kelly_roi_shadow": None}
         rows.append(base)
     return rows
 
@@ -547,7 +546,7 @@ def build_dashboard(root: Path, now: datetime | None = None) -> dict[str, Any]:
 def build_site(root: Path, out: Path | None = None) -> Path:
     out = out or root / "site"
     (out / "data").mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "app.js"):
+    for name in ("index.html", "style.css", "app.js", "cockpit.js"):
         shutil.copyfile(root / "ui_kit" / "site_assets" / name, out / name)
     (out / ".nojekyll").write_text("")
     dash = build_dashboard(root)

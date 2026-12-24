@@ -2,7 +2,7 @@
  "schema_version": "holiday-gauntlet/dashboard/v1",
  "mode": "LIVE",
  "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's production model on 27,620 historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical closing sportsbook lines. No model beats the closing market. Slate probabilities for 34 games are DRY_RUN_PREVIEW freezes: real model output and real pre-game quotes, but not official and not git-tagged. Official tagged freezes so far: 11, of which 8 settled.",
- "generated_at_utc": "2026-12-24T06:58:21Z",
+ "generated_at_utc": "2026-12-24T07:23:33Z",
  "window": {
   "start_date": "2026-12-23",
   "end_date": "2027-01-05",
@@ -101,10 +101,10 @@
    "start_utc": "2026-12-24T19:30:00Z",
    "hard_stop_utc": "2026-12-24T19:20:00Z"
   },
-  "git_sha": "5e1547577772f6e7bb1ff6625da44aa8b51a0357",
-  "git_sha_short": "5e15475",
-  "last_run_utc": "2026-12-24T06:57:59Z",
-  "last_run_id": "20261224T065748Z-f5877bdf"
+  "git_sha": "e10ef6682c2d906c03eeba0654c29665c94ae42c",
+  "git_sha_short": "e10ef66",
+  "last_run_utc": "2026-12-24T07:22:52Z",
+  "last_run_id": "20261224T072252Z-d81a8dd1"
  },
  "sports": [
   "ALL",
@@ -161,15 +161,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 27620,
-    "brier": 0.233796,
-    "log_loss": 0.660311,
+    "games_scored": 27043,
+    "brier": 0.235783,
+    "log_loss": 0.664393,
     "bss_vs_market": -0.292477,
     "bss_ci95": [
      -0.303671,
      -0.281458
     ],
-    "ece": 0.005057,
+    "ece": 0.004379,
     "kelly_roi_shadow": null
    },
    {
@@ -180,15 +180,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 27620,
-    "brier": 0.188819,
-    "log_loss": 0.554355,
+    "games_scored": 27043,
+    "brier": 0.192589,
+    "log_loss": 0.564691,
     "bss_vs_market": -0.055705,
     "bss_ci95": [
      -0.061432,
      -0.050124
     ],
-    "ece": 0.015419,
+    "ece": 0.015565,
     "kelly_roi_shadow": null
    },
    {
@@ -199,15 +199,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 27620,
-    "brier": 0.185582,
-    "log_loss": 0.544545,
+    "games_scored": 27043,
+    "brier": 0.189316,
+    "log_loss": 0.555147,
     "bss_vs_market": -0.037762,
     "bss_ci95": [
      -0.042687,
      -0.032819
     ],
-    "ece": 0.012362,
+    "ece": 0.012518,
     "kelly_roi_shadow": null
    },
    {
@@ -218,15 +218,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 27620,
-    "brier": 0.18594,
-    "log_loss": 0.545602,
+    "games_scored": 27043,
+    "brier": 0.189677,
+    "log_loss": 0.556118,
     "bss_vs_market": -0.039741,
     "bss_ci95": [
      -0.044876,
      -0.034649
     ],
-    "ece": 0.008981,
+    "ece": 0.008878,
     "kelly_roi_shadow": null
    },
    {
@@ -237,15 +237,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 27620,
-    "brier": 0.186289,
-    "log_loss": 0.546603,
+    "games_scored": 27043,
+    "brier": 0.190015,
+    "log_loss": 0.557037,
     "bss_vs_market": -0.041595,
     "bss_ci95": [
      -0.046671,
      -0.036407
     ],
-    "ece": 0.008227,
+    "ece": 0.008019,
     "kelly_roi_shadow": null
    },
    {
@@ -256,15 +256,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 27620,
-    "brier": 0.18534,
-    "log_loss": 0.544484,
+    "games_scored": 27043,
+    "brier": 0.189062,
+    "log_loss": 0.554896,
     "bss_vs_market": -0.036371,
     "bss_ci95": [
      -0.041089,
      -0.031391
     ],
-    "ece": 0.013697,
+    "ece": 0.013693,
     "kelly_roi_shadow": null
    },
    {
@@ -557,15 +557,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 2395,
-    "brier": 0.241631,
-    "log_loss": 0.67632,
+    "games_scored": 2303,
+    "brier": 0.243532,
+    "log_loss": 0.680157,
     "bss_vs_market": -0.33428,
     "bss_ci95": [
      -0.376943,
      -0.291598
     ],
-    "ece": 0.016008,
+    "ece": 0.004563,
     "kelly_roi_shadow": -0.0903
    },
    {
@@ -576,15 +576,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 2395,
-    "brier": 0.18722,
-    "log_loss": 0.552251,
+    "games_scored": 2303,
+    "brier": 0.193284,
+    "log_loss": 0.568268,
     "bss_vs_market": -0.058981,
     "bss_ci95": [
      -0.078718,
      -0.037276
     ],
-    "ece": 0.019772,
+    "ece": 0.019572,
     "kelly_roi_shadow": -0.0844
    },
    {
@@ -595,15 +595,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 2395,
-    "brier": 0.183773,
-    "log_loss": 0.541696,
+    "games_scored": 2303,
+    "brier": 0.189823,
+    "log_loss": 0.55852,
     "bss_vs_market": -0.040018,
     "bss_ci95": [
      -0.058232,
      -0.020712
     ],
-    "ece": 0.030678,
+    "ece": 0.031737,
     "kelly_roi_shadow": -0.0502
    },
    {
@@ -614,15 +614,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 2395,
-    "brier": 0.185029,
-    "log_loss": 0.544737,
+    "games_scored": 2303,
+    "brier": 0.191082,
+    "log_loss": 0.561291,
     "bss_vs_market": -0.046917,
     "bss_ci95": [
      -0.066281,
      -0.026823
     ],
-    "ece": 0.036028,
+    "ece": 0.036218,
     "kelly_roi_shadow": -0.0508
    },
    {
@@ -633,15 +633,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 2395,
-    "brier": 0.185419,
-    "log_loss": 0.546482,
+    "games_scored": 2303,
+    "brier": 0.19131,
+    "log_loss": 0.562336,
     "bss_vs_market": -0.048166,
     "bss_ci95": [
      -0.06769,
      -0.02784
     ],
-    "ece": 0.024091,
+    "ece": 0.023604,
     "kelly_roi_shadow": -0.0516
    },
    {
@@ -652,15 +652,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 2395,
-    "brier": 0.183932,
-    "log_loss": 0.542904,
+    "games_scored": 2303,
+    "brier": 0.189936,
+    "log_loss": 0.55915,
     "bss_vs_market": -0.040634,
     "bss_ci95": [
      -0.058132,
      -0.021913
     ],
-    "ece": 0.026175,
+    "ece": 0.027025,
     "kelly_roi_shadow": -0.0696
    },
    {
@@ -689,15 +689,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 19467,
-    "brier": 0.228593,
-    "log_loss": 0.649737,
+    "games_scored": 18982,
+    "brier": 0.231098,
+    "log_loss": 0.654895,
     "bss_vs_market": -0.310827,
     "bss_ci95": [
      -0.324786,
      -0.296215
     ],
-    "ece": 0.006555,
+    "ece": 0.004068,
     "kelly_roi_shadow": -0.1297
    },
    {
@@ -708,15 +708,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 19467,
-    "brier": 0.181187,
-    "log_loss": 0.535477,
+    "games_scored": 18982,
+    "brier": 0.18562,
+    "log_loss": 0.547766,
     "bss_vs_market": -0.05287,
     "bss_ci95": [
      -0.05939,
      -0.045752
     ],
-    "ece": 0.015495,
+    "ece": 0.015409,
     "kelly_roi_shadow": -0.0941
    },
    {
@@ -727,15 +727,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 19467,
-    "brier": 0.177405,
-    "log_loss": 0.523677,
+    "games_scored": 18982,
+    "brier": 0.181773,
+    "log_loss": 0.536193,
     "bss_vs_market": -0.031048,
     "bss_ci95": [
      -0.036479,
      -0.025394
     ],
-    "ece": 0.015565,
+    "ece": 0.015779,
     "kelly_roi_shadow": -0.0589
    },
    {
@@ -746,15 +746,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 19467,
-    "brier": 0.177232,
-    "log_loss": 0.523564,
+    "games_scored": 18982,
+    "brier": 0.181595,
+    "log_loss": 0.53597,
     "bss_vs_market": -0.030038,
     "bss_ci95": [
      -0.035502,
      -0.024393
     ],
-    "ece": 0.010354,
+    "ece": 0.010326,
     "kelly_roi_shadow": -0.0566
    },
    {
@@ -765,15 +765,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 19467,
-    "brier": 0.177445,
-    "log_loss": 0.524111,
+    "games_scored": 18982,
+    "brier": 0.181808,
+    "log_loss": 0.536477,
     "bss_vs_market": -0.031247,
     "bss_ci95": [
      -0.036797,
      -0.025587
     ],
-    "ece": 0.009821,
+    "ece": 0.009741,
     "kelly_roi_shadow": -0.0558
    },
    {
@@ -784,15 +784,15 @@
     "is_benchmark": false,
     "games_scheduled": null,
     "basis": "walk_forward_backtest",
-    "games_scored": 19467,
-    "brier": 0.176998,
-    "log_loss": 0.523333,
+    "games_scored": 18982,
+    "brier": 0.181352,
+    "log_loss": 0.535647,
     "bss_vs_market": -0.028662,
     "bss_ci95": [
      -0.03391,
      -0.023138
     ],
-    "ece": 0.01606,
+    "ece": 0.01609,
     "kelly_roi_shadow": -0.0675
    },
    {
@@ -39547,66 +39547,6 @@
  ],
  "runs": [
   {
-   "ts_utc": "2026-12-24T05:47:15Z",
-   "run_id": "20261224T054715Z-22d54fda",
-   "stage": "freeze_features",
-   "sport": "CFP",
-   "status": "PASS",
-   "duration_ms": 12736.001,
-   "row_count": 3994,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-24T05:47:28Z",
-   "run_id": "20261224T054715Z-22d54fda",
-   "stage": "fit",
-   "sport": "CFP",
-   "status": "PASS",
-   "duration_ms": 1806.008,
-   "row_count": 3681,
-   "detail": "model_fingerprint=ladder-cfb-v2b_full-30cb1ef4d9984e96, model_version=v2b_full"
-  },
-  {
-   "ts_utc": "2026-12-24T05:47:30Z",
-   "run_id": "20261224T054715Z-22d54fda",
-   "stage": "dq:freeze",
-   "sport": "CFP",
-   "status": "PASS",
-   "duration_ms": 72.322,
-   "row_count": 2,
-   "detail": "checks=26, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-24T05:47:30Z",
-   "run_id": "20261224T054715Z-22d54fda",
-   "stage": "freeze",
-   "sport": "CFP",
-   "status": "PASS",
-   "duration_ms": 2.578,
-   "row_count": 1,
-   "detail": "game_id=cfb-401874415, mode=dry_run, sha256=84380a7e0730\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:47:30Z",
-   "run_id": "20261224T054715Z-22d54fda",
-   "stage": "freeze",
-   "sport": "CFP",
-   "status": "PASS",
-   "duration_ms": 1.453,
-   "row_count": 1,
-   "detail": "game_id=cfb-401874416, mode=dry_run, sha256=cf94512128cc\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:47:31Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "market_snapshot",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 448.698,
-   "row_count": 11,
-   "detail": "source=live_kalshi_unavailable:403"
-  },
-  {
    "ts_utc": "2026-12-24T05:47:32Z",
    "run_id": "20261224T054731Z-5dbe5dc4",
    "stage": "dq:games",
@@ -40345,6 +40285,66 @@
    "duration_ms": 539.248,
    "row_count": 0,
    "detail": ""
+  },
+  {
+   "ts_utc": "2026-12-24T06:58:21Z",
+   "run_id": "20261224T065821Z-63314e78",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 2921.585,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=2817fda34b17\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T06:58:26Z",
+   "run_id": "20261224T065826Z-72d5a1bd",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 19.613,
+   "row_count": 11,
+   "detail": "skipped_hand_edited=0, unchanged=9, written=2"
+  },
+  {
+   "ts_utc": "2026-12-24T07:17:56Z",
+   "run_id": "20261224T071756Z-bf732c8f",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 3439.797,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=bdef7db7213a\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T07:19:33Z",
+   "run_id": "20261224T071933Z-05dcc141",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 3372.389,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=bf9dc952673b\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T07:22:44Z",
+   "run_id": "20261224T072244Z-5680afb8",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 3448.744,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=f170d369216b\u2026"
+  },
+  {
+   "ts_utc": "2026-12-24T07:22:52Z",
+   "run_id": "20261224T072252Z-d81a8dd1",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 23.378,
+   "row_count": 11,
+   "detail": "skipped_hand_edited=0, unchanged=9, written=2"
   }
  ],
  "models": [
@@ -40355,7 +40355,7 @@
    "reason": "v2b_full failed the pre-registered rule: its interval against v1 includes zero.",
    "decision": "KEPT",
    "games": 1358,
-   "games_with_market": 1358,
+   "games_all": 1358,
    "v1": {
     "brier": 0.220427,
     "log_loss": 0.63038,
@@ -40387,7 +40387,7 @@
    "reason": "v2b_full passed narrowly and its gain faded over the latest two seasons, so it stays a shadow challenger.",
    "decision": "SHADOW",
    "games": 4400,
-   "games_with_market": 4400,
+   "games_all": 4400,
    "v1": {
     "brier": 0.212184,
     "log_loss": 0.612411,
@@ -40418,18 +40418,18 @@
    "shadow": null,
    "reason": "v2b_full passed the pre-registered rule. Most of the gain is early-season; expect less in bowls.",
    "decision": "PROMOTED",
-   "games": 2395,
-   "games_with_market": 2303,
+   "games": 2303,
+   "games_all": 2395,
    "v1": {
-    "brier": 0.191773,
-    "log_loss": 0.564313,
-    "ece": 0.018622,
+    "brier": 0.197429,
+    "log_loss": 0.578523,
+    "ece": 0.016704,
     "bss": -0.081692
    },
    "v2b_full": {
-    "brier": 0.183932,
-    "log_loss": 0.542904,
-    "ece": 0.026175,
+    "brier": 0.189936,
+    "log_loss": 0.55915,
+    "ece": 0.027025,
     "bss": -0.040634
    },
    "market": {
@@ -40437,10 +40437,10 @@
     "log_loss": 0.540502,
     "ece": 0.017276
    },
-   "v2b_minus_v1_brier": -0.00784,
+   "v2b_minus_v1_brier": -0.007494,
    "ci95": [
-    -0.011843,
-    -0.004032
+    -0.011497,
+    -0.00375
    ],
    "passes_rule": true
   },
@@ -40450,18 +40450,18 @@
    "shadow": null,
    "reason": "v2b_full passed the pre-registered rule, improved in every season and in the Dec 20 to Jan 10 window.",
    "decision": "PROMOTED",
-   "games": 19467,
-   "games_with_market": 18982,
+   "games": 18982,
+   "games_all": 19467,
    "v1": {
-    "brier": 0.182987,
-    "log_loss": 0.541492,
-    "ece": 0.014299,
+    "brier": 0.187368,
+    "log_loss": 0.553068,
+    "ece": 0.012935,
     "bss": -0.062782
    },
    "v2b_full": {
-    "brier": 0.176998,
-    "log_loss": 0.523333,
-    "ece": 0.01606,
+    "brier": 0.181352,
+    "log_loss": 0.535647,
+    "ece": 0.01609,
     "bss": -0.028662
    },
    "market": {
@@ -40469,10 +40469,10 @@
     "log_loss": 0.521886,
     "ece": 0.006659
    },
-   "v2b_minus_v1_brier": -0.005989,
+   "v2b_minus_v1_brier": -0.006015,
    "ci95": [
-    -0.007013,
-    -0.005018
+    -0.007072,
+    -0.005019
    ],
    "passes_rule": true
   }

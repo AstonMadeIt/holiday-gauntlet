@@ -1,5 +1,8 @@
 ### NCAAM (19467 games, 18982 priced)
 
+> Model Brier, log-loss and ECE below cover every game. BSS, the market row and differences from the market cover priced
+> games only, so BSS does not follow from the two Briers. Same-games figures: `production/priced_metrics.json`.
+
 | arm | rung | Brier | log-loss | ECE | BSS vs market | Brier - market [95% CI] |
 |---|---|---|---|---|---|---|
 | v1_baseline | home | 0.2286 | 0.6497 | 0.0066 | -31.08% | +0.0548 [+0.0521, +0.0576] |

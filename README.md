@@ -24,16 +24,19 @@ Each sport freezes with the version that earned it under rules registered before
 ([`V2_PREREG.md`](artifacts/backtest/V2_PREREG.md), [`NCAAM_PREREG.md`](artifacts/backtest/NCAAM_PREREG.md)). Every
 receipt records its `model_version`. Ensembles, walk-forward and out of sample:
 
-| Sport | Version | Role | Games | Brier | Log-loss | ECE | BSS vs market |
-|---|---|---|---|---|---|---|---|
-| NFL | **v1** | production | 1,358 | .2204 | .6304 | .0249 | −4.84% |
-| NFL | v2b_full | not promoted | 1,358 | .2202 | .6303 | .0210 | −4.74% |
-| NBA | **v1** | production | 4,400 | .2122 | .6124 | .0205 | −5.97% |
-| NBA | v2b_full | shadow challenger | 4,400 | .2108 | .6093 | .0201 | −5.30% |
-| CFB | v1 | replaced | 2,395 | .1918 | .5643 | .0186 | −8.17% |
-| CFB | **v2b_full** | production | 2,395 | .1839 | .5429 | .0262 | −4.06% |
-| NCAAM | v1 | replaced | 19,467 | .1830 | .5415 | .0143 | −6.28% |
-| NCAAM | **v2b_full** | production | 19,467 | .1770 | .5233 | .0161 | −2.87% |
+| Sport | Version | Role | Priced games | Brier | Market Brier | Log-loss | ECE | BSS vs market |
+|---|---|---|---|---|---|---|---|---|
+| NFL | **v1** | production | 1,358 | .2204 | .2102 | .6304 | .0249 | −4.84% |
+| NFL | v2b_full | not promoted | 1,358 | .2202 | .2102 | .6303 | .0210 | −4.74% |
+| NBA | **v1** | production | 4,400 | .2122 | .2002 | .6124 | .0205 | −5.97% |
+| NBA | v2b_full | shadow challenger | 4,400 | .2108 | .2002 | .6093 | .0201 | −5.30% |
+| CFB | v1 | replaced | 2,303 | .1974 | .1825 | .5785 | .0167 | −8.17% |
+| CFB | **v2b_full** | production | 2,303 | .1899 | .1825 | .5592 | .0270 | −4.06% |
+| NCAAM | v1 | replaced | 18,982 | .1874 | .1763 | .5531 | .0129 | −6.28% |
+| NCAAM | **v2b_full** | production | 18,982 | .1814 | .1763 | .5356 | .0161 | −2.87% |
+
+Every column covers the same games, those with a closing line, so BSS = 1 − Brier / market Brier. The registered
+promotion rule used all games, and its reports show all-game Briers beside priced-only BSS (`src/priced_metrics.py`).
 
 - **v2b_full** predicts the margin, then converts it to a probability. It adds opponent-adjusted ratings (CFB: SRS with
   conference and division priors; NCAAM: SRS, KenPom-style efficiency and tempo, Four Factors and venue splits).
@@ -47,16 +50,30 @@ receipt records its `model_version`. Ensembles, walk-forward and out of sample:
 **No model beats the closing market.** Full tables: [`V2_ABLATION.md`](artifacts/backtest/V2_ABLATION.md),
 [`NCAAM_TABLES.md`](artifacts/backtest/v2/NCAAM_TABLES.md).
 
+## Live Cockpit
+
+The first tab of the console: live win probability, fee-aware Kalshi edge, a what-if slider, and a Quant / Plain English
+switch. `src/live_collector.py` polls ESPN and Kalshi, appends to a local DuckLake (`state/`, gitignored) and writes
+`site/data/live.json`.
+
+```bash
+uv run --locked python -m src.live_collector --date 2026-12-24 --loop 60 --export-site            # this machine only
+uv run --locked python -m src.live_collector --date 2026-12-24 --loop 60 --export-site --publish  # and the public page
+```
+
+`--publish` pushes one small file to the `live-data` branch, which the page reads every minute; `main` is not touched and
+the site is not redeployed. The live model is a Gaussian random walk with fixed sigmas. It has no backtest yet.
+
 ## v1 walk-forward baseline (out of sample, vs historical closing lines)
 
-| Rung | NBA (4,400) Brier / log-loss / BSS | CFB (2,395) Brier / log-loss / BSS | NFL (1,358) Brier / log-loss / BSS |
+| Rung | NBA (4,400) Brier / log-loss / BSS | CFB (2,303 priced) Brier / log-loss / BSS | NFL (1,358) Brier / log-loss / BSS |
 |---|---|---|---|
-| R0 Home | .2482 / .6895 / −24.0% | .2416 / .6763 / −33.4% | .2479 / .6890 / −17.9% |
-| R1 Elo | .2135 / .6153 / −6.7% | .1928 / .5663 / −8.7% | .2209 / .6313 / −5.1% |
-| R2 Ridge | **.2118** / .6115 / −5.8% | .1926 / .5662 / −8.6% | .2209 / .6317 / −5.1% |
-| R3 CatBoost | .2137 / .6158 / −6.7% | .1942 / .5714 / −9.5% | .2225 / .6355 / −5.8% |
-| R4 XGBoost | .2147 / .6190 / −7.2% | .1942 / .5702 / −9.6% | .2225 / .6345 / −5.8% |
-| R5 Ensemble | .2122 / .6124 / **−6.0%** | **.1918** / .5643 / **−8.2%** | **.2204** / .6304 / **−4.8%** |
+| R0 Home | .2482 / .6895 / −24.0% | .2435 / .6802 / −33.4% | .2479 / .6890 / −17.9% |
+| R1 Elo | .2135 / .6153 / −6.7% | .1984 / .5805 / −8.7% | .2209 / .6313 / −5.1% |
+| R2 Ridge | **.2118** / .6115 / −5.8% | .1983 / .5806 / −8.6% | .2209 / .6317 / −5.1% |
+| R3 CatBoost | .2137 / .6158 / −6.7% | .1998 / .5853 / −9.5% | .2225 / .6355 / −5.8% |
+| R4 XGBoost | .2147 / .6190 / −7.2% | .2000 / .5850 / −9.6% | .2225 / .6345 / −5.8% |
+| R5 Ensemble | .2122 / .6124 / **−6.0%** | .1974 / .5785 / **−8.2%** | **.2204** / .6304 / **−4.8%** |
 | Market | .2002 / .5837 / ref | .1825 / .5405 / ref | .2102 / .6076 / ref |
 
 **No model beats the closing market yet.** Every rung is behind the market in every sport, and the 95% CIs

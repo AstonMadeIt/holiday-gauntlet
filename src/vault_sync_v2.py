@@ -74,14 +74,15 @@ def load_metrics(root: Path) -> dict[str, dict[str, Any]]:
 
 
 def metrics_table(m: dict[str, Any]) -> str:
-    rows = ["| rung | games | Brier | log-loss | ECE | BSS vs market | Brier diff (95% CI, clustered) |"
-            " shadow Kelly ROI |",
+    rows = ["| rung | priced games | Brier | log-loss | ECE (all games) | BSS vs market | "
+            "Brier diff (95% CI, clustered) | shadow Kelly ROI |",
             "|---|---|---|---|---|---|---|---|"]
     for rung in RUNG_ORDER:
         r = m["rungs"][rung]
         vm = r["vs_market"]
         lo, hi = vm["ci95_clustered"]
-        rows.append(f"| {RUNG_LABEL[rung]} | {m['games']} | {r['brier']:.4f} | {r['log_loss']:.4f} | {r['ece']:.4f} | "
+        rows.append(f"| {RUNG_LABEL[rung]} | {m['games_with_market']} | {vm['brier']:.4f} | {vm['log_loss']:.4f} | "
+                    f"{r['ece']:.4f} | "
                     f"{vm['bss']:+.2%} | {vm['brier_diff']:+.4f} ({lo:+.4f}, {hi:+.4f}) | "
                     f"{r['shadow_kelly_quarter']['roi']:+.2%} |")
     mk = m["market"]
@@ -121,15 +122,15 @@ def production_note(root: Path) -> str:
             rows.append(f"| {SPORT_LABEL[c['sport']]} | {v} | {role} | {c['games']:,} | {m['brier']:.4f} | "
                         f"{m['log_loss']:.4f} | {m['ece']:.4f} | {m['bss']:+.2%} |")
         k = c["market"]
-        rows.append(f"| {SPORT_LABEL[c['sport']]} | market | benchmark | {c['games_with_market']:,} | "
+        rows.append(f"| {SPORT_LABEL[c['sport']]} | market | benchmark | {c['games']:,} | "
                     f"{k['brier']:.4f} | {k['log_loss']:.4f} | {k['ece']:.4f} | ref |")
     why = [f"- **{SPORT_LABEL[c['sport']]}: {c['production']}.** v2b - v1 Brier {c['v2b_minus_v1_brier']:+.5f} "
            f"[{c['ci95'][0]:+.5f}, {c['ci95'][1]:+.5f}]. {c['reason']}" for c in cards]
     return ("# Production models by sport\n\n"
             f"Up: {link(HOME)} · Related: {link('Backtests/2026-12-23-Walk-Forward-Baseline')}, "
             f"{link('ADRs/ADR-001 Zero-Leakage PIT Invariant')}\n\n"
-            "Ensembles, walk-forward and out of sample. Model Brier covers every game; BSS and the market row cover "
-            "games with a closing line.\n\n" + "\n".join(rows) + "\n\n## Why\n\n" + "\n".join(why) +
+            "Ensembles, walk-forward and out of sample. Every row covers the same games: those with a "
+            "closing line.\n\n" + "\n".join(rows) + "\n\n## Why\n\n" + "\n".join(why) +
             "\n\n**No version beats the closing market**, and none adds information to it that these "
             "tests could detect.\n\n"
             "Rules and full tables: `artifacts/backtest/V2_PREREG.md`, `NCAAM_PREREG.md`, `V2_ABLATION.md`, "

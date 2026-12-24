@@ -14,7 +14,7 @@ Strict walk-forward out-of-sample evaluation on **8,153 historical games** (NBA 
 
 ## NBA
 
-| rung | games | Brier | log-loss | ECE | BSS vs market | Brier diff (95% CI, clustered) | shadow Kelly ROI |
+| rung | priced games | Brier | log-loss | ECE (all games) | BSS vs market | Brier diff (95% CI, clustered) | shadow Kelly ROI |
 |---|---|---|---|---|---|---|---|
 | R0 Home | 4400 | 0.2482 | 0.6895 | 0.0152 | -23.95% | +0.0480 (+0.0425, +0.0537) | -16.14% |
 | R1 Elo | 4400 | 0.2135 | 0.6153 | 0.0398 | -6.65% | +0.0133 (+0.0106, +0.0163) | -13.35% |
@@ -26,19 +26,19 @@ Strict walk-forward out-of-sample evaluation on **8,153 historical games** (NBA 
 
 ## CFP
 
-| rung | games | Brier | log-loss | ECE | BSS vs market | Brier diff (95% CI, clustered) | shadow Kelly ROI |
+| rung | priced games | Brier | log-loss | ECE (all games) | BSS vs market | Brier diff (95% CI, clustered) | shadow Kelly ROI |
 |---|---|---|---|---|---|---|---|
-| R0 Home | 2395 | 0.2416 | 0.6763 | 0.0160 | -33.43% | +0.0610 (+0.0525, +0.0696) | -9.03% |
-| R1 Elo | 2395 | 0.1928 | 0.5663 | 0.0198 | -8.69% | +0.0159 (+0.0104, +0.0219) | -6.26% |
-| R2 Ridge | 2395 | 0.1926 | 0.5662 | 0.0204 | -8.63% | +0.0158 (+0.0103, +0.0218) | -8.63% |
-| R3 CatBoost | 2395 | 0.1942 | 0.5714 | 0.0130 | -9.47% | +0.0173 (+0.0119, +0.0229) | -8.97% |
-| R4 XGBoost | 2395 | 0.1942 | 0.5702 | 0.0143 | -9.58% | +0.0175 (+0.0120, +0.0232) | -12.48% |
-| R5 Ensemble | 2395 | 0.1918 | 0.5643 | 0.0186 | -8.17% | +0.0149 (+0.0097, +0.0206) | -8.03% |
+| R0 Home | 2303 | 0.2435 | 0.6802 | 0.0160 | -33.43% | +0.0610 (+0.0525, +0.0696) | -9.03% |
+| R1 Elo | 2303 | 0.1984 | 0.5805 | 0.0198 | -8.69% | +0.0159 (+0.0104, +0.0219) | -6.26% |
+| R2 Ridge | 2303 | 0.1983 | 0.5806 | 0.0204 | -8.63% | +0.0158 (+0.0103, +0.0218) | -8.63% |
+| R3 CatBoost | 2303 | 0.1998 | 0.5853 | 0.0130 | -9.47% | +0.0173 (+0.0119, +0.0229) | -8.97% |
+| R4 XGBoost | 2303 | 0.2000 | 0.5850 | 0.0143 | -9.58% | +0.0175 (+0.0120, +0.0232) | -12.48% |
+| R5 Ensemble | 2303 | 0.1974 | 0.5785 | 0.0186 | -8.17% | +0.0149 (+0.0097, +0.0206) | -8.03% |
 | **Market** | 2303 | 0.1825 | 0.5405 | 0.0173 | ref | — | — |
 
 ## NFL
 
-| rung | games | Brier | log-loss | ECE | BSS vs market | Brier diff (95% CI, clustered) | shadow Kelly ROI |
+| rung | priced games | Brier | log-loss | ECE (all games) | BSS vs market | Brier diff (95% CI, clustered) | shadow Kelly ROI |
 |---|---|---|---|---|---|---|---|
 | R0 Home | 1358 | 0.2479 | 0.6890 | 0.0101 | -17.92% | +0.0377 (+0.0297, +0.0452) | -10.35% |
 | R1 Elo | 1358 | 0.2209 | 0.6313 | 0.0307 | -5.08% | +0.0107 (+0.0059, +0.0159) | -8.96% |
@@ -61,4 +61,4 @@ Strict walk-forward out-of-sample evaluation on **8,153 historical games** (NBA 
 - The gap to the market is largely information the model does not have: injuries, lineups, QB status, rest/motivation (see [[Blindspots/Registry]]).
 - Shadow Kelly is a paper diagnostic at vig-inclusive prices, never a wager.
 
-<!-- gauntlet-sync:5bd0d13dbc1a9c7bd6e5f923320a137f20c6894b19c084c67b6d9a54f0754c53 -->
+<!-- gauntlet-sync:a7f52f84608fff08ae7b26b6cd9b8fcadfac135611c9627fa10bcc3f88df65ad -->

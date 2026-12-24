@@ -340,7 +340,7 @@
         tr.appendChild(el("td", {}, i === 0 ? [el("span", { class: "sport-chip", text: c.sport })] : []));
         tr.appendChild(el("td", { text: bench ? "Closing market" : v }));
         tr.appendChild(el("td", {}, [el("span", { class: prod ? "badge SETTLED" : "badge", text: role })]));
-        tr.appendChild(el("td", { class: "num", text: (bench ? c.games_with_market : c.games).toLocaleString("en-US") }));
+        tr.appendChild(el("td", { class: "num", text: c.games.toLocaleString("en-US") }));
         tr.appendChild(el("td", { class: "num", text: fmt(m.brier) }));
         tr.appendChild(el("td", { class: "num", text: fmt(m.log_loss) }));
         tr.appendChild(el("td", { class: "num", text: fmt(m.ece) }));

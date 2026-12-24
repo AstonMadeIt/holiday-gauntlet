@@ -43,6 +43,24 @@
   <div class="banner" id="disclaimer" role="note" hidden></div>
 
   <main id="main" class="shell">
+    <div class="view-tabs" id="view-switcher" role="tablist" aria-label="View">
+      <button role="tab" type="button" data-view="cockpit" aria-selected="true" aria-controls="view-cockpit">Live Cockpit</button>
+      <button role="tab" type="button" data-view="console" aria-selected="false" aria-controls="view-console">Model Console</button>
+    </div>
+
+    <section id="view-cockpit" aria-labelledby="ck-title">
+      <div class="ck-head"><h1 id="ck-title">Live Cockpit</h1><span id="ck-status" role="status">Loading…</span></div>
+      <div class="ck-mode" id="ck-mode" role="group" aria-label="Explanation style">
+        <button type="button" data-mode="quant" aria-pressed="true">Quant</button>
+        <button type="button" data-mode="plain" aria-pressed="false">Plain English</button>
+      </div>
+      <p class="ck-caveat" id="ck-lead"></p>
+      <div id="ck-grid"></div>
+      <p class="ck-caveat" id="ck-caveat"></p>
+      <div id="ck-lake" aria-label="Data lake status"></div>
+    </section>
+
+    <div id="view-console" hidden>
     <div class="toolbar">
       <div class="seg" role="tablist" aria-label="Sport filter" id="sport-switcher">
         <button role="tab" type="button" data-sport="ALL" aria-selected="true">All</button>
@@ -107,7 +125,7 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="panel-foot">Versions were promoted only by rules registered before the backtest ran. BSS uses games with a closing line. Lower Brier, log-loss and ECE are better; a negative BSS means the closing market was better.</p>
+      <p class="panel-foot">Versions were promoted only by rules registered before the backtest ran. Every row covers the same games, those with a closing line, so BSS = 1 − Brier / market Brier can be checked by hand. Lower Brier, log-loss and ECE are better; a negative BSS means the closing market was better.</p>
     </section>
 
     <section class="panel" id="ladder-panel" aria-labelledby="ladder-title" hidden>
@@ -133,7 +151,7 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="panel-foot">Proper scoring rules only. BSS = 1 − Brier(model) / Brier(frozen de-vigged market); positive means the rung beat the market. CI from paired bootstrap over games. Shadow Kelly is a paper ledger, never a wager.</p>
+      <p class="panel-foot">Proper scoring rules only, all on the same games: those with a closing line. BSS = 1 − Brier(model) / Brier(frozen de-vigged market); positive means the rung beat the market. CI from paired bootstrap over games. Shadow Kelly is a paper ledger, never a wager.</p>
     </section>
 
     <div class="grid-2">
@@ -215,6 +233,8 @@
       </div>
     </section>
 
+    </div>
+
     <footer class="foot mono">
       <span>Deterministic math · Git-tagged pre-game receipts · Market is read-only benchmark</span>
       <span id="foot-schema"></span>
@@ -238,5 +258,6 @@
   <div class="tooltip mono" id="tooltip" role="tooltip" hidden></div>
   <noscript>This console needs JavaScript to render <code>data/dashboard.json</code>.</noscript>
   <script src="app.js" defer></script>
+  <script src="cockpit.js" defer></script>
 </body>
 </html>

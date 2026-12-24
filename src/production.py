@@ -78,22 +78,25 @@ def ablation_metrics(root: Path, sport: Sport) -> dict[str, Any]:
 
 
 def model_cards(root: Path) -> list[dict[str, Any]]:
-    """One record per sport: production ensemble, the other version, and the paired difference. All copied."""
+    """One record per sport: production ensemble, the other version, and the paired difference. All copied.
+
+    Every number shown uses the games with a closing price. ``passes_rule`` is the registered decision, which was made
+    on all games.
+    """
     cards = []
+    priced = json.loads((root / BACKTEST / "production" / "priced_metrics.json").read_text())
     for sport in SPORTS:
         m = ablation_metrics(root, sport)
-        def pick(name: str, m: dict[str, Any] = m) -> dict[str, float]:
-            r = m["rungs"][f"{name}__ensemble"]
-            return {k: round(float(r[k]), 6) for k in ("brier", "log_loss", "ece", "bss")}
+        same = priced[sport]
         diff = next(c for c in m["comparisons"] if (c["new"], c["old"]) == ("v2b_full", "v1_baseline"))
         version = MODEL_VERSION[sport]
         cards.append({
             "sport": sport, "production": version, "shadow": SHADOW.get(sport), "reason": REASON[sport],
             "decision": "PROMOTED" if version != V1 else "SHADOW" if sport in SHADOW else "KEPT",
-            "games": m["games"], "games_with_market": m["priced"],
-            "v1": pick("v1_baseline"), "v2b_full": pick("v2b_full"),
-            "market": {k: round(float(m["market"][k]), 6) for k in ("brier", "log_loss", "ece")},
-            "v2b_minus_v1_brier": round(diff["brier_diff"], 6), "ci95": [round(x, 6) for x in diff["ci95"]],
+            "games": same["games"], "games_all": same["games_all"],
+            **{k: {n: round(v, 6) for n, v in same[k].items()} for k in ("v1", "v2b_full", "market")},
+            "v2b_minus_v1_brier": round(same["v2b_minus_v1"]["brier_diff"], 6),
+            "ci95": [round(x, 6) for x in same["v2b_minus_v1"]["ci95"]],
             "passes_rule": bool(diff["promoted"])})
     return cards
 

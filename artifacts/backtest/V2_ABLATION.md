@@ -1,5 +1,8 @@
 # v2 ablation: results
 
+> Model Brier, log-loss and ECE below cover every game. BSS, the market row and differences from the market cover priced
+> games only, so BSS does not follow from the two Briers. Same-games figures: `production/priced_metrics.json`.
+
 Rules were committed in [V2_PREREG.md](V2_PREREG.md) (`3c12cc6`) before any v2 model was fitted. Every row below scores the
 same 8,153 out-of-sample games as v1, and v1 was rerun and reproduced to within 1e-9. Full tables with every rung are in
 [v2/V2_TABLES.md](v2/V2_TABLES.md).

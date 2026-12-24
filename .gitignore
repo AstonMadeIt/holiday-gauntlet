@@ -14,6 +14,9 @@ data/odds/raw_ncaam.jsonl
 # Full v2 ablation tables (rebuildable: src.ablation_v2 / src.ablation_ncaam). The compact production copies are kept.
 artifacts/backtest/v2/*.parquet
 
+# DuckLake catalog and Parquet for the live cockpit (src/ducklake_store.py)
+state/
+
 # OS / editor
 .DS_Store
 .idea/

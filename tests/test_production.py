@@ -33,8 +33,25 @@ def test_policy_is_the_registered_outcome():
         if card["production"] != "v1":
             assert card["passes_rule"] and card["ci95"][1] < 0, sport
     assert not cards["nfl"]["passes_rule"] and cards["nba"]["decision"] == "SHADOW"
-    assert round(cards["cfb"]["v2b_full"]["brier"], 4) == 0.1839
+    assert round(cards["cfb"]["v2b_full"]["brier"], 4) == 0.1899  # priced games; .1839 is all 2,395
     assert round(cards["ncaam"]["v2b_full"]["bss"], 4) == -0.0287
+
+
+def test_every_displayed_bss_follows_from_the_displayed_briers():
+    """Model and market rows must share one set of games, in both backtest tables."""
+    dash = build_dashboard(paths.ROOT)
+    for card in dash["models"]:
+        registered = production.ablation_metrics(paths.ROOT, card["sport"].lower().replace("cfp", "cfb"))["rungs"]
+        for version, column in (("v1", "v1_baseline"), ("v2b_full", "v2b_full")):
+            row = card[version]
+            assert row["bss"] == pytest.approx(1 - row["brier"] / card["market"]["brier"], abs=2e-5)
+            assert row["bss"] == pytest.approx(registered[f"{column}__ensemble"]["bss"], abs=1e-6)
+    for scope, rows in dash["ladder"].items():
+        market = next(r for r in rows if r["id"] == "market")
+        for row in rows:
+            assert row["games_scored"] == market["games_scored"], scope
+            want = 1 - row["brier"] / market["brier"]
+            assert row["bss_vs_market"] == pytest.approx(want, abs=2e-5), (scope, row["id"])
 
 
 @pytest.mark.parametrize("sport", ["cfb", "ncaam"])

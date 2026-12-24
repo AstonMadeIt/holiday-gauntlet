@@ -1,5 +1,8 @@
 ### NFL (1358 games, 1358 priced)
 
+> Model Brier, log-loss and ECE below cover every game. BSS, the market row and differences from the market cover priced
+> games only, so BSS does not follow from the two Briers. Same-games figures: `production/priced_metrics.json`.
+
 | arm | rung | Brier | log-loss | ECE | BSS vs market | Brier - market [95% CI] |
 |---|---|---|---|---|---|---|
 | v2a_margin_only | elo | 0.2209 | 0.6313 | 0.0307 | -5.08% | +0.0107 [+0.0059, +0.0159] |
