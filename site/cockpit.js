@@ -8,7 +8,7 @@
   var T = 0, SHARE = 1, HOME = 2, AWAY = 3, BALL = 4, WP = 5, ESPN = 6, PER = 7, CLOCK = 8, SWING = 9, BID = 10, ASK = 11, TEXT = 12;
   var SPORT = { nfl: "NFL", nba: "NBA", cfb: "CFB", ncaam: "NCAAM" };
   var RUNGS = [["home", "Home prior", "--s0"], ["elo", "Elo", "--s1"], ["ridge", "Ridge", "--s2"], ["catboost", "CatBoost", "--s3"], ["xgboost", "XGBoost", "--s4"], ["ensemble", "Ensemble", "--s5"]];
-  var data = null, plain = false, ui = {}; // ui[game_id] = { pick, delta, open }
+  var data = null, plain = false, noCast = false, ui = {}; // ui[game_id] = { pick, delta, open, cast, who }
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text, kids) {
@@ -96,7 +96,7 @@
 
   // ---------- Card state ----------
   function st(c) {
-    if (!ui[c.game_id]) ui[c.game_id] = { pick: null, delta: 0, open: false };
+    if (!ui[c.game_id]) ui[c.game_id] = { pick: null, delta: 0, open: false, cast: false, who: null };
     return ui[c.game_id];
   }
   function pickIndex(c) {
@@ -209,23 +209,26 @@
 
     var pill = el("span"), pillNote = el("span", "ck-pill-note");
     box.appendChild(el("div", "ck-pillrow", null, [pill, pillNote]));
+    var body = el("div"), cast = data.broadcast[c.game_id];
+    if (cast) box.appendChild(castSwitch(c, s, cast, body));
+    box.appendChild(body);
 
     var chart = null;
     var frame = el("div", "ck-chart");
     if (c.trace.length) {
-      box.appendChild(el("div", "ck-keys", null, [key("model", plain ? "🤖 " + c.home + "'s chance" : c.home + " live model"),
+      body.appendChild(el("div", "ck-keys", null, [key("model", plain ? "🤖 " + c.home + "'s chance" : c.home + " live model"),
         c.kalshi_series.length > 1 ? key("kalshi", plain ? "👵 neighbor" : "Kalshi bid–ask") : c.quote ? key("frozen", plain ? "👵 neighbor before the game" : "Kalshi pre-game " + cents(c.quote.p)) : null,
         c.trace.some(function (r) { return r[ESPN] !== null; }) ? key("espn", plain ? "ESPN's guess" : "ESPN") : null, key("swing", plain ? "big moments" : "top swings")]));
       chart = lineChart(c, width);
     } else if (plain) {
-      box.appendChild(el("div", "ck-keys", null, [el("span", null, "How often should " + c.home_name + " win?")]));
+      body.appendChild(el("div", "ck-keys", null, [el("span", null, "How often should " + c.home_name + " win?")]));
       frame.appendChild(versus(c));
     } else {
-      box.appendChild(el("div", "ck-keys", null, [el("span", null, "P(" + c.home + " wins) by sub-model"), c.quote ? key("quote", "Kalshi " + cents(c.quote.bid) + "–" + cents(c.quote.ask)) : null]));
+      body.appendChild(el("div", "ck-keys", null, [el("span", null, "P(" + c.home + " wins) by sub-model"), c.quote ? key("quote", "Kalshi " + cents(c.quote.bid) + "–" + cents(c.quote.ask)) : null]));
       frame.appendChild(rungChart(c, width));
     }
     if (chart) frame.appendChild(chart);
-    box.appendChild(frame);
+    body.appendChild(frame);
 
     var scrub = null, play = null;
     if (chart) {
@@ -236,9 +239,9 @@
       var grab = function (e) { if (e.type === "pointerdown" || e.buttons || e.pointerType === "mouse") { s.pick = chart.ckFind(e.clientX); update(); } };
       chart.addEventListener("pointerdown", grab); chart.addEventListener("pointermove", grab);
       play = el("p", "ck-play");
-      box.appendChild(scrub); box.appendChild(play);
+      body.appendChild(scrub); body.appendChild(play);
     }
-    box.appendChild(el("p", "ck-callout", plain ? plainStory(c, last) : c.callout));
+    body.appendChild(el("p", "ck-callout", plain ? plainStory(c, last) : c.callout));
 
     // What-if
     var fair = el("span", "ck-fair"), shift = el("span", "ck-shift"), wpill = el("span"), math = el("p", "ck-math"), slider = el("input", "ck-range");
@@ -248,11 +251,11 @@
     var reset = el("button", "ck-reset", "Reset");
     reset.type = "button";
     reset.addEventListener("click", function () { s.delta = 0; slider.value = 0; update(); });
-    box.appendChild(el("div", "ck-whatif", null, [
+    body.appendChild(el("div", "ck-whatif", null, [
       el("div", "ck-row", null, [el("span", "ck-h", "What if"), shift, reset]), slider,
       el("div", "ck-row", null, [fair, wpill]), math]));
 
-    box.appendChild(details(c, s));
+    body.appendChild(details(c, s));
 
     function update() {
       var i = pickIndex(c), pt = i < 0 ? null : c.trace[i], over = pt && pt[SHARE] < 0;
@@ -295,6 +298,25 @@
     }
     update();
     return box;
+  }
+
+  /** Swaps the card's body between the win-probability view and the broadcast card. */
+  function castSwitch(c, s, cast, body) {
+    var tabs = el("div", "ck-swap"), stage = el("div");
+    tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Card view");
+    [["Win probability", false], ["Broadcast Card", true]].forEach(function (t) {
+      var b = el("button", null, plain && !t[1] ? "Who will win" : t[0]);
+      b.type = "button";
+      b.addEventListener("click", function () { s.cast = t[1]; set(); });
+      tabs.appendChild(b);
+    });
+    function set() {
+      body.hidden = s.cast; stage.hidden = !s.cast;
+      Array.prototype.forEach.call(tabs.children, function (b, i) { b.setAttribute("aria-pressed", String(s.cast === !!i)); });
+      if (s.cast && !stage.firstChild) stage.appendChild(window.BroadcastCards.render(cast, { plain: plain, state: c.state, who: s.who, onPick: function (id) { s.who = id; } }));
+    }
+    set();
+    return el("div", null, null, [tabs, stage]);
   }
 
   function details(c, s) {
@@ -378,8 +400,12 @@
       .catch(function () { return base; });
   }
   function load() {
-    return get("data/live.json", { cache: "no-cache" }).then(remote).then(function (d) {
-      if (data && data.generated_at_utc === d.generated_at_utc) return;
+    // Only a local preview has this file. When it is missing, ask once and leave the cards out.
+    var cards = noCast ? {} : get("data/broadcast_cards.json", { cache: "no-cache" }).then(function (b) { return b.games; }).catch(function () { noCast = true; return {}; });
+    return Promise.all([get("data/live.json", { cache: "no-cache" }).then(remote), cards]).then(function (r) {
+      var d = r[0], had = JSON.stringify(data && data.broadcast);
+      d.broadcast = r[1];
+      if (data && data.generated_at_utc === d.generated_at_utc && had === JSON.stringify(d.broadcast)) return;
       data = d;
       render();
     }).catch(function (e) { if (!data) $("ck-status").textContent = "Could not load data/live.json (" + e.message + ")"; });

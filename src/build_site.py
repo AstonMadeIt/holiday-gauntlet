@@ -546,7 +546,7 @@ def build_dashboard(root: Path, now: datetime | None = None) -> dict[str, Any]:
 def build_site(root: Path, out: Path | None = None) -> Path:
     out = out or root / "site"
     (out / "data").mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "app.js", "cockpit.js"):
+    for name in ("index.html", "style.css", "app.js", "broadcast_cards.js", "cockpit.js"):
         shutil.copyfile(root / "ui_kit" / "site_assets" / name, out / name)
     (out / ".nojekyll").write_text("")
     dash = build_dashboard(root)

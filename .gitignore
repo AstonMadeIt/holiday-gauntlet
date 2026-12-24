@@ -17,6 +17,10 @@ artifacts/backtest/v2/*.parquet
 # DuckLake catalog and Parquet for the live cockpit (src/ducklake_store.py)
 state/
 
+# Broadcast cards include ESPN-derived data: local preview only until the owner approves publishing it
+**/broadcast_cards.json
+ui_kit/preview/broadcast_*.png
+
 # OS / editor
 .DS_Store
 .idea/

@@ -378,3 +378,42 @@ pre.json {
 .ck-vsrow b { text-align: right; font-variant-numeric: tabular-nums; } .ck-vsbar { height: 14px; border-radius: 4px; background: var(--bg-hover); overflow: hidden; }
 .ck-vsbar i { display: block; height: 100%; background: var(--accent); } .ck-vsbar i.mkt { background: var(--warn); }
 .ck-details p.ck-say { font-size: 13.5px; margin: 0 0 8px; } .plain .ck-pill { white-space: normal; }
+
+/* ---------- Broadcast cards (always dark, like the TV graphics they follow) ---------- */
+.ck-swap, .bc-pills { display: flex; gap: 6px; }
+.ck-swap { padding: 3px; margin-bottom: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-inset); }
+.ck-swap button { flex: 1; min-height: 38px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-muted); font-weight: 600; font-size: 13px; cursor: pointer; }
+.ck-swap button[aria-pressed="true"] { background: var(--bg-elev); color: var(--fg); box-shadow: 0 0 0 1px var(--border-strong); }
+.bc { --cond: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif; background: #0d1117; color: #f1f5f9; border: 1px solid #232b38; border-radius: 10px; padding: 12px; max-width: 580px; margin: 0 auto; }
+.bc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.bc-head b { font: 700 19px/1 var(--cond); text-transform: uppercase; letter-spacing: 0.03em; }
+.bc-head span, .bc-note, .bc-legend { color: #a3aebf; font-size: 11.5px; }
+.bc-pills { flex-wrap: wrap; }
+.bc-pills button { min-height: 36px; padding: 0 11px; border-radius: 6px; border: 1px solid #2c3646; border-bottom: 3px solid var(--team); background: #151b25; color: #cbd5e1; font: 600 13.5px var(--cond); cursor: pointer; }
+.bc-pills button[aria-pressed="true"] { background: #f1f5f9; border-color: #f1f5f9; border-bottom-color: var(--team); color: #0d1117; }
+.bc > div > svg { display: block; width: 100%; height: auto; margin: 8px 0 4px; }
+.bc text { font-family: var(--cond); fill: #f1f5f9; }
+.bc-turf { fill: #111821; stroke: #2c3646; } .bc-yard { stroke: #94a3b8; stroke-opacity: 0.55; } .bc-hash { stroke: #64748b; stroke-width: 0.8; }
+.bc-los { stroke: #38a3ff; stroke-width: 3; }
+.bc text.bc-axis { font-size: 11px; font-weight: 600; fill: #a3aebf; } .bc text.los { fill: #5cb4ff; }
+.bc text.bc-big { font-size: 18px; font-weight: 700; } .bc text.bc-sub { font-size: 11.5px; fill: #dbe3ee; } .bc text.bc-epa { font-size: 11.5px; font-weight: 600; }
+.bc-zone polygon { fill: #64748b; stroke: #64748b; stroke-opacity: 0.6; } .bc-zone.good polygon { fill: #10b981; stroke: #34d399; } .bc-zone.bad polygon { fill: #e0637c; stroke: #e0637c; } .bc-zone.none polygon { fill-opacity: 0.08; }
+.bc-zone.small polygon { stroke-dasharray: 4 3; stroke-opacity: 1; } .bc-zone.good text.bc-epa { fill: #86efc5; } .bc-zone.bad text.bc-epa { fill: #fbb6c4; }
+.bc-wood { fill: #10141d; } .bc-plank { stroke: #1a2130; stroke-width: 0.8; } .bc-paint { fill: #22d3ee; fill-opacity: 0.08; stroke: #22d3ee; stroke-opacity: 0.55; }
+.bc-line, .bc-three, .bc-board, .bc-rim { fill: none; stroke: #55637a; stroke-width: 1.2; } .bc-three { stroke: #22d3ee; stroke-width: 1.8; } .bc-three.glow { stroke-width: 7; stroke-opacity: 0.18; }
+.bc-board { stroke: #e2e8f0; stroke-width: 2; } .bc-rim { stroke: #fb923c; stroke-width: 1.8; }
+.bc-make { fill: #10b981; fill-opacity: 0.4; stroke: #4ade80; stroke-width: 1.8; } .bc-halo { fill: #4ade80; fill-opacity: 0.2; } .bc-miss { fill: none; stroke: #b6c0ce; stroke-opacity: 0.62; stroke-width: 1.3; }
+.bc-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; margin-bottom: 10px; }
+.bc-legend i { font-style: normal; } .bc-legend i::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; background: #64748b; }
+.bc-legend .good::before { background: #10b981; } .bc-legend .bad::before { background: #e0637c; } .bc-legend .small::before { background: none; border: 1px dashed #cbd5e1; }
+.bc-legend .make::before { border-radius: 50%; background: #10b98166; border: 1.5px solid #4ade80; } .bc-legend .miss::before { border-radius: 50%; background: none; border: 1.5px solid #b6c0ce; }
+.bc-legend em { margin-left: auto; font: 600 12px var(--cond); color: #67e8f9; border: 1px solid #22d3ee66; border-radius: 4px; padding: 2px 7px; }
+.bc-foot { display: flex; align-items: center; gap: 10px; border-left: 5px solid var(--team); background: #151b25; padding: 8px 10px; }
+.bc-badge { width: 50px; height: 50px; flex: none; } .bc-badge path { fill: #0d1117; stroke-width: 2.5; stroke-linejoin: round; } .bc-badge text { font-weight: 700; }
+.bc-who { min-width: 0; } .bc-who b { display: block; font: 700 22px/1.05 var(--cond); text-transform: uppercase; letter-spacing: 0.02em; } .bc-who span { display: block; color: #a3aebf; font-size: 11.5px; line-height: 1.35; margin-top: 3px; }
+.bc-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 1px 0 10px; background: #2c3646; }
+.bc-kpis div { background: #151b25; padding: 9px 2px 7px; text-align: center; min-width: 0; }
+.bc-kpis b { display: block; font: 700 19px/1.1 var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; } .bc-kpis span { display: block; font-size: 10.5px; line-height: 1.2; color: #a3aebf; margin-top: 3px; }
+.bc-kpis b.nq { font-size: 13px; line-height: 1.6; }
+.bc-note { margin: 0; line-height: 1.45; }
+@media (max-width: 420px) { .bc { margin: 0 -6px; padding: 10px; } .bc-kpis b { font-size: 18px; } }
