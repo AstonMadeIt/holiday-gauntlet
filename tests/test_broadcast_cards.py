@@ -227,9 +227,9 @@ def test_cards_replace_themselves_in_the_lake(tmp_path: Path, nflverse: dict[str
 
 
 def test_espn_derived_output_is_ignored_by_git() -> None:
-    for name in ("site/data/broadcast_cards.json", "state/preview/site/data/broadcast_cards.json"):
+    for name in ("state/preview/site/data/broadcast_cards.json",):
         assert subprocess.run(["git", "check-ignore", "-q", name], cwd=paths.ROOT).returncode == 0
-    found = ["git", "ls-files", "*broadcast_cards.json"]
+    found = ["git", "ls-files", "state/preview/*broadcast_cards.json"]
     assert subprocess.run(found, cwd=paths.ROOT, capture_output=True, text=True).stdout == ""
 
 

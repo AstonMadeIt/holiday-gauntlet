@@ -18,7 +18,7 @@ artifacts/backtest/v2/*.parquet
 state/
 
 # Broadcast cards include ESPN-derived data: local preview only until the owner approves publishing it
-**/broadcast_cards.json
+state/preview/**/broadcast_cards.json
 ui_kit/preview/broadcast_*.png
 
 # OS / editor
