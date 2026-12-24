@@ -20,7 +20,8 @@ import polars as pl
 from src import paths
 from src.team_xref import Sport
 
-LEAGUE = {"nba": "basketball/leagues/nba", "cfb": "football/leagues/college-football", "nfl": "football/leagues/nfl"}
+LEAGUE = {"nba": "basketball/leagues/nba", "ncaam": "basketball/leagues/mens-college-basketball",
+          "cfb": "football/leagues/college-football", "nfl": "football/leagues/nfl"}
 URL = "https://sports.core.api.espn.com/v2/sports/{lg}/events/{g}/competitions/{g}/odds?limit=50"
 # Prediction sites that republish a book's line, and in-play feeds.
 EXCLUDED_BOOKS = ("live", "accuscore", "teamrankings", "numberfire")

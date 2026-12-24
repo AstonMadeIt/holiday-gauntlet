@@ -53,7 +53,10 @@ CONFIG: dict[Sport, SportConfig] = {
     "nba": SportConfig(20.0, 70.0, 0.25, 1 / 28, timedelta(hours=3, minutes=30), 7, 30, (2024, 2025, 2026, 2027)),
     "nfl": SportConfig(20.0, 48.0, 0.33, 1 / 25, timedelta(hours=4, minutes=30), 14, 14, tuple(range(2022, 2027))),
     "cfb": SportConfig(35.0, 60.0, 0.35, 1 / 22, timedelta(hours=5), 21, 14, (2024, 2025, 2026)),
+    "ncaam": SportConfig(30.0, 85.0, 0.35, 1 / 25, timedelta(hours=3, minutes=30), 10, 30, (2024, 2025, 2026, 2027)),
 }
+NCAAM_POSS = (40.0, 130.0)
+"""Plausible possessions per team in one game, overtime included. Anything outside is a broken box score."""
 DIVISION_PRIOR = {"fbs": 1500.0, "fcs": 1250.0, "ii": 1000.0, "iii": 800.0}
 
 GAME_SCHEMA: dict[str, Any] = {
@@ -169,6 +172,37 @@ def _load_cfb(hist: Path) -> pl.DataFrame:
     return _finish(out, "cfb")
 
 
+def ncaam_prior(conference: pl.Expr) -> pl.Expr:
+    """Schedule-level prior. A team without a D-I conference is a lower-division opponent."""
+    return pl.when(conference.is_null()).then(1000.0).otherwise(1500.0)
+
+
+def _load_ncaam(hist: Path) -> pl.DataFrame:
+    """D-I men's college basketball. Games against lower divisions update ratings but are never scored."""
+    keep = ["game_id", "season", "start_date", "neutral_site", "home_id", "away_id", "home_score", "away_score",
+            "home_conference_id", "away_conference_id", "status_type_completed", "status_type_name", "time_valid"]
+    games = pl.concat([f.select(keep) for f in _parquets(hist, "mbb_schedule")], how="vertical_relaxed")
+    done = pl.col("status_type_completed") & (pl.col("home_score") != pl.col("away_score"))
+    out = (
+        # Negative ids are undecided tournament slots. Forfeits have a bookkeeping score, not a result.
+        games.filter((pl.col("home_id") > 0) & (pl.col("away_id") > 0) & ~pl.col("status_type_name").is_in(
+            ["STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_FORFEIT"]))
+        .with_columns(start_utc=_utc("start_date"))
+        .with_columns(
+            game_uid=pl.format("ncaam-{}", "game_id"), sport=pl.lit("ncaam"),
+            completed_at=pl.col("start_utc") + _length("ncaam", pl.col("time_valid").not_().fill_null(True)),
+            home_key=pl.col("home_id").cast(pl.String), away_key=pl.col("away_id").cast(pl.String),
+            neutral=pl.col("neutral_site").fill_null(False),
+            home_score=pl.when(done).then("home_score"), away_score=pl.when(done).then("away_score"),
+            home_prior=ncaam_prior(pl.col("home_conference_id")), away_prior=ncaam_prior(pl.col("away_conference_id")),
+            eligible=pl.col("home_conference_id").is_not_null() & pl.col("away_conference_id").is_not_null(),
+        )
+        # Points, not points per possession: v1 folds this in at the final whistle, before box scores are published.
+        .with_columns(home_eff="home_score", away_eff="away_score")
+    )
+    return _finish(out, "ncaam")
+
+
 def _load_nfl(csv: Path) -> pl.DataFrame:
     """nflverse ``games.csv``, 2012 onward. Kickoff times are Eastern. Efficiency is points scored."""
     raw = pl.read_csv(csv, infer_schema_length=None)
@@ -197,7 +231,7 @@ def load_games(sport: Sport, hist: Path | None = None) -> pl.DataFrame:
     """Normalised games (played and scheduled) for one sport in ``GAME_SCHEMA``."""
     if sport == "nfl":
         return _load_nfl(paths.NFL_GAMES_CSV)
-    return {"nba": _load_nba, "cfb": _load_cfb}[sport](hist or paths.HIST)
+    return {"nba": _load_nba, "cfb": _load_cfb, "ncaam": _load_ncaam}[sport](hist or paths.HIST)
 
 
 # --- state -----------------------------------------------------------------------------------------
@@ -216,7 +250,7 @@ class _Team:
 
 def mov_multiplier(sport: Sport, margin: float, winner_elo_edge: float) -> float:
     """Margin-of-victory multiplier, damped when the favourite wins (avoids Elo autocorrelation)."""
-    if sport == "nba":
+    if sport in ("nba", "ncaam"):
         return float((abs(margin) + 3) ** 0.8 / (7.5 + 0.006 * winner_elo_edge))
     return math.log(abs(margin) + 1) * 2.2 / (0.001 * winner_elo_edge + 2.2)
 

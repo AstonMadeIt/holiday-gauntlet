@@ -73,7 +73,7 @@ def run(sport: Sport) -> str:
 
 
 def _clusters(frame: pl.DataFrame) -> np.ndarray:
-    unit = "1d" if frame["sport"][0] == "nba" else "1w"
+    unit = "1d" if frame["sport"][0] in ("nba", "ncaam") else "1w"
     return frame["start_utc"].dt.convert_time_zone("America/New_York").dt.truncate(unit).dt.date().to_numpy()
 
 
@@ -93,7 +93,7 @@ def compare(frame: pl.DataFrame, new: str, old: str) -> dict[str, Any]:
             "log_loss_ci95": [nlow, nhigh], "by_season": seasons, "promoted": bool(high < 0 and nll < 0)}
 
 
-def score(sport: Sport) -> dict[str, Any]:
+def score(sport: Sport, comparisons: tuple[tuple[str, str, str], ...] = COMPARISONS) -> dict[str, Any]:
     frame = pl.read_parquet(OUT / f"{sport}_predictions_v2.parquet")
     priced = frame.filter(pl.col("p_market").is_not_null())
     y, ym = (f["home_win"].to_numpy().astype(float) for f in (frame, priced))
@@ -120,7 +120,7 @@ def score(sport: Sport) -> dict[str, Any]:
         if col.endswith("__ensemble"):
             entry["joint"] = ortho.joint_weight(q, pm, ym, clusters)
         out["ortho"][col] = entry
-    out["comparisons"] = [{"new": a, "old": b, "what": w, **compare(frame, a, b)} for a, b, w in COMPARISONS]
+    out["comparisons"] = [{"new": a, "old": b, "what": w, **compare(frame, a, b)} for a, b, w in comparisons]
     return out
 
 

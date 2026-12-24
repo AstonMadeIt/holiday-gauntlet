@@ -17,15 +17,16 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from typing import Literal, cast, get_args
+from typing import Literal, cast
 from zoneinfo import ZoneInfo
 
 from src import paths
 from src._cfb_teams import FBS_TEAMS
 
-Sport = Literal["nfl", "nba", "cfb"]
+Sport = Literal["nfl", "nba", "cfb", "ncaam"]
 Source = Literal["espn", "kalshi", "stats", "espn_id"]
-SPORTS: tuple[Sport, ...] = get_args(Sport)
+SPORTS: tuple[Sport, ...] = ("nfl", "nba", "cfb")
+"""Sports with a published ladder. ``ncaam`` is research only: it has no crosswalk, freeze or site page yet."""
 ET = ZoneInfo("America/New_York")
 
 

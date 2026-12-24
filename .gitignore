@@ -9,6 +9,7 @@ __pycache__/
 # Large raw history (re-downloadable from nflverse / sportsdataverse-data; see src/refresh.py)
 data/hist/
 *.raw.parquet
+data/odds/raw_ncaam.jsonl
 
 # OS / editor
 .DS_Store

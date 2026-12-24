@@ -35,7 +35,8 @@ SEASON_DECAY = 0.4
 
 # Margin-residual Elo, in points: (learning rate per team, residual clip). The rates match the average step
 # the v1 Elo takes for the same surprise.
-MRE: dict[Sport, tuple[float, float]] = {"nba": (0.04, 25.0), "nfl": (0.08, 24.0), "cfb": (0.15, 28.0)}
+MRE: dict[Sport, tuple[float, float]] = {"nba": (0.04, 25.0), "nfl": (0.08, 24.0), "cfb": (0.15, 28.0),
+                                         "ncaam": (0.07, 28.0)}
 
 FOUR = ("efg", "tov", "orb", "ftr")
 NBA_ROLL, NBA_HALFLIFE, NFL_HALFLIFE = 10, 15.0, 8.0
@@ -51,12 +52,16 @@ YPP_PER_POINT = 0.035
 """Prior yards per play, on each side of the ball, for one point of division-level strength (CFB)."""
 
 MRE_COLUMNS = ("mre_diff",)
+NCAAM_RATINGS = ("srs_diff", "adj_off_diff", "adj_def_diff", "adj_tempo_diff", "pace", "kp_margin", "conf_srs_diff")
+NCAAM_FACTORS = (*(f"{side}_{m}_{h}_diff" for m in FOUR for side in ("off", "def") for h in ("r10", "ew")),
+                 "off_tpr_ew_diff", "def_tpr_ew_diff", "net_home_at_home", "net_away_on_road", "net_venue_diff")
 EFFICIENCY_COLUMNS: dict[Sport, tuple[str, ...]] = {
     "nba": (*(f"{side}_{m}_{h}_diff" for m in FOUR for side in ("off", "def") for h in ("r10", "ew")),
             "net_home_at_home", "net_away_on_road", "net_venue_diff"),
     "cfb": ("srs_diff", "adj_off_diff", "adj_def_diff", "conf_srs_diff"),
     "nfl": (*(f"{side}_{m}_ew_diff" for m in EPA_METRICS[:4] for side in ("off", "def")),
             "srs_diff", "adj_off_diff", "adj_def_diff"),
+    "ncaam": (*NCAAM_RATINGS, *NCAAM_FACTORS),
 }
 
 
@@ -92,6 +97,9 @@ def four_factors(box: pl.DataFrame) -> pl.DataFrame:
 def load_stats(sport: Sport, games: pl.DataFrame, hist: Path | None = None,
                epa: pl.DataFrame | None = None) -> pl.DataFrame:
     """One row per game: ``home_<metric>`` and ``away_<metric>`` are each side's *offensive* numbers."""
+    if sport == "ncaam":
+        from src.features_ncaam import load_box
+        return load_box(hist)
     if sport == "cfb":
         return games.select("game_uid", home_ypp="home_eff", away_ypp="away_eff")
     if sport == "nba":
@@ -123,14 +131,15 @@ def load_stats(sport: Sport, games: pl.DataFrame, hist: Path | None = None,
 
 def load_conferences(sport: Sport, hist: Path | None = None) -> dict[tuple[int, str], str]:
     """(season, team) -> conference, read from the published schedule. Known before the season starts."""
-    if sport != "cfb":
+    if sport not in ("cfb", "ncaam"):
         return {}
+    prefix, column = ("cfb_schedules", "conference") if sport == "cfb" else ("mbb_schedule", "conference_id")
     out: dict[tuple[int, str], str] = {}
-    for frame in _parquets(hist or paths.HIST, "cfb_schedules"):
+    for frame in _parquets(hist or paths.HIST, prefix):
         for s in ("home", "away"):
-            for season, team, conf in frame.select("season", f"{s}_id", f"{s}_conference").iter_rows():
+            for season, team, conf in frame.select("season", f"{s}_id", f"{s}_{column}").iter_rows():
                 if team and conf:
-                    out.setdefault((season, str(team)), conf)
+                    out.setdefault((season, str(team)), str(conf))
     return out
 
 
@@ -279,7 +288,7 @@ class V2Engine:
         self.sport, self.cfg = sport, CONFIG[sport]
         self.elo: dict[str, tuple[float, int]] = {}
         self.ratings = Ratings(sport, conferences)
-        self.halflife = NBA_HALFLIFE if sport == "nba" else NFL_HALFLIFE
+        self.halflife = NBA_HALFLIFE if sport in ("nba", "ncaam") else NFL_HALFLIFE
         self.avg: dict[tuple[str, str], Average] = {}
 
     def _points(self, g: dict[str, Any], side: str) -> float:
@@ -300,7 +309,7 @@ class V2Engine:
         for s, value in new.items():
             season = max(g["season"], self.elo.get(g[f"{s}_key"], (0.0, 0))[1])
             self.elo[g[f"{s}_key"]] = (value, season)
-        if self.sport != "nba":
+        if self.sport not in ("nba", "ncaam"):
             self.ratings.add_margin(g["season"], g["home_key"], g["away_key"], margin, g["neutral"])
 
     def _average(self, team: str, name: str) -> Average:
@@ -360,6 +369,13 @@ def _by_uid(stats: pl.DataFrame) -> Iterable[tuple[str, dict[str, float]]]:
         yield r.pop("game_uid"), {k: math.nan if v is None else float(v) for k, v in r.items()}
 
 
+def _engine(sport: Sport, conferences: dict[tuple[int, str], str]) -> V2Engine:
+    if sport == "ncaam":
+        from src.features_ncaam import NcaamEngine
+        return NcaamEngine(conferences)
+    return V2Engine(sport, conferences)
+
+
 def build_v2(games: pl.DataFrame, stats: pl.DataFrame, sport: Sport,
              conferences: dict[tuple[int, str], str] | None = None, now_utc: datetime | None = None) -> pl.DataFrame:
     """One row of v2 features per eligible game. ``now_utc`` caps ``as_of_utc``, as in ``build_features``."""
@@ -367,7 +383,7 @@ def build_v2(games: pl.DataFrame, stats: pl.DataFrame, sport: Sport,
         raise ValueError("now_utc must be timezone-aware")
     records = games.sort("start_utc", "game_uid").to_dicts()
     boxes = dict(_by_uid(stats))
-    engine = V2Engine(sport, conferences or {})
+    engine = _engine(sport, conferences or {})
     queue: list[tuple[datetime, int, int]] = []
     for i, g in enumerate(records):
         for s in ("home", "away"):  # division level comes from the schedule, not from results

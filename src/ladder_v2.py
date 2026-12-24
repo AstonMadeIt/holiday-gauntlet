@@ -28,13 +28,13 @@ from xgboost import XGBRegressor
 
 from src import ladder
 from src.features import CONFIG, FEATURE_COLUMNS, assert_feature_columns
-from src.features_v2 import EFFICIENCY_COLUMNS, MRE_COLUMNS, v2_columns
+from src.features_v2 import EFFICIENCY_COLUMNS, MRE_COLUMNS, NCAAM_FACTORS, NCAAM_RATINGS, v2_columns
 from src.ladder import Array, Calibrator, _clip, brier, trainable
 from src.team_xref import Sport
 
 LEARNERS = ("ridge", "catboost", "xgboost")
 HESSIAN_RATIO = 4.0
-WINSOR: dict[Sport, float] = {"nba": 30.0, "nfl": 28.0, "cfb": 35.0}
+WINSOR: dict[Sport, float] = {"nba": 30.0, "nfl": 28.0, "cfb": 35.0, "ncaam": 35.0}
 """Training margins are clipped to this many points. Test margins are never clipped or read."""
 
 
@@ -61,6 +61,14 @@ class Arm:
 
 def arms(sport: Sport) -> tuple[Arm, ...]:
     v1 = FEATURE_COLUMNS
+    if sport == "ncaam":
+        return (
+            Arm("v2a_margin_only", v1, "margin", "elo_prob"),
+            Arm("v2b_full", (*v1, *v2_columns(sport)), "margin", "mre_diff"),
+            Arm("d1_v2feat_binary", (*v1, *v2_columns(sport)), "win", "mre_diff"),
+            Arm("d2_margin_plus_ratings", (*v1, *NCAAM_RATINGS), "margin", "elo_prob"),
+            Arm("d3_margin_plus_factors", (*v1, *NCAAM_FACTORS), "margin", "elo_prob"),
+        )
     return (
         Arm("v2a_margin_only", v1, "margin", "elo_prob"),
         Arm("v2b_full", (*v1, *v2_columns(sport)), "margin", "mre_diff"),
