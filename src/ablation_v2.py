@@ -36,6 +36,7 @@ COMPARISONS: tuple[tuple[str, str, str], ...] = (
     ("d1_v2feat_binary", V1, "v2 features, binary target"),
     ("d2_margin_plus_mre", "v2a_margin_only", "margin-residual Elo only"),
     ("d3_margin_plus_eff", "v2a_margin_only", "sport efficiency block only"),
+    ("v2b_full", "d3_margin_plus_eff", "POST HOC: margin-residual Elo on top of efficiency"),
 )
 
 
