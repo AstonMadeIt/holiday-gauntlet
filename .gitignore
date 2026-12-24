@@ -9,6 +9,10 @@ __pycache__/
 # Large raw history (re-downloadable from nflverse / sportsdataverse-data; see src/refresh.py)
 data/hist/
 *.raw.parquet
+data/odds/raw_ncaam.jsonl
+
+# Full v2 ablation tables (rebuildable: src.ablation_v2 / src.ablation_ncaam). The compact production copies are kept.
+artifacts/backtest/v2/*.parquet
 
 # OS / editor
 .DS_Store
@@ -17,4 +21,4 @@ data/hist/
 
 # Kept on purpose (do not ignore):
 #   artifacts/backtest/*_metrics.json, artifacts/backtest/SUMMARY.md, artifacts/backtest/*_predictions.parquet
-#   artifacts/dry_run/   site/   vault/   logs/runs.jsonl   data/holiday_slate.csv
+#   artifacts/backtest/production/   artifacts/dry_run/   site/   vault/   logs/runs.jsonl   data/holiday_slate.csv

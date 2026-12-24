@@ -318,10 +318,14 @@ def historical_market(sport: Sport, games: pl.DataFrame) -> pl.DataFrame:
             game_uid=pl.format("nfl-{}", pl.coalesce(pl.col("espn").cast(pl.String), "game_id")),
             ml_home=pl.col("home_moneyline").cast(pl.Float64), ml_away=pl.col("away_moneyline").cast(pl.Float64))
         return _from_books(books)
-    lines = pl.read_parquet(paths.ODDS / "hist_moneylines.parquet").filter(pl.col("sport") == sport)
-    ids = {t.key: t.espn_id for t in TEAMS[sport]}
-    known = games.filter(pl.col("eligible")).select(
-        "game_uid", hid=pl.col("home_key").replace_strict(ids), aid=pl.col("away_key").replace_strict(ids))
+    if sport == "ncaam":  # team keys are already ESPN ids
+        lines = pl.read_parquet(paths.ODDS / "ncaam_moneylines.parquet")
+        known = games.filter(pl.col("eligible")).select("game_uid", hid="home_key", aid="away_key")
+    else:
+        lines = pl.read_parquet(paths.ODDS / "hist_moneylines.parquet").filter(pl.col("sport") == sport)
+        ids = {t.key: t.espn_id for t in TEAMS[sport]}
+        known = games.filter(pl.col("eligible")).select(
+            "game_uid", hid=pl.col("home_key").replace_strict(ids), aid=pl.col("away_key").replace_strict(ids))
     joined = lines.with_columns(game_uid=pl.format("{}-{}", "sport", "game_id")).join(known, on="game_uid")
     flipped = pl.col("home_team_id") == pl.col("aid")
     aligned = joined.filter(pl.col("home_team_id").is_null() | flipped | (pl.col("home_team_id") == pl.col("hid")))
