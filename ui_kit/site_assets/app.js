@@ -256,7 +256,8 @@
     var c = { PENDING: 0, FROZEN: 0, SETTLED: 0 };
     gs.forEach(function (g) { c[g.status] = (c[g.status] || 0) + 1; });
     $("scope-meta").textContent = (state.sport === "ALL" ? "ALL SPORTS" : state.sport) + " · " + gs.length + " games · " +
-      (c.PENDING || 0) + " pending · " + (c.FROZEN || 0) + " frozen · " + (c.SETTLED || 0) + " settled" + (c.OUT_OF_SCOPE ? " · " + c.OUT_OF_SCOPE + " not modelled (non-D-I opponent)" : "");
+      (c.PENDING || 0) + " pending · " + (c.FROZEN || 0) + " frozen · " + (c.SETTLED || 0) + " settled" +
+      (c.MISSED_FREEZE ? " · " + c.MISSED_FREEZE + " missed freeze" : "") + (c.OUT_OF_SCOPE ? " · " + c.OUT_OF_SCOPE + " not modelled (non-D-I opponent)" : "");
   }
 
   // ---------- KPIs ----------

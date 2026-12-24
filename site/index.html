@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="description" content="Holiday Gauntlet — receipted, zero-leakage multi-sport forecasting benchmark (NFL, NBA, CFP)." />
+  <meta name="description" content="Holiday Gauntlet — receipted, zero-leakage multi-sport forecasting benchmark (NFL, NBA, CFP, NCAAM)." />
   <title>Holiday Gauntlet · Receipted Forecasting Benchmark</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d10'/%3E%3Cpath d='M7 22 13 12l5 6 7-11' stroke='%237dd3a8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
@@ -49,6 +49,7 @@
         <button role="tab" type="button" data-sport="NFL" aria-selected="false">NFL</button>
         <button role="tab" type="button" data-sport="NBA" aria-selected="false">NBA</button>
         <button role="tab" type="button" data-sport="CFP" aria-selected="false">CFP</button>
+        <button role="tab" type="button" data-sport="NCAAM" aria-selected="false">NCAAM</button>
       </div>
       <div class="toolbar-meta mono" id="scope-meta"></div>
     </div>
@@ -56,6 +57,58 @@
     <div class="load-state" id="load-state" role="status">Loading <code>data/dashboard.json</code>…</div>
 
     <section class="kpis" id="kpis" aria-label="Scope summary" hidden></section>
+
+    <section class="panel" id="live-panel" aria-labelledby="live-title" hidden>
+      <div class="panel-head">
+        <h2 id="live-title">Live Scorecard</h2>
+        <span class="panel-note mono" id="live-note"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="live-table">
+          <thead>
+            <tr>
+              <th scope="col">Sport</th>
+              <th scope="col">Final</th>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">Ensemble P(home)</th>
+              <th scope="col" class="num">Market P(home)</th>
+              <th scope="col" class="num">Ensemble Brier</th>
+              <th scope="col" class="num">Market Brier</th>
+              <th scope="col" class="num">Kalshi Brier</th>
+              <th scope="col" class="num">DraftKings Brier</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="panel-foot" id="live-foot"></p>
+    </section>
+
+    <section class="panel" id="models-panel" aria-labelledby="models-title" hidden>
+      <div class="panel-head">
+        <h2 id="models-title">Production Models</h2>
+        <span class="panel-note mono">ensemble · walk-forward out-of-sample backtest</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="models-table">
+          <thead>
+            <tr>
+              <th scope="col">Sport</th>
+              <th scope="col">Version</th>
+              <th scope="col">Role</th>
+              <th scope="col" class="num">Games</th>
+              <th scope="col" class="num">Brier</th>
+              <th scope="col" class="num">Log-Loss</th>
+              <th scope="col" class="num">ECE</th>
+              <th scope="col" class="num">BSS vs Market</th>
+              <th scope="col" class="num">v2b − v1 Brier <span class="th-sub">[95% CI]</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="panel-foot">Versions were promoted only by rules registered before the backtest ran. BSS uses games with a closing line. Lower Brier, log-loss and ECE are better; a negative BSS means the closing market was better.</p>
+    </section>
 
     <section class="panel" id="ladder-panel" aria-labelledby="ladder-title" hidden>
       <div class="panel-head">
