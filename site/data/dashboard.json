@@ -1,8 +1,8 @@
 {
  "schema_version": "holiday-gauntlet/dashboard/v1",
  "mode": "LIVE",
- "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's production model on 27,620 historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical closing sportsbook lines. No model beats the closing market. Slate probabilities for 34 games are DRY_RUN_PREVIEW freezes: real model output and real pre-game quotes, but not official and not git-tagged. Official tagged freezes so far: 11, of which 8 settled.",
- "generated_at_utc": "2026-12-24T07:23:33Z",
+ "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's production model on 27,620 historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical closing sportsbook lines. No model beats the closing market. Slate probabilities for 34 games are DRY_RUN_PREVIEW freezes: real model output and real pre-game quotes, but not official and not git-tagged. Official tagged freezes so far: 11, of which 11 settled.",
+ "generated_at_utc": "2026-12-25T18:26:46Z",
  "window": {
   "start_date": "2026-12-23",
   "end_date": "2027-01-05",
@@ -95,16 +95,16 @@
    "expected": 548
   },
   "next_freeze": {
-   "game_id": "cfb-401874415",
-   "label": "WYO vs TULN",
-   "sport": "CFP",
-   "start_utc": "2026-12-24T19:30:00Z",
-   "hard_stop_utc": "2026-12-24T19:20:00Z"
+   "game_id": "nba-401909098",
+   "label": "MIA @ BOS",
+   "sport": "NBA",
+   "start_utc": "2026-12-25T19:30:00Z",
+   "hard_stop_utc": "2026-12-25T19:20:00Z"
   },
-  "git_sha": "e10ef6682c2d906c03eeba0654c29665c94ae42c",
-  "git_sha_short": "e10ef66",
-  "last_run_utc": "2026-12-24T07:22:52Z",
-  "last_run_id": "20261224T072252Z-d81a8dd1"
+  "git_sha": "32dd19ab28c16158c6538746e8b12d10339aa6d0",
+  "git_sha_short": "32dd19a",
+  "last_run_utc": "2026-12-25T18:26:42Z",
+  "last_run_id": "20261225T182642Z-d997d847"
  },
  "sports": [
   "ALL",
@@ -6336,7 +6336,7 @@
    "week": 1,
    "start_utc": "2026-12-24T19:30:00Z",
    "freeze_hard_stop_utc": "2026-12-24T19:20:00Z",
-   "status": "FROZEN",
+   "status": "SETTLED",
    "modelled": true,
    "model_version": "v2b_full",
    "preview": false,
@@ -6394,7 +6394,11 @@
      "note": "Neutral site: no home edge applied."
     }
    ],
-   "result": null,
+   "result": {
+    "away_score": 34.0,
+    "home_score": 26.0,
+    "home_win": 0
+   },
    "receipt": {
     "state": "FROZEN",
     "preview": false,
@@ -6553,7 +6557,7 @@
    "week": 1,
    "start_utc": "2026-12-25T00:00:00Z",
    "freeze_hard_stop_utc": "2026-12-24T23:50:00Z",
-   "status": "FROZEN",
+   "status": "SETTLED",
    "modelled": true,
    "model_version": "v2b_full",
    "preview": false,
@@ -6611,7 +6615,11 @@
      "note": "Neutral site: no home edge applied."
     }
    ],
-   "result": null,
+   "result": {
+    "away_score": 25.0,
+    "home_score": 47.0,
+    "home_win": 1
+   },
    "receipt": {
     "state": "FROZEN",
     "preview": false,
@@ -6770,7 +6778,7 @@
    "week": 16,
    "start_utc": "2026-12-25T01:15:00Z",
    "freeze_hard_stop_utc": "2026-12-25T01:05:00Z",
-   "status": "FROZEN",
+   "status": "SETTLED",
    "modelled": true,
    "model_version": "v1",
    "preview": false,
@@ -6828,7 +6836,11 @@
      "note": "Ensemble and market differ by more than 10 points."
     }
    ],
-   "result": null,
+   "result": {
+    "away_score": 17.0,
+    "home_score": 13.0,
+    "home_win": 0
+   },
    "receipt": {
     "state": "FROZEN",
     "preview": false,
@@ -39547,56 +39559,6 @@
  ],
  "runs": [
   {
-   "ts_utc": "2026-12-24T05:47:32Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "dq:games",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 58.306,
-   "row_count": 31130,
-   "detail": "checks=17, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:45Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "dq:features_v2",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 44.018,
-   "row_count": 28427,
-   "detail": "checks=13, violations={}"
-  },
-  {
-   "ts_utc": "2026-12-24T05:47:32Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze_features",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 73081.559,
-   "row_count": 28427,
-   "detail": ""
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:45Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "fit",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 5435.851,
-   "row_count": 24313,
-   "detail": "model_fingerprint=ladder-ncaam-v2b_full-4a356b630ad3136b, model_version=v2b_full"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "dq:freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 66.192,
-   "row_count": 11,
-   "detail": "checks=26, violations={}"
-  },
-  {
    "ts_utc": "2026-12-24T05:48:50Z",
    "run_id": "20261224T054731Z-5dbe5dc4",
    "stage": "freeze",
@@ -40345,6 +40307,56 @@
    "duration_ms": 23.378,
    "row_count": 11,
    "detail": "skipped_hand_edited=0, unchanged=9, written=2"
+  },
+  {
+   "ts_utc": "2026-12-24T07:23:33Z",
+   "run_id": "20261224T072333Z-cbe7b38b",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 3366.077,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=01e58225fb5e\u2026"
+  },
+  {
+   "ts_utc": "2026-12-25T18:23:49Z",
+   "run_id": "20261225T182349Z-4a0beb28",
+   "stage": "score.tagged_only",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 1250.984,
+   "row_count": 11,
+   "detail": "excluded=0, verification_failures=0, verified_scored=11"
+  },
+  {
+   "ts_utc": "2026-12-25T18:23:52Z",
+   "run_id": "20261225T182352Z-35d18fd9",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 4949.243,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=a58853dce5c1\u2026"
+  },
+  {
+   "ts_utc": "2026-12-25T18:23:59Z",
+   "run_id": "20261225T182359Z-0a9c084d",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 33.224,
+   "row_count": 11,
+   "detail": "skipped_hand_edited=0, unchanged=9, written=2"
+  },
+  {
+   "ts_utc": "2026-12-25T18:26:42Z",
+   "run_id": "20261225T182642Z-d997d847",
+   "stage": "score.tagged_only",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 1380.906,
+   "row_count": 11,
+   "detail": "excluded=0, verification_failures=0, verified_scored=11"
   }
  ],
  "models": [
@@ -40478,7 +40490,7 @@
   }
  ],
  "live": {
-  "scored": 8,
+  "scored": 11,
   "excluded": [],
   "games": [
    {
@@ -40728,21 +40740,121 @@
       "p_home": 0.373134328358209
      }
     }
+   },
+   {
+    "game_id": "cfb-401874415",
+    "sport": "CFP",
+    "away": "WYO",
+    "home": "TULN",
+    "away_score": 34.0,
+    "home_score": 26.0,
+    "model_version": "v2b_full",
+    "ensemble": {
+     "brier": 0.338234,
+     "log_loss": 0.871267,
+     "p_home": 0.581579
+    },
+    "market": {
+     "brier": 0.245025,
+     "log_loss": 0.683197,
+     "p_home": 0.495
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.232163,
+      "log_loss": 0.657458,
+      "p_home": 0.4818330456898901
+     },
+     "kalshi": {
+      "brier": 0.245025,
+      "log_loss": 0.683197,
+      "p_home": 0.495
+     }
+    }
+   },
+   {
+    "game_id": "cfb-401874416",
+    "sport": "CFP",
+    "away": "SDSU",
+    "home": "UNLV",
+    "away_score": 25.0,
+    "home_score": 47.0,
+    "model_version": "v2b_full",
+    "ensemble": {
+     "brier": 0.211496,
+     "log_loss": 0.615977,
+     "p_home": 0.540113
+    },
+    "market": {
+     "brier": 0.164025,
+     "log_loss": 0.519194,
+     "p_home": 0.595
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.170957,
+      "log_loss": 0.533531,
+      "p_home": 0.586530264279625
+     },
+     "kalshi": {
+      "brier": 0.164025,
+      "log_loss": 0.519194,
+      "p_home": 0.595
+     }
+    }
+   },
+   {
+    "game_id": "nfl-401873140",
+    "sport": "NFL",
+    "away": "HOU",
+    "home": "PHI",
+    "away_score": 17.0,
+    "home_score": 13.0,
+    "model_version": "v1",
+    "ensemble": {
+     "brier": 0.143162,
+     "log_loss": 0.475405,
+     "p_home": 0.378367
+    },
+    "market": {
+     "brier": 0.060025,
+     "log_loss": 0.281038,
+     "p_home": 0.245
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.061784,
+      "log_loss": 0.285769,
+      "p_home": 0.2485638532920902
+     },
+     "kalshi": {
+      "brier": 0.060025,
+      "log_loss": 0.281038,
+      "p_home": 0.245
+     }
+    }
    }
   ],
   "scopes": {
    "ALL": {
-    "games": 8,
+    "games": 11,
     "ensemble": {
-     "brier": 0.21591236536237499,
+     "brier": 0.22001733596345455,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.09654183984601515,
+      "resolution": 0.11019283746556473,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.002263374905318166
+     },
      "bss_ci95": [
-      -0.26886775387046596,
-      0.32237826925531937
+      -0.3319094375848087,
+      0.19420488799214866
      ],
-     "bss_vs_market": 0.027477390546526537,
-     "ece": 0.349680375,
-     "games": 8,
-     "log_loss": 0.6186459996005607,
+     "bss_vs_market": -0.07795116860684548,
+     "ece": 0.2776470909090909,
+     "games": 11,
+     "log_loss": 0.6283470425165318,
      "reliability": [
       {
        "high": 0.3,
@@ -40754,8 +40866,8 @@
       {
        "high": 0.4,
        "low": 0.3,
-       "mean_p": 0.32201,
-       "n": 1,
+       "mean_p": 0.3501885,
+       "n": 2,
        "win_rate": 0.0
       },
       {
@@ -40768,9 +40880,9 @@
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.598493,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.573395,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       },
       {
        "high": 0.7,
@@ -40782,12 +40894,19 @@
      ]
     },
     "market": {
-     "brier": 0.2220126948860457,
+     "brier": 0.20410695991712416,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.07971280769101229,
+      "resolution": 0.11019283746556474,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.003182031013990644
+     },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.3351572890498005,
-     "games": 8,
-     "log_loss": 0.6265543901371771,
+     "ece": 0.2469325738544004,
+     "games": 11,
+     "log_loss": 0.5905330339976195,
      "reliability": [
       {
        "high": 0.2,
@@ -40799,8 +40918,8 @@
       {
        "high": 0.3,
        "low": 0.2,
-       "mean_p": 0.29207920792079206,
-       "n": 1,
+       "mean_p": 0.268539603960396,
+       "n": 2,
        "win_rate": 0.0
       },
       {
@@ -40813,16 +40932,16 @@
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.425,
-       "n": 2,
-       "win_rate": 0.5
+       "mean_p": 0.4483333333333333,
+       "n": 3,
+       "win_rate": 0.3333333333333333
       },
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.5661567164179104,
-       "n": 2,
-       "win_rate": 0.0
+       "mean_p": 0.575771144278607,
+       "n": 3,
+       "win_rate": 0.3333333333333333
       },
       {
        "high": 0.7,
@@ -40835,48 +40954,72 @@
     },
     "books": {
      "draftkings": {
-      "brier": 0.2228005,
-      "games": 8,
-      "log_loss": 0.62863875
+      "brier": 0.20430072727272727,
+      "games": 11,
+      "log_loss": 0.5914425454545454
      },
      "kalshi": {
-      "brier": 0.22201274999999998,
-      "games": 8,
-      "log_loss": 0.626554375
+      "brier": 0.204107,
+      "games": 11,
+      "log_loss": 0.5905330909090909
      }
     }
    },
    "CFP": {
-    "games": 1,
+    "games": 3,
     "ensemble": {
-     "brier": 0.16120787104899995,
-     "bss_ci95": null,
-     "bss_vs_market": 0.5289418626663746,
-     "ece": 0.40150699999999995,
-     "games": 1,
-     "log_loss": 0.5133404499589396,
+     "brier": 0.23697935235299997,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.008699603802777773,
+      "resolution": 0.0,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.006057526327999968
+     },
+     "bss_ci95": [
+      -0.3722037865269041,
+      0.7228396883338326
+     ],
+     "bss_vs_market": 0.05369131535190175,
+     "ece": 0.09327166666666664,
+     "games": 3,
+     "log_loss": 0.6668615094338445,
      "reliability": [
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.598493,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.573395,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       }
      ]
     },
     "market": {
-     "brier": 0.34222499999999995,
+     "brier": 0.25042499999999995,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.05602500000000001,
+      "resolution": 0.05555555555555555,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.02773333333333325
+     },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.585,
-     "games": 1,
-     "log_loss": 0.8794767587514388,
+     "ece": 0.16500000000000004,
+     "games": 3,
+     "log_loss": 0.693955827298241,
      "reliability": [
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.415,
+       "mean_p": 0.45499999999999996,
+       "n": 2,
+       "win_rate": 0.5
+      },
+      {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.595,
        "n": 1,
        "win_rate": 1.0
       }
@@ -40884,14 +41027,14 @@
     },
     "books": {
      "draftkings": {
-      "brier": 0.344018,
-      "games": 1,
-      "log_loss": 0.883171
+      "brier": 0.24904600000000002,
+      "games": 3,
+      "log_loss": 0.6913866666666667
      },
      "kalshi": {
-      "brier": 0.342225,
-      "games": 1,
-      "log_loss": 0.879477
+      "brier": 0.250425,
+      "games": 3,
+      "log_loss": 0.693956
      }
     }
    },
@@ -40899,6 +41042,13 @@
     "games": 7,
     "ensemble": {
      "brier": 0.22372729312142856,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.1277554137047619,
+      "resolution": 0.10884353741496598,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": 0.0007337841785714228
+     },
      "bss_ci95": [
       -0.36764333085795114,
       0.17105084962759035
@@ -40940,6 +41090,13 @@
     },
     "market": {
      "brier": 0.20483950844119506,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.20460181272468164,
+      "resolution": 0.20408163265306123,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": 0.00023769571651341415
+     },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
      "ece": 0.4237511874854863,
@@ -41000,6 +41157,69 @@
       "brier": 0.2048395714285714,
       "games": 7,
       "log_loss": 0.5904225714285715
+     }
+    }
+   },
+   "NFL": {
+    "games": 1,
+    "ensemble": {
+     "brier": 0.143161586689,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.143161586689,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -1.3850326811995006,
+     "ece": 0.378367,
+     "games": 1,
+     "log_loss": 0.4754053925347712,
+     "reliability": [
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.378367,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "market": {
+     "brier": 0.060024999999999995,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.060024999999999995,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": 0.0,
+     "ece": 0.245,
+     "games": 1,
+     "log_loss": 0.28103752973311236,
+     "reliability": [
+      {
+       "high": 0.3,
+       "low": 0.2,
+       "mean_p": 0.245,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.061784,
+      "games": 1,
+      "log_loss": 0.285769
+     },
+     "kalshi": {
+      "brier": 0.060025,
+      "games": 1,
+      "log_loss": 0.281038
      }
     }
    }

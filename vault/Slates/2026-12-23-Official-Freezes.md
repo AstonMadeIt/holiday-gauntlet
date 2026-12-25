@@ -24,8 +24,6 @@ Home win probability as frozen, then the result scored from the tagged bytes.
 | NBA DAL @ SAC | v1 | 27.1% | 29.2% | 29.1% | DAL 117, SAC 111 | 0.0734 | 0.0853 |
 | NBA GS @ LAC | v1 | 42.2% | 37.3% | 37.8% | GS 109, LAC 114 | 0.3346 | 0.3930 |
 
-**8 of 8 settled.** Ensemble Brier 0.2159, log-loss 0.6186. Market Brier 0.2220, log-loss 0.6266. A sample this small cannot show skill either way.
-
 ## Tags
 
 - `freeze/nba-401910180` frozen 2026-12-24T00:38:46Z
@@ -37,4 +35,4 @@ Home win probability as frozen, then the result scored from the tagged bytes.
 - `freeze/nba-401910185` frozen 2026-12-24T00:38:46Z
 - `freeze/nba-401910186` frozen 2026-12-24T00:38:46Z
 
-<!-- gauntlet-sync:be80450819339c08ddf2784750c389145a3720fa42348db9498dde2a76d012eb -->
+<!-- gauntlet-sync:a8fe2c0d68b87c02c098bbb05239cafe3798e4c40aa87622d041f214a566108b -->

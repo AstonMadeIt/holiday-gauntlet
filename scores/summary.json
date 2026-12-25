@@ -1,32 +1,39 @@
 {
  "excluded": [],
- "generated_at_utc": "2026-12-24T06:08:01.647082+00:00",
- "run_id": "20261224T060801Z-60db3430",
+ "generated_at_utc": "2026-12-25T18:26:43.885739+00:00",
+ "run_id": "20261225T182642Z-d997d847",
  "schema": "holiday-gauntlet/score-summary/v1",
  "scopes": {
   "ALL": {
    "books": {
     "draftkings": {
-     "brier": 0.2228005,
-     "games": 8,
-     "log_loss": 0.62863875
+     "brier": 0.20430072727272727,
+     "games": 11,
+     "log_loss": 0.5914425454545454
     },
     "kalshi": {
-     "brier": 0.22201274999999998,
-     "games": 8,
-     "log_loss": 0.626554375
+     "brier": 0.204107,
+     "games": 11,
+     "log_loss": 0.5905330909090909
     }
    },
-   "games": 8,
-   "games_with_market": 8,
+   "games": 11,
+   "games_with_market": 11,
    "rungs": {
     "market": {
-     "brier": 0.2220126948860457,
+     "brier": 0.20410695991712416,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.07971280769101229,
+      "resolution": 0.11019283746556474,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.003182031013990644
+     },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.3351572890498005,
-     "games": 8,
-     "log_loss": 0.6265543901371771,
+     "ece": 0.2469325738544004,
+     "games": 11,
+     "log_loss": 0.5905330339976195,
      "reliability": [
       {
        "high": 0.2,
@@ -38,8 +45,8 @@
       {
        "high": 0.3,
        "low": 0.2,
-       "mean_p": 0.29207920792079206,
-       "n": 1,
+       "mean_p": 0.268539603960396,
+       "n": 2,
        "win_rate": 0.0
       },
       {
@@ -52,16 +59,16 @@
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.425,
-       "n": 2,
-       "win_rate": 0.5
+       "mean_p": 0.4483333333333333,
+       "n": 3,
+       "win_rate": 0.3333333333333333
       },
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.5661567164179104,
-       "n": 2,
-       "win_rate": 0.0
+       "mean_p": 0.575771144278607,
+       "n": 3,
+       "win_rate": 0.3333333333333333
       },
       {
        "high": 0.7,
@@ -73,35 +80,49 @@
      ]
     },
     "r0_home": {
-     "brier": 0.26988223691387503,
+     "brier": 0.2697941193570909,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.032779958378314066,
+      "resolution": 0.0,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.00560920230109091
+     },
      "bss_ci95": [
-      -0.6915393536457001,
-      0.2658055862059256
+      -0.7169642769374424,
+      0.08091768166031925
      ],
-     "bss_vs_market": -0.21561623785702766,
-     "ece": 0.17429687500000002,
-     "games": 8,
-     "log_loss": 0.7330895911789655,
+     "bss_vs_market": -0.3218271413509781,
+     "ece": 0.18105236363636368,
+     "games": 11,
+     "log_loss": 0.7329084096951713,
      "reliability": [
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.549296875,
-       "n": 8,
-       "win_rate": 0.375
+       "mean_p": 0.5446887272727273,
+       "n": 11,
+       "win_rate": 0.36363636363636365
       }
      ]
     },
     "r1_elo": {
-     "brier": 0.22445165807125,
+     "brier": 0.21106123064945456,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.09601836945553031,
+      "resolution": 0.12534435261707988,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.008982255133318157
+     },
      "bss_ci95": [
-      -0.40604861484146965,
-      0.3698449799662766
+      -0.3439526028126539,
+      0.2811557397751328
      ],
-     "bss_vs_market": -0.010985692446353834,
-     "ece": 0.265618,
-     "games": 8,
-     "log_loss": 0.6402095709985797,
+     "bss_vs_market": -0.03407169816822564,
+     "ece": 0.22317436363636362,
+     "games": 11,
+     "log_loss": 0.6133584838012307,
      "reliability": [
       {
        "high": 0.3,
@@ -111,9 +132,23 @@
        "win_rate": 0.0
       },
       {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.369429,
+       "n": 1,
+       "win_rate": 0.0
+      },
+      {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.457447,
+       "mean_p": 0.4590425,
+       "n": 2,
+       "win_rate": 0.5
+      },
+      {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.578817,
        "n": 1,
        "win_rate": 1.0
       },
@@ -134,15 +169,22 @@
      ]
     },
     "r2_ridge": {
-     "brier": 0.21402781266375,
+     "brier": 0.22062402610054546,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.09674123108322727,
+      "resolution": 0.11019283746556473,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.002670673805196949
+     },
      "bss_ci95": [
-      -0.2179951703281778,
-      0.28660500109621156
+      -0.3042928744443642,
+      0.15242313364412116
      ],
-     "bss_vs_market": 0.03596588125915123,
-     "ece": 0.35403025,
-     "games": 8,
-     "log_loss": 0.6135708419030663,
+     "bss_vs_market": -0.0809235813914817,
+     "ece": 0.2832661818181818,
+     "games": 11,
+     "log_loss": 0.6286686499091786,
      "reliability": [
       {
        "high": 0.3,
@@ -154,8 +196,8 @@
       {
        "high": 0.4,
        "low": 0.3,
-       "mean_p": 0.338539,
-       "n": 1,
+       "mean_p": 0.3616135,
+       "n": 2,
        "win_rate": 0.0
       },
       {
@@ -168,9 +210,9 @@
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.546171,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.5490576666666667,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       },
       {
        "high": 0.7,
@@ -182,15 +224,22 @@
      ]
     },
     "r3_catboost": {
-     "brier": 0.207386650185625,
+     "brier": 0.2181204824831818,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.11562776161683636,
+      "resolution": 0.12231404958677686,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": -0.00659818822456365
+     },
      "bss_ci95": [
-      -0.21090719597646562,
-      0.3929652325721477
+      -0.3341084916913315,
+      0.24016031080707753
      ],
-     "bss_vs_market": 0.0658793169819768,
-     "ece": 0.260165125,
-     "games": 8,
-     "log_loss": 0.6005868818786557,
+     "bss_vs_market": -0.068657739901411,
+     "ece": 0.3222631818181818,
+     "games": 11,
+     "log_loss": 0.6242026875887734,
      "reliability": [
       {
        "high": 0.3,
@@ -202,8 +251,8 @@
       {
        "high": 0.4,
        "low": 0.3,
-       "mean_p": 0.332036,
-       "n": 1,
+       "mean_p": 0.3614135,
+       "n": 2,
        "win_rate": 0.0
       },
       {
@@ -214,24 +263,38 @@
        "win_rate": 1.0
       },
       {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.541335,
+       "n": 1,
+       "win_rate": 1.0
+      },
+      {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.656412,
-       "n": 4,
-       "win_rate": 0.5
+       "mean_p": 0.6479532,
+       "n": 5,
+       "win_rate": 0.4
       }
      ]
     },
     "r4_xgboost": {
-     "brier": 0.22072165214712502,
+     "brier": 0.23449651891899997,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.1096428463848182,
+      "resolution": 0.10261707988980716,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": -0.0039342062536970035
+     },
      "bss_ci95": [
-      -0.25804477019501537,
-      0.26518881653368653
+      -0.4306592883047162,
+      0.12830919390254786
      ],
-     "bss_vs_market": 0.0058151752969951565,
-     "ece": 0.269211625,
-     "games": 8,
-     "log_loss": 0.626973050379692,
+     "bss_vs_market": -0.14889036128025834,
+     "ece": 0.2830459090909091,
+     "games": 11,
+     "log_loss": 0.6577221745686793,
      "reliability": [
       {
        "high": 0.3,
@@ -243,36 +306,43 @@
       {
        "high": 0.4,
        "low": 0.3,
-       "mean_p": 0.3606065,
-       "n": 2,
-       "win_rate": 0.5
+       "mean_p": 0.3632683333333333,
+       "n": 3,
+       "win_rate": 0.3333333333333333
       },
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.573995,
-       "n": 1,
+       "mean_p": 0.5471865,
+       "n": 2,
        "win_rate": 1.0
       },
       {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.6631486666666667,
-       "n": 3,
-       "win_rate": 0.3333333333333333
+       "mean_p": 0.6646545,
+       "n": 4,
+       "win_rate": 0.25
       }
      ]
     },
     "r5_ensemble": {
-     "brier": 0.21591236536237499,
+     "brier": 0.22001733596345455,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.09654183984601515,
+      "resolution": 0.11019283746556473,
+      "uncertainty": 0.23140495867768596,
+      "within_bin_remainder": 0.002263374905318166
+     },
      "bss_ci95": [
-      -0.26886775387046596,
-      0.32237826925531937
+      -0.3319094375848087,
+      0.19420488799214866
      ],
-     "bss_vs_market": 0.027477390546526537,
-     "ece": 0.349680375,
-     "games": 8,
-     "log_loss": 0.6186459996005607,
+     "bss_vs_market": -0.07795116860684548,
+     "ece": 0.2776470909090909,
+     "games": 11,
+     "log_loss": 0.6283470425165318,
      "reliability": [
       {
        "high": 0.3,
@@ -284,8 +354,8 @@
       {
        "high": 0.4,
        "low": 0.3,
-       "mean_p": 0.32201,
-       "n": 1,
+       "mean_p": 0.3501885,
+       "n": 2,
        "win_rate": 0.0
       },
       {
@@ -298,9 +368,9 @@
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.598493,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.573395,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       },
       {
        "high": 0.7,
@@ -316,61 +386,109 @@
   "CFP": {
    "books": {
     "draftkings": {
-     "brier": 0.344018,
-     "games": 1,
-     "log_loss": 0.883171
+     "brier": 0.24904600000000002,
+     "games": 3,
+     "log_loss": 0.6913866666666667
     },
     "kalshi": {
-     "brier": 0.342225,
-     "games": 1,
-     "log_loss": 0.879477
+     "brier": 0.250425,
+     "games": 3,
+     "log_loss": 0.693956
     }
    },
-   "games": 1,
-   "games_with_market": 1,
+   "games": 3,
+   "games_with_market": 3,
    "rungs": {
     "market": {
-     "brier": 0.34222499999999995,
+     "brier": 0.25042499999999995,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.05602500000000001,
+      "resolution": 0.05555555555555555,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.02773333333333325
+     },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.585,
-     "games": 1,
-     "log_loss": 0.8794767587514388,
+     "ece": 0.16500000000000004,
+     "games": 3,
+     "log_loss": 0.693955827298241,
      "reliability": [
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.415,
+       "mean_p": 0.45499999999999996,
+       "n": 2,
+       "win_rate": 0.5
+      },
+      {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.595,
        "n": 1,
        "win_rate": 1.0
       }
      ]
     },
     "r0_home": {
-     "brier": 0.229237948944,
-     "bss_ci95": null,
-     "bss_vs_market": 0.33015428754766596,
-     "ece": 0.478788,
-     "games": 1,
-     "log_loss": 0.6515984102052395,
+     "brier": 0.24337928227733333,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.021157060055111098,
+      "resolution": 0.0,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": [
+      -0.26040910030548053,
+      0.4511811961904762
+     ],
+     "bss_vs_market": 0.028135041320421772,
+     "ece": 0.14545466666666662,
+     "games": 3,
+     "log_loss": 0.6798980628931711,
      "reliability": [
       {
        "high": 0.6,
        "low": 0.5,
        "mean_p": 0.521212,
-       "n": 1,
-       "win_rate": 1.0
+       "n": 3,
+       "win_rate": 0.6666666666666666
       }
      ]
     },
     "r1_elo": {
-     "brier": 0.15052304872900002,
-     "bss_ci95": null,
-     "bss_vs_market": 0.5601634926466506,
-     "ece": 0.387973,
-     "games": 1,
-     "log_loss": 0.49097887979590693,
+     "brier": 0.18003517842066666,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.18003517842066666,
+      "resolution": 0.22222222222222224,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": [
+      -0.05338971543975218,
+      0.7655064441289807
+     ],
+     "bss_vs_market": 0.2810814478559781,
+     "ece": 0.4232646666666667,
+     "games": 3,
+     "log_loss": 0.5517053709147217,
      "reliability": [
+      {
+       "high": 0.5,
+       "low": 0.4,
+       "mean_p": 0.460638,
+       "n": 1,
+       "win_rate": 0.0
+      },
+      {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.578817,
+       "n": 1,
+       "win_rate": 1.0
+      },
       {
        "high": 0.7,
        "low": 0.6,
@@ -381,70 +499,124 @@
      ]
     },
     "r2_ridge": {
-     "brier": 0.20596076124100005,
-     "bss_ci95": null,
-     "bss_vs_market": 0.39817149173496946,
-     "ece": 0.45382900000000004,
-     "games": 1,
-     "log_loss": 0.6048231654567979,
+     "brier": 0.2575392298976667,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.013831876880999993,
+      "resolution": 0.0,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.021485130794444474
+     },
+     "bss_ci95": [
+      -0.36666829987421384,
+      0.5441319307537184
+     ],
+     "bss_vs_market": -0.028408624928288884,
+     "ece": 0.11760899999999996,
+     "games": 3,
+     "log_loss": 0.7086619188296613,
      "reliability": [
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.546171,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.5490576666666667,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       }
      ]
     },
     "r3_catboost": {
-     "brier": 0.11417640999999999,
-     "bss_ci95": null,
-     "bss_vs_market": 0.6663703411498283,
-     "ece": 0.3379,
-     "games": 1,
-     "log_loss": 0.4123386770513366,
+     "brier": 0.2338969700496667,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.082840591329,
+      "resolution": 0.05555555555555555,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": -0.015610287946000001
+     },
+     "bss_ci95": [
+      -0.5275668081221927,
+      0.9106462613556952
+     ],
+     "bss_vs_market": 0.06599991993743937,
+     "ece": 0.244961,
+     "games": 3,
+     "log_loss": 0.6594264336339163,
      "reliability": [
+      {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.541335,
+       "n": 1,
+       "win_rate": 1.0
+      },
       {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.6621,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.638109,
+       "n": 2,
+       "win_rate": 0.5
       }
      ]
     },
     "r4_xgboost": {
-     "brier": 0.18148026002499998,
-     "bss_ci95": null,
-     "bss_vs_market": 0.46970484323179196,
-     "ece": 0.42600499999999997,
-     "games": 1,
-     "log_loss": 0.5551345935019035,
+     "brier": 0.2864362294976666,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.2859570990495,
+      "resolution": 0.22222222222222224,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.0004791304481666092
+     },
+     "bss_ci95": [
+      -0.809688192408905,
+      0.6418877507237696
+     ],
+     "bss_vs_market": -0.14380045721340395,
+     "ece": 0.524933,
+     "games": 3,
+     "log_loss": 0.7714970260126334,
      "reliability": [
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.573995,
-       "n": 1,
+       "mean_p": 0.5471865,
+       "n": 2,
        "win_rate": 1.0
+      },
+      {
+       "high": 0.7,
+       "low": 0.6,
+       "mean_p": 0.669172,
+       "n": 1,
+       "win_rate": 0.0
       }
      ]
     },
     "r5_ensemble": {
-     "brier": 0.16120787104899995,
-     "bss_ci95": null,
-     "bss_vs_market": 0.5289418626663746,
-     "ece": 0.40150699999999995,
-     "games": 1,
-     "log_loss": 0.5133404499589396,
+     "brier": 0.23697935235299997,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.008699603802777773,
+      "resolution": 0.0,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 0.006057526327999968
+     },
+     "bss_ci95": [
+      -0.3722037865269041,
+      0.7228396883338326
+     ],
+     "bss_vs_market": 0.05369131535190175,
+     "ece": 0.09327166666666664,
+     "games": 3,
+     "log_loss": 0.6668615094338445,
      "reliability": [
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.598493,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.573395,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       }
      ]
     }
@@ -468,6 +640,13 @@
    "rungs": {
     "market": {
      "brier": 0.20483950844119506,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.20460181272468164,
+      "resolution": 0.20408163265306123,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": 0.00023769571651341415
+     },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
      "ece": 0.4237511874854863,
@@ -520,6 +699,13 @@
     },
     "r0_home": {
      "brier": 0.27568856376671436,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.0716069311136531,
+      "resolution": 0.0,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": 0.0
+     },
      "bss_ci95": [
       -0.8427962157762112,
       0.19053676661043453
@@ -540,6 +726,13 @@
     },
     "r1_elo": {
      "brier": 0.23501288797728573,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.15480401029976193,
+      "resolution": 0.1326530612244898,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": 0.008780306248952374
+     },
      "bss_ci95": [
       -0.5548979750793778,
       0.2377859736407426
@@ -581,6 +774,13 @@
     },
     "r2_ridge": {
      "brier": 0.21518024858128573,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.12510541700414285,
+      "resolution": 0.10884353741496598,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": -0.00516326366095235
+     },
      "bss_ci95": [
       -0.31089592974366786,
       0.20115214938001164
@@ -622,6 +822,13 @@
     },
     "r3_catboost": {
      "brier": 0.22070239878357145,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.13037303343454762,
+      "resolution": 0.10884353741496598,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": -0.004908729889071428
+     },
      "bss_ci95": [
       -0.29816855205231246,
       0.13899353226960204
@@ -663,6 +870,13 @@
     },
     "r4_xgboost": {
      "brier": 0.2263275653074286,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.06724928664319049,
+      "resolution": 0.03741496598639456,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": -0.007588388002428559
+     },
      "bss_ci95": [
       -0.3432449708840145,
       0.1252248325093432
@@ -697,6 +911,13 @@
     },
     "r5_ensemble": {
      "brier": 0.22372729312142856,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.1277554137047619,
+      "resolution": 0.10884353741496598,
+      "uncertainty": 0.20408163265306123,
+      "within_bin_remainder": 0.0007337841785714228
+     },
      "bss_ci95": [
       -0.36764333085795114,
       0.17105084962759035
@@ -737,7 +958,193 @@
      ]
     }
    }
+  },
+  "NFL": {
+   "books": {
+    "draftkings": {
+     "brier": 0.061784,
+     "games": 1,
+     "log_loss": 0.285769
+    },
+    "kalshi": {
+     "brier": 0.060025,
+     "games": 1,
+     "log_loss": 0.281038
+    }
+   },
+   "games": 1,
+   "games_with_market": 1,
+   "rungs": {
+    "market": {
+     "brier": 0.060024999999999995,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.060024999999999995,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": 0.0,
+     "ece": 0.245,
+     "games": 1,
+     "log_loss": 0.28103752973311236,
+     "reliability": [
+      {
+       "high": 0.3,
+       "low": 0.2,
+       "mean_p": 0.245,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "r0_home": {
+     "brier": 0.30777751972899997,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.30777751972899997,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -4.127488875118701,
+     "ece": 0.554777,
+     "games": 1,
+     "log_loss": 0.8091799987408876,
+     "reliability": [
+      {
+       "high": 0.6,
+       "low": 0.5,
+       "mean_p": 0.554777,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "r1_elo": {
+     "brier": 0.136477786041,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.136477786041,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -1.2736823996834654,
+     "ece": 0.369429,
+     "games": 1,
+     "log_loss": 0.4611295208766408,
+     "reliability": [
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.369429,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "r2_ridge": {
+     "brier": 0.147984857344,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.147984857344,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -1.4653870444648063,
+     "ece": 0.384688,
+     "games": 1,
+     "log_loss": 0.4856258227442484,
+     "reliability": [
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.384688,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "r3_catboost": {
+     "brier": 0.152717605681,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.152717605681,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -1.5442333307955023,
+     "ece": 0.390791,
+     "games": 1,
+     "log_loss": 0.4955938845968492,
+     "reliability": [
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.390791,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "r4_xgboost": {
+     "brier": 0.13586006246399998,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.13586006246399998,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -1.2633912946938772,
+     "ece": 0.368592,
+     "games": 1,
+     "log_loss": 0.45980303268194017,
+     "reliability": [
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.368592,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    },
+    "r5_ensemble": {
+     "brier": 0.143161586689,
+     "brier_decomposition": {
+      "bins": 10,
+      "reliability": 0.143161586689,
+      "resolution": 0.0,
+      "uncertainty": 0.0,
+      "within_bin_remainder": 0.0
+     },
+     "bss_ci95": null,
+     "bss_vs_market": -1.3850326811995006,
+     "ece": 0.378367,
+     "games": 1,
+     "log_loss": 0.4754053925347712,
+     "reliability": [
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.378367,
+       "n": 1,
+       "win_rate": 0.0
+      }
+     ]
+    }
+   }
   }
  },
- "scored": 8
+ "scored": 11
 }
