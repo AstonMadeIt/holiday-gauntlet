@@ -604,3 +604,38 @@ def test_identity_accepts_locked_down_deploy_key_identity(tmp_path):
     inside.chmod(0o600)
     with pytest.raises(identity.IdentityError, match="outside the repository"):
         identity.require_machine(repo, env={"HG_OPS_DEPLOY_KEY": str(inside), "HG_OPS_MACHINE_LOGIN": "x"})
+
+
+def test_live_job_runs_only_inside_slate_window():
+    from ops import live_job
+
+    start = datetime(2026, 12, 25, 21, 30, tzinfo=UTC)
+    dashboard = {"slate": [
+        {"game_id": "g1", "start_utc": "2026-12-25T21:30:00Z"},
+        {"game_id": "g2", "start_utc": "2027-01-05T02:00:00Z"},
+    ]}
+    assert [g["game_id"] for g in live_job.active_games(dashboard, start)] == ["g1"]
+    assert [g["game_id"] for g in live_job.active_games(dashboard, start + timedelta(hours=5))] == ["g1"]
+    assert live_job.active_games(dashboard, start - timedelta(hours=7)) == []
+    assert live_job.active_games(dashboard, start + timedelta(hours=7)) == []
+    assert len(live_job.active_games(json.loads((ROOT / "site" / "data" / "dashboard.json").read_text()),
+                                     datetime(2026, 12, 25, 21, 30, tzinfo=UTC))) >= 1
+    cmd = live_job.build_command(ROOT, start)
+    assert cmd[:5] == ["uv", "run", "--locked", "python", "-m"]
+    assert "src.live_collector" in cmd and "--publish" in cmd and "--once" in cmd
+    assert cmd[cmd.index("--date") + 1] == start.astimezone(live_job.CT).date().isoformat()
+    # Outside any window the tick exits 0 without calling the collector.
+    rc = live_job.main(["--root", str(ROOT), "--now", "2020-01-01T00:00:00Z"])
+    assert rc == 0
+
+
+def test_live_collector_job_and_workflows_are_wired():
+    jobs = json.loads((ROOT / "ops" / "jobs.json").read_text())["jobs"]
+    live = jobs["live-collector"]
+    assert "ops/live_job.py" in live["command"]
+    assert live["launchd_interval_seconds"] == 60 and live["watchdog"] is True
+    assert live["command"].startswith("uv run --locked python ops/live_job.py")
+    pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "branches: [main]" in pages and "holiday-gauntlet" not in pages
+    assert "branches: [main]" in ci and "holiday-gauntlet" not in ci

@@ -26,6 +26,16 @@
       "launchd_interval_seconds": 300,
       "watchdog": true
     },
+    "live-collector": {
+      "description": "Poll ESPN/Kalshi for today's frozen games inside their active window and publish live.json to the live-data branch.",
+      "command": "uv run --locked python ops/live_job.py",
+      "timeout_seconds": 240,
+      "attempts": 1,
+      "every_minutes": 1,
+      "grace_minutes": 5,
+      "launchd_interval_seconds": 60,
+      "watchdog": true
+    },
     "settle-score": {
       "description": "Fetch finals from ESPN and score tagged-only freezes (src.score_v2 --fetch).",
       "command": "bash ops/jobs/outputs_to_pr.sh settle uv run --locked python -m src.score_v2 --fetch",
