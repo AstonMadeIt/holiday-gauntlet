@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Record MISSED_FREEZE receipts for games whose hard stop passed without a freeze.
+"""Record MISSED_FREEZE receipts for games whose hard stop passed without a tagged freeze.
 
-Rules (Holiday Gauntlet I3 / freeze-slate skill):
+Rules (Holiday Gauntlet I3 / freeze-slate skill, autonomy review #1):
   * hard stop = start_utc - 10 minutes (must match src.features.FREEZE_LEAD; a test checks it).
+  * frozen means a matching ``freeze/<game_id>`` tag created before T-10m; an untagged freeze
+    file is NOT frozen and is reported as missed.
   * a missed freeze is recorded once, never back-filled and never under freeze/.
-  * an existing freeze/<game_id>.json or an existing receipt means nothing to do.
+  * an existing tag-verified freeze or an existing receipt means nothing to do.
 
 Writes ops/missed-freeze/<game_id>.json (write-once, read back). Stdlib only.
 """
@@ -20,6 +22,11 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from . import frozen as frozen_state
+else:
+    import frozen as frozen_state
 
 SCHEMA = "holiday-gauntlet/missed-freeze/v1"
 FREEZE_LEAD_MINUTES = 10
@@ -79,9 +86,9 @@ def check_missed(root: Path, now: datetime, out_dir: Path | None = None, write: 
         game_id = str(game["game_id"])
         start = parse_ts(game["start_utc"])
         hard_stop = start - timedelta(minutes=FREEZE_LEAD_MINUTES)
-        freeze_path = root / "freeze" / f"{game_id}.json"
+        check = frozen_state.check_frozen(root, game_id, start)
         receipt_path = out_dir / f"{game_id}.json"
-        if freeze_path.exists():
+        if check.frozen:
             frozen.append(game_id)
             continue
         if now < hard_stop:
@@ -99,7 +106,9 @@ def check_missed(root: Path, now: datetime, out_dir: Path | None = None, write: 
             "start_utc": game["start_utc"],
             "hard_stop_utc": iso(hard_stop),
             "detected_at_utc": iso(now),
-            "reason": "no freeze receipt before hard stop (T-10m); never back-filled",
+            "reason": "no tagged freeze before hard stop (T-10m); never back-filled",
+            "tag_state": check.state,
+            "freeze_file_untagged": bool(check.file_exists and not check.tag_exists),
             "backfilled": False,
             "status_at_detection": game.get("status"),
             "git_sha": git_sha(root),

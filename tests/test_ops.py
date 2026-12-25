@@ -2,20 +2,34 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
+import os
 import plistlib
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ops import freeze_window, missed_freeze, publish_state, run_job, watchdog  # noqa: E402
+from ops import (  # noqa: E402
+    freeze_cycle,
+    freeze_publish,
+    freeze_window,
+    frozen,
+    identity,
+    missed_freeze,
+    publish_state,
+    run_job,
+    watchdog,
+)
 from ops.schedule import render as schedule_render  # noqa: E402
+from src import freeze_v2 as fz  # noqa: E402
 from src.features import FREEZE_LEAD  # noqa: E402
 
 NOW = datetime(2026, 12, 25, 19, 0, tzinfo=UTC)
@@ -23,6 +37,31 @@ NOW = datetime(2026, 12, 25, 19, 0, tzinfo=UTC)
 
 def ts(dt: datetime) -> str:
     return dt.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+def git(root: Path, *args: str, env: dict | None = None, check: bool = True) -> subprocess.CompletedProcess:
+    full = {**os.environ, **(env or {})}
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, env=full, check=check)
+
+
+def init_git(root: Path) -> None:
+    git(root, "init", "-q", "-b", "main")
+    git(root, "config", "user.name", "test")
+    git(root, "config", "user.email", "test@example.invalid")
+
+
+def commit_and_tag(root: Path, rel: str, content: str, tag: str, when: datetime) -> str:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content)
+    git(root, "add", rel)
+    stamp = ts(when)
+    env = {"GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp}
+    git(root, "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+        "commit", "-q", "-m", f"tag {tag}", env=env)
+    git(root, "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+        "tag", "-a", tag, "-m", tag, env=env)
+    return git(root, "rev-parse", "HEAD").stdout.strip()
 
 
 def make_root(tmp_path: Path, games: list[dict] | None = None, jobs: dict | None = None) -> Path:
@@ -131,23 +170,46 @@ def test_missed_freeze_receipts_are_write_once_and_never_touch_freeze(tmp_path):
         game("g-missed", past),
         game("g-future", future),
         game("g-frozen", frozen_past),
+        game("g-untagged", past),
     ])
-    (root / "freeze" / "g-frozen.json").write_text('{"game_id":"g-frozen"}')
+    init_git(root)
+    # A tagged freeze created before its hard stop is frozen; an untagged file is NOT frozen.
+    commit_and_tag(root, "freeze/g-frozen.json", '{"game_id":"g-frozen"}', "freeze/g-frozen",
+                   frozen_past - timedelta(hours=1))
+    (root / "freeze" / "g-untagged.json").write_text('{"game_id":"g-untagged"}')
     report = missed_freeze.check_missed(root, NOW)
-    assert report["created"] == ["g-missed"]
+    assert report["created"] == ["g-missed", "g-untagged"]
+    assert report["frozen"] == ["g-frozen"]
     receipt_path = root / "ops" / "missed-freeze" / "g-missed.json"
     receipt = json.loads(receipt_path.read_text())
     assert receipt["schema"] == "holiday-gauntlet/missed-freeze/v1"
     assert receipt["backfilled"] is False
     assert receipt["hard_stop_utc"] == ts(past - FREEZE_LEAD)
     assert receipt["detected_at_utc"] == ts(NOW)
+    assert receipt["tag_state"] == "NOT_FROZEN"
+    untagged_receipt = json.loads((root / "ops" / "missed-freeze" / "g-untagged.json").read_text())
+    assert untagged_receipt["tag_state"] == "UNTAGGED_FILE"
+    assert untagged_receipt["freeze_file_untagged"] is True
     assert not (root / "freeze" / "g-missed.json").exists()
     frozen_bytes = (root / "freeze" / "g-frozen.json").read_bytes()
     before = receipt_path.read_bytes()
     again = missed_freeze.check_missed(root, NOW + timedelta(minutes=5))
-    assert again["created"] == [] and again["already_recorded"] == ["g-missed"]
+    assert again["created"] == [] and again["already_recorded"] == ["g-missed", "g-untagged"]
     assert receipt_path.read_bytes() == before, "missed receipt must never be overwritten"
     assert (root / "freeze" / "g-frozen.json").read_bytes() == frozen_bytes
+
+
+def test_missed_freeze_tag_after_hard_stop_is_still_missed(tmp_path):
+    past = NOW - timedelta(hours=2)
+    root = make_root(tmp_path, games=[game("g-late-tag", past)])
+    init_git(root)
+    # tag created an hour after the hard stop: not a valid freeze
+    commit_and_tag(root, "freeze/g-late-tag.json", '{"game_id":"g-late-tag"}', "freeze/g-late-tag",
+                   past + timedelta(hours=1))
+    report = missed_freeze.check_missed(root, NOW)
+    assert report["created"] == ["g-late-tag"]
+    receipt = json.loads((root / "ops" / "missed-freeze" / "g-late-tag.json").read_text())
+    assert receipt["tag_state"] == "TAG_LATE"
 
 
 def test_missed_freeze_fails_closed_without_a_slate(tmp_path):
@@ -156,21 +218,220 @@ def test_missed_freeze_fails_closed_without_a_slate(tmp_path):
         missed_freeze.check_missed(root, NOW)
 
 
-def test_freeze_window_plan_only_selects_games_inside_window(tmp_path):
+def test_freeze_window_plan_only_selects_games_inside_window_and_requires_tags(tmp_path):
     now = datetime(2026, 12, 25, 19, 0, tzinfo=UTC)
     root = make_root(tmp_path, games=[
         game("due", now + timedelta(minutes=20)),       # hard stop in 10 minutes
         game("late", now + timedelta(minutes=90)),      # hard stop in 80 minutes
         game("past", now - timedelta(minutes=30)),      # hard stop passed
-        game("frozen", now + timedelta(minutes=20)),    # already has a freeze
+        game("untagged", now + timedelta(minutes=20)),  # file exists, no tag: NOT frozen
+        game("tagged", now + timedelta(minutes=20)),    # tagged before hard stop: frozen
     ])
-    (root / "freeze" / "frozen.json").write_text("{}")
+    init_git(root)
+    (root / "freeze" / "untagged.json").write_text("{}")
+    commit_and_tag(root, "freeze/tagged.json", "{}", "freeze/tagged", now - timedelta(hours=1))
     plan = freeze_window.plan(root, now, within_minutes=30)
     assert plan["action"] == "freeze"
-    assert [g["game_id"] for g in plan["games"]] == ["due"]
+    assert [g["game_id"] for g in plan["games"]] == ["due", "untagged"]
+    by_id = {g["game_id"]: g for g in plan["games"]}
+    assert by_id["untagged"]["frozen_state"] == "UNTAGGED_FILE"
+    assert plan["frozen_skipped"] == ["tagged"]
     assert plan["dates"] == ["2026-12-25"]
+    # With remote tags checked, a local-only tag does not count as frozen on GitHub.
+    remote_plan = freeze_window.plan(root, now, within_minutes=30, remote_tags=set())
+    assert [g["game_id"] for g in remote_plan["games"]] == ["due", "untagged", "tagged"]
+    assert {g["game_id"]: g for g in remote_plan["games"]}["tagged"]["frozen_state"] == "LOCAL_TAG_ONLY"
+    remote_ok = freeze_window.plan(root, now, within_minutes=30, remote_tags={"freeze/tagged"})
+    assert [g["game_id"] for g in remote_ok["games"]] == ["due", "untagged"]
+    assert remote_ok["remote_tags_checked"] is True
     empty = freeze_window.plan(root, now + timedelta(hours=4), within_minutes=5)
     assert empty["action"] == "skip"
+
+
+def test_freeze_slate_selection_freezes_only_due_games():
+    now = NOW
+    snaps = [
+        SimpleNamespace(game_uid="due", start_utc=now + timedelta(minutes=20)),
+        SimpleNamespace(game_uid="other-due", start_utc=now + timedelta(minutes=15)),
+        SimpleNamespace(game_uid="later", start_utc=now + timedelta(minutes=90)),
+        SimpleNamespace(game_uid="past", start_utc=now - timedelta(minutes=30)),
+    ]
+    due, late = fz.select_due_snapshots(snaps, now, within=timedelta(minutes=30))
+    assert [s.game_uid for s in due] == ["due", "other-due"] and late == ["past"]
+    due_only, late_only = fz.select_due_snapshots(snaps, now, within=timedelta(minutes=30),
+                                                  only_game_ids=frozenset({"due"}))
+    assert [s.game_uid for s in due_only] == ["due"] and late_only == []
+
+
+def test_freeze_cycle_scopes_freeze_v2_to_due_games(tmp_path):
+    root = make_root(tmp_path, games=[
+        game("due1", NOW + timedelta(minutes=20)),
+        game("due2", NOW + timedelta(minutes=25)),
+        game("late", NOW + timedelta(minutes=90)),
+        game("past", NOW - timedelta(minutes=30)),
+    ])
+    seen: list[list[str]] = []
+
+    def runner(cmd: list[str], cwd: Path) -> int:
+        seen.append(cmd)
+        ids = cmd[cmd.index("--game-ids") + 1:]
+        for gid in ids:
+            (cwd / "freeze").mkdir(exist_ok=True)
+            (cwd / "freeze" / f"{gid}.json").write_text("{}")
+        return 0
+
+    report = freeze_cycle.run_cycle(root, now=NOW, within_minutes=30, official=False, env={},
+                                    freeze_runner=runner, prepare_tags=lambda _: set())
+    assert report["exit_code"] == 0
+    assert len(seen) == 1
+    cmd = seen[0]
+    assert cmd[cmd.index("--within-minutes") + 1] == "30"
+    assert "official" not in cmd
+    assert set(cmd[cmd.index("--game-ids") + 1:]) == {"due1", "due2"}
+    assert report["missing"] == []
+
+
+def test_freeze_cycle_missing_due_game_fails_closed(tmp_path):
+    root = make_root(tmp_path, games=[game("due1", NOW + timedelta(minutes=20)),
+                                      game("due2", NOW + timedelta(minutes=25))])
+
+    def runner(cmd: list[str], cwd: Path) -> int:
+        (cwd / "freeze" / "due1.json").write_text("{}")  # due2 never frozen
+        return 0
+
+    report = freeze_cycle.run_cycle(root, now=NOW, within_minutes=30, official=False, env={},
+                                    freeze_runner=runner, prepare_tags=lambda _: set())
+    assert report["exit_code"] == 1 and report["missing"] == ["due2"]
+
+
+def test_freeze_cycle_official_requires_flag_identity_and_publishes(tmp_path):
+    root = make_root(tmp_path, games=[game("due", NOW + timedelta(minutes=20))])
+    with pytest.raises(ValueError):
+        freeze_cycle.run_cycle(root, now=NOW, within_minutes=30, official=True, env={},
+                               freeze_runner=lambda c, r: 0, prepare_tags=lambda _: set())
+    calls: list[str] = []
+
+    def checker(root: Path, env: dict | None = None) -> dict:
+        calls.append("identity")
+        return {"login": "bot", "admin": False, "push": True}
+
+    def runner(cmd: list[str], cwd: Path) -> int:
+        calls.append("freeze")
+        assert "--official" in cmd
+        (cwd / "freeze" / "due.json").write_text("{}")
+        return 0
+
+    published: list[tuple] = []
+
+    def publisher(root: Path, ids: list[str], **kw) -> dict:
+        calls.append("publish")
+        published.append((tuple(ids), kw.get("push"), kw.get("now")))
+        return {"ok": True}
+
+    report = freeze_cycle.run_cycle(root, now=NOW, within_minutes=30, official=True,
+                                    env={"HG_FREEZE_OFFICIAL": "1"}, freeze_runner=runner,
+                                    publisher=publisher, identity_checker=checker,
+                                    prepare_tags=lambda _: set())
+    assert report["exit_code"] == 0 and calls == ["identity", "freeze", "publish"]
+    assert published == [(("due",), True, NOW)]
+
+
+def test_identity_requires_declared_non_admin_machine_login(tmp_path):
+    def fake_gh(login: str, admin: bool, push: bool = True):
+        def run(args: list[str], root: Path) -> subprocess.CompletedProcess:
+            if args[:2] == ["api", "user"]:
+                return subprocess.CompletedProcess(args, 0, login + "\n", "")
+            return subprocess.CompletedProcess(args, 0, json.dumps({"permissions": {"admin": admin, "push": push}}), "")
+        return run
+
+    with pytest.raises(identity.IdentityError, match="HG_OPS_MACHINE_LOGIN is not set"):
+        identity.require_machine(tmp_path, env={}, gh=fake_gh("bot", False), repo="o/r")
+    with pytest.raises(identity.IdentityError, match="does not match"):
+        identity.require_machine(tmp_path, env={"HG_OPS_MACHINE_LOGIN": "bot"},
+                                 gh=fake_gh("AstonMadeIt", True), repo="o/r")
+    with pytest.raises(identity.IdentityError, match="admin permission"):
+        identity.require_machine(tmp_path, env={"HG_OPS_MACHINE_LOGIN": "AstonMadeIt"},
+                                 gh=fake_gh("AstonMadeIt", True), repo="o/r")
+    ok = identity.require_machine(tmp_path, env={"HG_OPS_MACHINE_LOGIN": "bot"},
+                                  gh=fake_gh("bot", False), repo="o/r")
+    assert ok == {"login": "bot", "repo": "o/r", "admin": False, "push": True}
+
+
+def _write_freeze(root: Path, game_id: str, start: datetime, frozen_at: datetime, mode: str = "official") -> None:
+    root.joinpath("freeze").mkdir(exist_ok=True)
+    doc = {"schema": "holiday-gauntlet/freeze/v2", "mode": mode, "game_id": game_id, "sport": "nba",
+           "start_utc": start.isoformat(), "frozen_at_utc": frozen_at.isoformat(),
+           "hard_stop_utc": (start - FREEZE_LEAD).isoformat()}
+    payload = (json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    (root / "freeze" / f"{game_id}.json").write_bytes(payload)
+    (root / "freeze" / f"{game_id}.receipt.json").write_text(json.dumps({
+        "schema": "holiday-gauntlet/receipt/v2", "file": f"{game_id}.json",
+        "sha256": hashlib.sha256(payload).hexdigest(), "bytes": len(payload), "game_id": game_id}))
+
+
+def _publish_repo(tmp_path: Path) -> tuple[Path, Path]:
+    root = tmp_path / "repo"
+    root.mkdir()
+    init_git(root)
+    (root / "README.md").write_text("base\n")
+    git(root, "add", "README.md")
+    git(root, "commit", "-q", "-m", "base")
+    bare = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+    git(root, "remote", "add", "origin", str(bare))
+    git(root, "push", "-q", "origin", "HEAD:refs/heads/main")
+    return root, bare
+
+
+def test_freeze_publish_commits_tags_pushes_and_verifies(tmp_path):
+    root, bare = _publish_repo(tmp_path)
+    now = datetime.now(UTC)
+    start = now + timedelta(minutes=40)
+    _write_freeze(root, "g1", start, now - timedelta(minutes=2))
+    _write_freeze(root, "g2", start, now - timedelta(minutes=2))
+
+    def checker(root: Path, env: dict | None = None) -> dict:
+        return {"login": "holiday-gauntlet-bot", "repo": "o/r", "admin": False, "push": True}
+
+    result = freeze_publish.publish(
+        root, ["g1", "g2"], now=now, push=True, env={"HG_GIT_AUTHOR_NAME": "ops-bot", "HG_GIT_AUTHOR_EMAIL": "ops@x"},
+        identity_checker=checker)
+    assert result["ok"] and result["pushed"] and result["verified_on_remote"] == ["g1", "g2"]
+    commit = result["commit"]
+    assert commit and git(bare, "rev-parse", "refs/heads/main").stdout.strip() == commit
+    for gid in ("g1", "g2"):
+        peeled = git(bare, "rev-parse", f"refs/tags/freeze/{gid}^{{}}").stdout.strip()
+        assert peeled == commit
+    authors = git(root, "log", "-1", "--format=%an <%ae>").stdout.strip()
+    assert authors == "ops-bot <ops@x>"
+    check = frozen.check_frozen(root, "g1", start, remote_tags=frozen.remote_tag_names(root))
+    assert check.frozen and check.tag_commit == commit
+    # Second call is idempotent: already published on the remote, nothing new committed.
+    again = freeze_publish.publish(root, ["g1", "g2"], now=now, push=True,
+                                   env={"HG_GIT_AUTHOR_NAME": "ops-bot", "HG_GIT_AUTHOR_EMAIL": "ops@x"},
+                                   identity_checker=checker)
+    assert again["already_published"] == ["g1", "g2"] and again["committed"] == [] and again["pushed"] is False
+
+
+def test_freeze_publish_refuses_late_non_official_and_bad_identity(tmp_path):
+    root, _ = _publish_repo(tmp_path)
+    now = datetime.now(UTC)
+    checker = lambda root, env=None: {"login": "bot", "admin": False, "push": True}  # noqa: E731
+
+    late_start = now - timedelta(minutes=5)
+    _write_freeze(root, "late", late_start, late_start - timedelta(hours=1))
+    with pytest.raises(freeze_publish.PublishError, match="too late"):
+        freeze_publish.publish(root, ["late"], now=now, identity_checker=checker)
+
+    start = now + timedelta(minutes=30)
+    _write_freeze(root, "dry", start, now, mode="dry_run")
+    with pytest.raises(freeze_publish.PublishError, match="not an official freeze"):
+        freeze_publish.publish(root, ["dry"], now=now, identity_checker=checker)
+
+    _write_freeze(root, "ok", start, now)
+    with pytest.raises(identity.IdentityError):
+        freeze_publish.publish(root, ["ok"], now=now, env={},
+                               identity_checker=identity.require_machine)
 
 
 def test_watchdog_reports_unaccounted_game_stale_failing_and_paused_jobs(tmp_path):

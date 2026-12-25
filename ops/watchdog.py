@@ -28,8 +28,10 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
+    from . import frozen as frozen_state
     from .missed_freeze import FREEZE_LEAD_MINUTES, load_slate, parse_now, parse_ts
 else:
+    import frozen as frozen_state
     from missed_freeze import FREEZE_LEAD_MINUTES, load_slate, parse_now, parse_ts
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
@@ -72,14 +74,16 @@ def compute_findings(root: Path, now: datetime, heartbeats: dict[str, Any] | Non
         hard_stop = parse_ts(game["start_utc"]) - timedelta(minutes=FREEZE_LEAD_MINUTES)
         if now < hard_stop + grace:
             continue
-        if (root / "freeze" / f"{game_id}.json").exists():
+        check = frozen_state.check_frozen(root, game_id, game["start_utc"])
+        if check.frozen:
             continue
         if (root / "ops" / "missed-freeze" / f"{game_id}.json").exists():
             continue
         findings.append({
-            "check": "UNACCOUNTED_GAME", "key": game_id,
+            "check": "UNACCOUNTED_GAME", "key": game_id, "tag_state": check.state,
             "detail": f"{game.get('away')} @ {game.get('home')} ({game.get('sport')}) hard stop "
-                      f"{iso(hard_stop)} passed with no freeze and no MISSED_FREEZE receipt",
+                      f"{iso(hard_stop)} passed with no tagged freeze ({check.reason}) "
+                      "and no MISSED_FREEZE receipt",
         })
 
     enabled_jobs = {name: cfg for name, cfg in jobs_cfg.get("jobs", {}).items() if cfg.get("watchdog", True)}
