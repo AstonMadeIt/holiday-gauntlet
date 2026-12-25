@@ -20,7 +20,17 @@ from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "ops-state"
-COPY_PATHS = ("ops/receipts", "ops/missed-freeze", "ops/dlq", "ops/state/heartbeats.json")
+# Runtime outputs stay under gitignored ops/state/ so the main worktree never drifts; they are
+# republished to their canonical paths on the ops-state branch (review #4).
+COPY_PAIRS = (
+    ("ops/receipts", "ops/receipts"),
+    ("ops/state/receipts", "ops/receipts"),
+    ("ops/missed-freeze", "ops/missed-freeze"),
+    ("ops/state/missed-freeze", "ops/missed-freeze"),
+    ("ops/dlq", "ops/dlq"),
+    ("ops/state/dlq", "ops/dlq"),
+    ("ops/state/heartbeats.json", "ops/state/heartbeats.json"),
+)
 
 
 def git(args: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
@@ -46,11 +56,11 @@ def ensure_state_repo(root: Path, workdir: Path) -> None:
 
 def copy_state(root: Path, workdir: Path) -> list[str]:
     copied = []
-    for rel in COPY_PATHS:
+    for rel, dest_rel in COPY_PAIRS:
         src = root / rel
         if not src.exists():
             continue
-        dst = workdir / rel
+        dst = workdir / dest_rel
         if src.is_dir():
             if dst.exists():
                 shutil.rmtree(dst)

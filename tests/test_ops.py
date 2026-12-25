@@ -511,10 +511,13 @@ def test_publish_state_pushes_only_the_ops_state_branch(tmp_path):
                    cwd=root, check=True)
     main_before = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True,
                                 check=True).stdout
-    # write some state
+    # write some state: historical repo receipts plus runtime state (gitignored on main)
     (root / "ops" / "receipts" / "hello").mkdir(parents=True, exist_ok=True)
     (root / "ops" / "receipts" / "hello" / "r1.json").write_text("{}")
-    (root / "ops" / "state").mkdir(exist_ok=True)
+    (root / "ops" / "state" / "receipts" / "hello").mkdir(parents=True, exist_ok=True)
+    (root / "ops" / "state" / "receipts" / "hello" / "r2.json").write_text("{}")
+    (root / "ops" / "state" / "missed-freeze").mkdir(parents=True, exist_ok=True)
+    (root / "ops" / "state" / "missed-freeze" / "g9.json").write_text('{"game_id":"g9"}')
     (root / "ops" / "state" / "heartbeats.json").write_text('{"jobs":{}}')
     result = publish_state.publish(root, push=True, workdir=root / "ops" / "state-git")
     assert result["branch"] == "ops-state" and result["committed"] and result["pushed"]
@@ -524,6 +527,12 @@ def test_publish_state_pushes_only_the_ops_state_branch(tmp_path):
     shown = subprocess.run(["git", "--git-dir", str(bare), "show", "ops-state:ops/state/heartbeats.json"],
                            capture_output=True, text=True, check=True).stdout
     assert shown == '{"jobs":{}}'
+    r2 = subprocess.run(["git", "--git-dir", str(bare), "show", "ops-state:ops/receipts/hello/r2.json"],
+                        capture_output=True, text=True, check=True).stdout
+    assert r2 == "{}"
+    missed = subprocess.run(["git", "--git-dir", str(bare), "show", "ops-state:ops/missed-freeze/g9.json"],
+                            capture_output=True, text=True, check=True).stdout
+    assert missed == '{"game_id":"g9"}'
     main_after = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True,
                                check=True).stdout
     assert main_after == main_before, "publishing state must never move the checked-out branch"
@@ -544,6 +553,21 @@ def test_schedule_plists_render_and_parse(tmp_path):
         assert env["HG_OPS_DEPLOY_KEY"].endswith("/.ssh/holiday_gauntlet_ops")
         assert env["HG_GIT_AUTHOR_EMAIL"] == "ops@holiday-gauntlet.local"
         assert "HG_FREEZE_OFFICIAL" not in env  # official stays off until a clean dry-run day
+
+
+def test_scheduled_job_starts_from_main_and_routes_outputs_through_state_or_pr():
+    script = (ROOT / "ops" / "scheduled_job.sh").read_text()
+    assert "git reset -q --hard origin/main" in script
+    assert "refusing to run from branch" in script
+    assert "ops/state/receipts" in script and "publish_state.py" in script
+    assert "|| true" not in script
+    outputs = (ROOT / "ops" / "jobs" / "outputs_to_pr.sh").read_text()
+    assert "git push -q origin \"HEAD:refs/heads/${branch}\"" in outputs
+    assert "gh pr create" in outputs and "|| true" not in outputs
+    jobs = json.loads((ROOT / "ops" / "jobs.json").read_text())["jobs"]
+    assert "--out-dir ops/state/missed-freeze" in jobs["missed-freeze"]["command"]
+    assert "outputs_to_pr.sh" in jobs["settle-score"]["command"]
+    assert "outputs_to_pr.sh" in jobs["site-build"]["command"]
 
 
 def test_just_recipes_that_write_are_labelled():

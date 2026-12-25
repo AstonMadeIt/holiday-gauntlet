@@ -8,7 +8,7 @@
   "jobs": {
     "missed-freeze": {
       "description": "Write MISSED_FREEZE receipts for any game past its T-10m hard stop with no freeze; never back-fills.",
-      "command": "python3 ops/missed_freeze.py",
+      "command": "python3 ops/missed_freeze.py --out-dir ops/state/missed-freeze",
       "timeout_seconds": 60,
       "attempts": 1,
       "every_minutes": 10,
@@ -28,7 +28,7 @@
     },
     "settle-score": {
       "description": "Fetch finals from ESPN and score tagged-only freezes (src.score_v2 --fetch).",
-      "command": "uv run --locked python -m src.score_v2 --fetch",
+      "command": "bash ops/jobs/outputs_to_pr.sh settle uv run --locked python -m src.score_v2 --fetch",
       "timeout_seconds": 600,
       "attempts": 2,
       "every_minutes": 60,
@@ -38,7 +38,7 @@
     },
     "site-build": {
       "description": "Rebuild the static console and dashboard from committed artifacts.",
-      "command": "uv run --locked python -m src.build_site",
+      "command": "bash ops/jobs/outputs_to_pr.sh site uv run --locked python -m src.build_site",
       "timeout_seconds": 300,
       "attempts": 2,
       "every_minutes": 60,
@@ -48,7 +48,7 @@
     },
     "vault-sync": {
       "description": "Regenerate the Obsidian vault notes from the console data.",
-      "command": "uv run --locked python -m src.vault_sync_v2",
+      "command": "bash ops/jobs/outputs_to_pr.sh vault uv run --locked python -m src.vault_sync_v2",
       "timeout_seconds": 300,
       "attempts": 1,
       "every_minutes": 180,
