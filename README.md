@@ -154,3 +154,7 @@ contain `.obsidian/`). Notes carry a `<!-- gauntlet-sync:<sha256> -->` marker; h
 nflverse (`data/nfl_games.csv`), sportsdataverse-data release Parquet files (NBA, CFB, NCAAM), ESPN public scoreboards
 (DraftKings moneylines pre-game), Kalshi public market data (`KXNFLGAME`, `KXNBAGAME`, `KXNCAAFGAME`, `KXNCAAMBGAME`).
 Historical closing lines are used only as the backtest benchmark.
+
+## Operations
+
+Receipted job runner, missed-freeze receipts, launchd schedules and the GitHub-Actions outside watchdog live in [`ops/README.md`](ops/README.md). `just bots-off` writes the shared pause flag that stops every job.

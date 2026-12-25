@@ -29,3 +29,8 @@ ui_kit/preview/broadcast_*.png
 # Kept on purpose (do not ignore):
 #   artifacts/backtest/*_metrics.json, artifacts/backtest/SUMMARY.md, artifacts/backtest/*_predictions.parquet
 #   artifacts/backtest/production/   artifacts/dry_run/   site/   vault/   logs/runs.jsonl   data/holiday_slate.csv
+
+# Ops runtime state (heartbeats, locks, logs, state repo). Receipts, missed-freeze and DLQ are committed.
+ops/state/
+ops/state-git/
+ops/schedule/generated/

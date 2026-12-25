@@ -1,0 +1,60 @@
+{
+  "schema": "holiday-gauntlet/ops-jobs/v1",
+  "defaults": {
+    "timeout_seconds": 900,
+    "attempts": 2,
+    "retry_backoff_seconds": 5
+  },
+  "jobs": {
+    "missed-freeze": {
+      "description": "Write MISSED_FREEZE receipts for any game past its T-10m hard stop with no freeze; never back-fills.",
+      "command": "python3 ops/missed_freeze.py",
+      "timeout_seconds": 60,
+      "attempts": 1,
+      "every_minutes": 10,
+      "grace_minutes": 20,
+      "launchd_interval_seconds": 600,
+      "watchdog": true
+    },
+    "freeze-window": {
+      "description": "Run the freeze inside the T-30m..T-10m window for due games. Dry run unless HG_FREEZE_OFFICIAL=1.",
+      "command": "bash ops/jobs/freeze_window.sh",
+      "timeout_seconds": 600,
+      "attempts": 1,
+      "every_minutes": 5,
+      "grace_minutes": 10,
+      "launchd_interval_seconds": 300,
+      "watchdog": true
+    },
+    "settle-score": {
+      "description": "Fetch finals from ESPN and score tagged-only freezes (src.score_v2 --fetch).",
+      "command": "uv run --locked python -m src.score_v2 --fetch",
+      "timeout_seconds": 600,
+      "attempts": 2,
+      "every_minutes": 60,
+      "grace_minutes": 30,
+      "launchd_interval_seconds": 3600,
+      "watchdog": true
+    },
+    "site-build": {
+      "description": "Rebuild the static console and dashboard from committed artifacts.",
+      "command": "uv run --locked python -m src.build_site",
+      "timeout_seconds": 300,
+      "attempts": 2,
+      "every_minutes": 60,
+      "grace_minutes": 30,
+      "launchd_interval_seconds": 3600,
+      "watchdog": true
+    },
+    "vault-sync": {
+      "description": "Regenerate the Obsidian vault notes from the console data.",
+      "command": "uv run --locked python -m src.vault_sync_v2",
+      "timeout_seconds": 300,
+      "attempts": 1,
+      "every_minutes": 180,
+      "grace_minutes": 60,
+      "launchd_interval_seconds": 10800,
+      "watchdog": true
+    }
+  }
+}
