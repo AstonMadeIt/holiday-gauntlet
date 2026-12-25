@@ -10,7 +10,10 @@ Stdlib-only Python, run from this repo (`ops/`). Design: `agent-lab/docs/decisio
 | Job wrapper | `ops/run_job.py` | Lock per job, shared pause flag, timeout, retries, write-once receipt read back, DLQ on final failure, atomic heartbeat |
 | Job catalog | `ops/jobs.json` | `missed-freeze`, `freeze-window`, `settle-score`, `site-build`, `vault-sync` (commands, timeout, attempts, cadence) |
 | Missed freeze | `ops/missed_freeze.py` | Writes `ops/missed-freeze/<game_id>.json` for games past T−10m with no freeze; never back-fills, never touches `freeze/` |
-| Freeze window | `ops/freeze_window.py` + `ops/jobs/freeze_window.sh` | Plan when a game's hard stop is inside the next 30 minutes; dry run unless `HG_FREEZE_OFFICIAL=1` |
+| Freeze window | `ops/freeze_window.py` + `ops/freeze_cycle.py` + `ops/jobs/freeze_window.sh` | Plan from tags (untagged file is never frozen); freeze only due games; dry run unless `HG_FREEZE_OFFICIAL=1` |
+| Frozen state | `ops/frozen.py` | Frozen = matching `freeze/<game_id>` tag created before T-10m (remote tag check when requested) |
+| Freeze publish | `ops/freeze_publish.py` | Commit official freeze files, create annotated tags, push, verify tags/commit on GitHub (never force) |
+| Machine identity | `ops/identity.py` | Fail-closed non-admin identity guard (SSH deploy key or non-admin machine user); see `ops/IDENTITY.md` |
 | State publisher | `ops/publish_state.py` | Copies receipts/heartbeats into the `ops-state` branch only (never `main`); push requires `--push` or `HG_OPS_PUBLISH=1` |
 | Watchdog | `ops/watchdog.py` + `.github/workflows/ops-watchdog.yml` | Runs in GitHub Actions every 15 min; checks unaccounted games and stale/failing/paused jobs; opens/comments/closes one `maintenance` issue (alarm hygiene) |
 | Schedules | `ops/schedule/` | Renders launchd plists from `ops/jobs.json`; `install.sh --print` is read-only, `--apply` writes to `~/Library/LaunchAgents` and loads |
@@ -41,7 +44,8 @@ bash ops/schedule/install.sh --apply              # [WRITE] install LaunchAgents
 
 ## What is deliberately NOT automated yet
 
-- Official freezes still require `HG_FREEZE_OFFICIAL=1` and a human (or a scoped machine identity)
-  to commit and tag the result (`freeze-slate` skill). The runner never tags or pushes `main`.
+- Official freezes still require `HG_FREEZE_OFFICIAL=1` plus the machine identity in `ops/IDENTITY.md`
+  (deploy key or non-admin machine user). `freeze_cycle` now commits, tags, pushes and verifies the
+  freeze tag; the launchd schedule still has to be installed on the mini and proven by a dry-run day.
 - `settle-score`, `site-build`, `vault-sync` change repo files; committing them to `main` stays a
-  reviewed PR step until the scoped merge identity exists.
+  reviewed PR step until the settler branch/PR route is wired.

@@ -71,11 +71,53 @@ def probe_identity(root: Path, gh: Callable[[list[str], Path], subprocess.Comple
     return {"login": login, "repo": repo, "admin": bool(perms.get("admin")), "push": bool(perms.get("push"))}
 
 
+def deploy_key_state(root: Path, env: dict[str, str]) -> dict[str, Any]:
+    """Validate a repo-scoped deploy key (the non-admin machine identity for git transport)."""
+    key_path = Path(env.get("HG_OPS_DEPLOY_KEY", "")).expanduser()
+    if not key_path.is_file():
+        raise IdentityError(f"HG_OPS_DEPLOY_KEY is not a readable file: {key_path}")
+    mode = key_path.stat().st_mode & 0o777
+    if mode & 0o077:
+        raise IdentityError(f"deploy key {key_path} must not be group/world-readable (mode is {oct(mode)})")
+    root_resolved = Path(root).resolve()
+    try:
+        key_path.resolve().relative_to(root_resolved)
+        raise IdentityError(f"deploy key {key_path} must live outside the repository")
+    except ValueError:
+        pass
+    expected = (env.get("HG_OPS_MACHINE_LOGIN") or "").strip()
+    if not expected:
+        raise IdentityError(
+            "HG_OPS_MACHINE_LOGIN is not set; declare the machine identity label (e.g. deploy-key:<name>)")
+    return {"kind": "deploy-key", "login": expected, "key": key_path.name, "repo": origin_repo(root),
+            "admin": False, "push": True}
+
+
+def git_transport(root: Path, remote: str = "origin",
+                  env: dict[str, str] | None = None) -> tuple[str, dict[str, str]]:
+    """Return (remote_url, git_env). Uses the deploy key over SSH when configured."""
+    env = env if env is not None else dict(os.environ)
+    key = (env.get("HG_OPS_DEPLOY_KEY") or "").strip()
+    if not key:
+        return remote, {}
+    key_path = Path(key).expanduser()
+    ssh_cmd = (f"ssh -i {key_path} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new "
+               f"-o UserKnownHostsFile={Path.home() / '.ssh' / 'known_hosts'}")
+    url = f"git@github.com:{origin_repo(root)}.git" if remote == "origin" else remote
+    return url, {"GIT_SSH_COMMAND": ssh_cmd}
+
+
 def require_machine(root: Path, env: dict[str, str] | None = None,
                     gh: Callable[[list[str], Path], subprocess.CompletedProcess[str]] | None = None,
                     repo: str | None = None) -> dict[str, Any]:
-    """Fail closed unless the active identity is the declared non-admin machine identity."""
+    """Fail closed unless the active identity is the declared non-admin machine identity.
+
+    Two supported identities: a repo-scoped SSH deploy key (``HG_OPS_DEPLOY_KEY``) or a non-admin
+    machine user checked through ``gh api`` (``HG_OPS_MACHINE_LOGIN`` matching login, not admin).
+    """
     env = env if env is not None else dict(os.environ)
+    if (env.get("HG_OPS_DEPLOY_KEY") or "").strip():
+        return deploy_key_state(root, env)
     expected = (env.get("HG_OPS_MACHINE_LOGIN") or "").strip()
     if not expected:
         raise IdentityError(

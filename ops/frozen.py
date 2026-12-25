@@ -7,6 +7,7 @@ Stdlib only.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
@@ -39,9 +40,10 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
-def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _git(root: Path, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    full_env = {**os.environ, **(env or {})}
     try:
-        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, env=full_env)
     except OSError as exc:  # git missing or cwd gone
         raise FrozenCheckError(f"git {' '.join(args)} failed: {exc}") from exc
 
@@ -113,16 +115,16 @@ def check_frozen(root: Path, game_id: str, start_utc: str | datetime,
     return FrozenCheck(game_id, state, tag, file_exists, True, tag_commit, tag_time_utc, before, on_remote, reason)
 
 
-def fetch_tags(root: Path, remote: str = "origin") -> None:
+def fetch_tags(root: Path, remote: str = "origin", env: dict[str, str] | None = None) -> None:
     """Fetch remote tags so local tag timestamps match what is on GitHub. Raises on failure."""
-    res = _git(root, "fetch", "--tags", "--quiet", remote)
+    res = _git(root, "fetch", "--tags", "--quiet", remote, env=env)
     if res.returncode != 0:
         raise FrozenCheckError(f"git fetch --tags {remote} failed: {res.stderr.strip()}")
 
 
-def remote_tag_names(root: Path, remote: str = "origin") -> set[str]:
+def remote_tag_names(root: Path, remote: str = "origin", env: dict[str, str] | None = None) -> set[str]:
     """Names of tags that exist on the remote (without refs/tags/). Raises on failure."""
-    res = _git(root, "ls-remote", "--tags", remote)
+    res = _git(root, "ls-remote", "--tags", remote, env=env)
     if res.returncode != 0:
         raise FrozenCheckError(f"git ls-remote --tags {remote} failed: {res.stderr.strip()}")
     names: set[str] = set()
@@ -136,10 +138,11 @@ def remote_tag_names(root: Path, remote: str = "origin") -> set[str]:
     return names
 
 
-def verify_remote_tag(root: Path, game_id: str, commit: str, remote: str = "origin") -> bool:
+def verify_remote_tag(root: Path, game_id: str, commit: str, remote: str = "origin",
+                      env: dict[str, str] | None = None) -> bool:
     """True when the annotated/lightweight tag on the remote resolves to ``commit``."""
     tag = tag_name(game_id)
-    res = _git(root, "ls-remote", "--tags", remote, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}")
+    res = _git(root, "ls-remote", "--tags", remote, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}", env=env)
     if res.returncode != 0:
         raise FrozenCheckError(f"git ls-remote failed: {res.stderr.strip()}")
     peeled: str | None = None
@@ -156,9 +159,10 @@ def verify_remote_tag(root: Path, game_id: str, commit: str, remote: str = "orig
     return (peeled or direct) == commit
 
 
-def verify_commit_on_remote(root: Path, commit: str, branch: str = "main", remote: str = "origin") -> bool:
+def verify_commit_on_remote(root: Path, commit: str, branch: str = "main", remote: str = "origin",
+                            env: dict[str, str] | None = None) -> bool:
     """True when ``commit`` is contained in the remote ``branch``."""
-    res = _git(root, "ls-remote", remote, f"refs/heads/{branch}")
+    res = _git(root, "ls-remote", remote, f"refs/heads/{branch}", env=env)
     if res.returncode != 0:
         raise FrozenCheckError(f"git ls-remote failed: {res.stderr.strip()}")
     if not res.stdout.strip():
@@ -166,7 +170,7 @@ def verify_commit_on_remote(root: Path, commit: str, branch: str = "main", remot
     head = res.stdout.split()[0]
     if head == commit:
         return True
-    fetch = _git(root, "fetch", "--quiet", "--no-tags", remote, branch)
+    fetch = _git(root, "fetch", "--quiet", "--no-tags", remote, branch, env=env)
     if fetch.returncode != 0:
         return False
-    return _git(root, "merge-base", "--is-ancestor", commit, "FETCH_HEAD").returncode == 0
+    return _git(root, "merge-base", "--is-ancestor", commit, "FETCH_HEAD", env=env).returncode == 0

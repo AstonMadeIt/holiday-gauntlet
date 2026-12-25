@@ -100,6 +100,10 @@ def publish(root: Path, game_ids: list[str], now: datetime | None = None, push: 
     env = dict(os.environ) if env is None else dict(env)
     identity_checker = identity_checker or identity.require_machine
     identity_state = identity_checker(root, env=env)
+    remote_url, git_env = identity.git_transport(root, remote, env)
+
+    def g(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+        return _git(root, *args, check=check, env=git_env)
 
     doc_by_id: dict[str, dict[str, Any]] = {}
     for game_id in game_ids:
@@ -114,7 +118,7 @@ def publish(root: Path, game_ids: list[str], now: datetime | None = None, push: 
         if check.tag_exists:
             if not check.frozen or check.tag_commit is None:
                 raise PublishError(f"{game_id}: tag {check.tag} exists but is not valid ({check.reason})")
-            if frozen.verify_remote_tag(root, game_id, check.tag_commit, remote=remote):
+            if frozen.verify_remote_tag(root, game_id, check.tag_commit, remote=remote_url, env=git_env):
                 already_published.append(game_id)
             else:
                 local_only.append(game_id)
@@ -125,31 +129,31 @@ def publish(root: Path, game_ids: list[str], now: datetime | None = None, push: 
     identity_args = ["-c", f"user.name={author_name}", "-c", f"user.email={author_email}"]
     commit: str | None = None
     if to_commit:
-        current = _git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        current = g("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
         if current != branch:
             raise PublishError(f"refusing to publish from branch {current!r}; expected {branch!r}")
         paths = []
         for game_id in to_commit:
             paths += [frozen.freeze_rel(game_id), f"freeze/{game_id}.receipt.json"]
-        _git(root, "add", "--", *paths)
-        diff = _git(root, "diff", "--cached", "--quiet", "--", *paths, check=False)
+        g("add", "--", *paths)
+        diff = g("diff", "--cached", "--quiet", "--", *paths, check=False)
         if diff.returncode != 0:
             message = "Freeze " + ", ".join(sorted(to_commit)) + " (official, before T-10m)"
-            _git(root, *identity_args, "commit", "-q", "-m", message, "--", *paths)
+            g(*identity_args, "commit", "-q", "-m", message, "--", *paths)
         else:
             # Files already committed but untagged: tag HEAD only if its bytes match the working tree.
-            head = _git(root, "rev-parse", "HEAD").stdout.strip()
+            head = g("rev-parse", "HEAD").stdout.strip()
             for game_id in to_commit:
                 rel = frozen.freeze_rel(game_id)
-                blob = _git(root, "show", f"{head}:{rel}", check=False)
+                blob = g("show", f"{head}:{rel}", check=False)
                 if blob.returncode != 0 or blob.stdout.encode() != (root / rel).read_bytes():
                     raise PublishError(f"{game_id}: working tree bytes are not in HEAD; cannot tag safely")
-        commit = _git(root, "rev-parse", "HEAD").stdout.strip()
+        commit = g("rev-parse", "HEAD").stdout.strip()
         tag_paths = []
         for game_id in to_commit:
             tag = frozen.tag_name(game_id)
             date = doc_by_id[game_id]["start_utc"][:10]
-            _git(root, *identity_args, "tag", "-a", tag, "-m",
+            g(*identity_args, "tag", "-a", tag, "-m",
                  f"Official pre-game freeze {game_id} ({date})", commit)
             tag_paths.append(f"refs/tags/{tag}")
     elif local_only:
@@ -166,7 +170,7 @@ def publish(root: Path, game_ids: list[str], now: datetime | None = None, push: 
         for game_id in [*to_commit, *local_only]:
             refspecs.append(f"refs/tags/{frozen.tag_name(game_id)}")
         if refspecs:
-            _git(root, "push", "-q", remote, *refspecs)
+            g("push", "-q", remote_url, *refspecs)
             pushed = True
         target_commit = commit
         if target_commit is None and game_ids:
@@ -175,10 +179,12 @@ def publish(root: Path, game_ids: list[str], now: datetime | None = None, push: 
         for game_id in game_ids:
             doc = doc_by_id[game_id]
             tag_commit = frozen.check_frozen(root, game_id, doc["start_utc"]).tag_commit
-            if not tag_commit or not frozen.verify_remote_tag(root, game_id, tag_commit, remote=remote):
-                raise PublishError(f"{game_id}: tag {frozen.tag_name(game_id)} not verified on {remote}")
+            if not tag_commit or not frozen.verify_remote_tag(
+                    root, game_id, tag_commit, remote=remote_url, env=git_env):
+                raise PublishError(f"{game_id}: tag {frozen.tag_name(game_id)} not verified on {remote_url}")
             verified.append(game_id)
-        if target_commit and not frozen.verify_commit_on_remote(root, target_commit, branch=branch, remote=remote):
+        if target_commit and not frozen.verify_commit_on_remote(
+                root, target_commit, branch=branch, remote=remote_url, env=git_env):
             raise PublishError(f"commit {target_commit[:12]} is not on {remote}/{branch}")
 
     return {

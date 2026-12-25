@@ -543,3 +543,30 @@ def test_just_recipes_that_write_are_labelled():
         if line.startswith(("bots-off:", "bots-on:", "ops-run", "missed-freeze:", "schedule-apply:")):
             prev = next((ln for ln in reversed(lines[:i]) if ln.strip()), "")
             assert "[WRITE]" in prev, f"{line} must be labelled [WRITE]"
+
+
+def test_identity_accepts_locked_down_deploy_key_identity(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    init_git(repo)
+    git(repo, "remote", "add", "origin", "https://github.com/AstonMadeIt/holiday-gauntlet.git")
+    key = tmp_path / "ops_deploy_key"
+    key.write_text("dummy-key")
+    key.chmod(0o600)
+    env = {"HG_OPS_DEPLOY_KEY": str(key), "HG_OPS_MACHINE_LOGIN": "deploy-key:holiday-gauntlet-ops"}
+    state = identity.require_machine(repo, env=env)
+    assert state["kind"] == "deploy-key" and state["admin"] is False and state["push"] is True
+    url, git_env = identity.git_transport(repo, env=env)
+    assert url == "git@github.com:AstonMadeIt/holiday-gauntlet.git"
+    assert "IdentitiesOnly=yes" in git_env["GIT_SSH_COMMAND"] and str(key) in git_env["GIT_SSH_COMMAND"]
+    with pytest.raises(identity.IdentityError, match="HG_OPS_MACHINE_LOGIN is not set"):
+        identity.require_machine(repo, env={"HG_OPS_DEPLOY_KEY": str(key)})
+    key.chmod(0o644)
+    with pytest.raises(identity.IdentityError, match="group/world-readable"):
+        identity.require_machine(repo, env=env)
+    key.chmod(0o600)
+    inside = repo / "ops_key"
+    inside.write_text("dummy")
+    inside.chmod(0o600)
+    with pytest.raises(identity.IdentityError, match="outside the repository"):
+        identity.require_machine(repo, env={"HG_OPS_DEPLOY_KEY": str(inside), "HG_OPS_MACHINE_LOGIN": "x"})

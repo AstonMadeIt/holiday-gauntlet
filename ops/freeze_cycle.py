@@ -44,9 +44,10 @@ def _default_freeze_runner(cmd: list[str], root: Path) -> int:
     return subprocess.run(cmd, cwd=root).returncode
 
 
-def _default_prepare_tags(root: Path) -> set[str]:
-    frozen.fetch_tags(root)
-    return frozen.remote_tag_names(root)
+def _default_prepare_tags(root: Path, env: dict[str, str] | None = None) -> set[str]:
+    remote_url, git_env = identity.git_transport(root, "origin", env)
+    frozen.fetch_tags(root, remote_url, env=git_env)
+    return frozen.remote_tag_names(root, remote_url, env=git_env)
 
 
 def run_cycle(root: Path, now: datetime | None = None, within_minutes: int = 30, official: bool = False,
@@ -61,7 +62,7 @@ def run_cycle(root: Path, now: datetime | None = None, within_minutes: int = 30,
     freeze_runner = freeze_runner or _default_freeze_runner
     publisher = publisher or freeze_publish.publish
     identity_checker = identity_checker or identity.require_machine
-    prepare_tags = prepare_tags or _default_prepare_tags
+    prepare_tags = prepare_tags or (lambda r: _default_prepare_tags(r, env))
 
     if official and env.get("HG_FREEZE_OFFICIAL") != "1":
         raise ValueError("official freeze-cycle needs HG_FREEZE_OFFICIAL=1")
