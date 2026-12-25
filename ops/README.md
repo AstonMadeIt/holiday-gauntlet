@@ -70,5 +70,7 @@ bash ops/schedule/install.sh --apply              # [WRITE] install LaunchAgents
   the worker never merges or pushes `main`; the owner still reviews and merges those PRs.
 - LaunchAgents are rendered but not installed on the mini by this repo; `schedule-apply` is an owner
   action, followed by a full dry-run day before official freezes are enabled.
-- Proof of tag arrival time from GitHub (server-side, not local clock) is not implemented yet; the
-  freeze publish verifies the tag exists on GitHub and points at the freeze commit before T-10m.
+- Proof of tag arrival time: `.github/workflows/freeze-tag-arrival.yml` records a
+  `freeze-tag-arrival` check run with GitHub's server `created_at` for each `freeze/*` tag push
+  (success only if arrival < T-10m); `python3 ops/tag_arrival.py --tag freeze/<game_id>` reads it.
+  The workflow only activates after merge to `main`, and the scorer does not require the check run yet.

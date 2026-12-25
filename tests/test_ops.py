@@ -741,3 +741,22 @@ def test_freeze_cycle_isolates_sport_failures(tmp_path):
     assert report["missing"] == ["nba-due"]
     assert (root / "freeze" / "nfl-due.json").exists(), "the working sport still freezes"
     assert any(f.get("sport") == "nba" for f in report["failures"])
+
+
+def test_tag_arrival_verdict_and_workflow():
+    from ops import tag_arrival
+
+    start = "2026-12-25T21:30:00Z"
+    early = tag_arrival.arrival_verdict("freeze/nfl-401873142", "2026-12-25T21:00:05Z", start)
+    assert early["on_time"] is True and early["conclusion"] == "success"
+    assert early["hard_stop_utc"] == "2026-12-25T21:20:00Z"
+    assert early["seconds_before_hard_stop"] == 1195.0
+    late = tag_arrival.arrival_verdict("freeze/nfl-401873142", "2026-12-25T21:20:00Z", start)
+    assert late["on_time"] is False and late["conclusion"] == "failure"
+    payload = tag_arrival.check_run_payload(late, "abc123")
+    assert payload["name"] == "freeze-tag-arrival" and payload["head_sha"] == "abc123"
+    assert payload["conclusion"] == "failure" and "LATE" in payload["output"]["title"]
+    workflow = (ROOT / ".github" / "workflows" / "freeze-tag-arrival.yml").read_text()
+    assert "tags:" in workflow and '"freeze/*"' in workflow
+    assert "tags: write" not in workflow and "checks: write" in workflow
+    assert "actions/runs/${RUN_ID}" in workflow and "import tag_arrival" in workflow
