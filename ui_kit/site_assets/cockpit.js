@@ -1,4 +1,4 @@
-/* Live Cockpit. Renders data/live.json (schema holiday-gauntlet/live/v1) with inline SVG and no dependencies.
+/* Live Cockpit. Renders data/live.json (schema holiday-gauntlet/live/v2) with inline SVG and no dependencies.
  * The win-probability and fee arithmetic repeats src/live_wp.py so the what-if slider needs no server. */
 (function () {
   "use strict";
@@ -401,14 +401,87 @@
     }
   }
 
+  var centralDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" });
+  var easternDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+  var leagues = { NFL: "football/nfl", NBA: "basketball/nba", CFP: "football/college-football", NCAAM: "basketball/mens-college-basketball" };
+  var slate = null, boardRequest = 0;
+
+  function scoreboardUrl(g) {
+    var date = easternDay.format(new Date(g.start_utc)).replace(/-/g, "");
+    var group = g.sport === "CFP" ? "&groups=80" : g.sport === "NCAAM" ? "&groups=50" : "";
+    return "https://site.api.espn.com/apis/site/v2/sports/" + leagues[g.sport] + "/scoreboard?dates=" + date + "&limit=300" + group;
+  }
+
+  function forecastLabel(g) {
+    if ((g.receipt && g.receipt.provenance_ok) || (data && data.cards.some(function (c) { return c.game_id === g.game_id; }))) return "Tagged forecast";
+    if (!g.modelled) return "Outside model coverage";
+    return "No tagged forecast";
+  }
+
+  function gameStatus(g, event) {
+    var comp = event && event.competitions && event.competitions[0];
+    var kind = event && event.status && event.status.type;
+    if (comp && kind) {
+      var sides = comp.competitors || [], away = sides.find(function (s) { return s.homeAway === "away"; });
+      var home = sides.find(function (s) { return s.homeAway === "home"; });
+      if ((kind.state === "in" || kind.completed) && away && home && away.score != null && home.score != null) {
+        return g.away + " " + away.score + " · " + g.home + " " + home.score + " · " + kind.shortDetail;
+      }
+      if (kind.name === "STATUS_SCHEDULED") return "Scheduled";
+      return kind.shortDetail || kind.description || "Score unavailable";
+    }
+    if (g.result) return g.away + " " + g.result.away_score + " · " + g.home + " " + g.result.home_score + " · Final";
+    return "Live status unavailable";
+  }
+
+  function refreshSlate() {
+    if (!slate) return;
+    var request = ++boardRequest, now = new Date(), today = centralDay.format(now), list = $("ck-slate");
+    var games = slate.filter(function (g) { return centralDay.format(new Date(g.start_utc)) === today; })
+      .sort(function (a, b) { return a.start_utc.localeCompare(b.start_utc); });
+    $("ck-slate-title").textContent = "Today's games · " + ct(now, { month: "short", day: "numeric" }) + " CT";
+    if (!games.length) { list.textContent = "No games on today's Gauntlet schedule."; return; }
+    var urls = new Map();
+    var rows = games.map(function (g) {
+      var url = scoreboardUrl(g), status = el("span", "ck-game-status", "Checking ESPN…");
+      if (!urls.has(url)) urls.set(url, []);
+      urls.get(url).push({ game: g, node: status });
+      return el("div", "ck-schedule-row", null, [el("span", "ck-badge", g.sport), el("strong", null, g.away + " @ " + g.home),
+        el("time", "ck-when", clockCT(g.start_utc)), status, el("span", "ck-when", forecastLabel(g))]);
+    });
+    list.replaceChildren.apply(list, rows);
+    urls.forEach(function (entries, url) {
+      get(url, { cache: "no-cache", signal: AbortSignal.timeout(12000) })
+        .then(function (board) { return board.events || []; }).catch(function () { return []; })
+        .then(function (events) {
+          if (request !== boardRequest) return;
+          var byId = new Map(events.map(function (e) { return [String(e.id), e]; }));
+          entries.forEach(function (entry) {
+            entry.node.textContent = gameStatus(entry.game, byId.get(String(entry.game.espn_event_id)));
+          });
+        });
+    });
+  }
+
+  window.addEventListener("gauntlet-slate", function (e) {
+    slate = e.detail;
+    if (slate) refreshSlate(); else $("ck-slate").textContent = "Schedule unavailable.";
+  });
+
   function render() {
     var grid = $("ck-grid"), order = { "in": 0, pre: 1, post: 2 };
     var scroll = window.scrollY, width = Math.max(280, Math.min(620, (grid.clientWidth || window.innerWidth - 20) / (window.innerWidth >= 900 ? 2 : 1) - 30));
     grid.textContent = "";
-    data.cards.slice().sort(function (a, b) { return order[a.state] - order[b.state] || a.start_utc.localeCompare(b.start_utc); })
-      .forEach(function (c) { grid.appendChild(card(c, Math.round(width))); });
+    var today = centralDay.format(new Date());
+    var sorted = data.cards.slice().sort(function (a, b) { return order[a.state] - order[b.state] || a.start_utc.localeCompare(b.start_utc); });
+    [true, false].forEach(function (current) {
+      var group = sorted.filter(function (c) { return (centralDay.format(new Date(c.start_utc)) === today) === current; });
+      if (!group.length) return;
+      grid.appendChild(el("h2", "ck-group-title", current ? "Today's forecast cards" : "Other dates · forecast snapshots"));
+      group.forEach(function (c) { grid.appendChild(card(c, Math.round(width))); });
+    });
     var led = data.ledger;
-    $("ck-status").textContent = "Updated " + ct(data.generated_at_utc, { month: "short", day: "numeric" }) + ", " + clockCT(data.generated_at_utc);
+    $("ck-status").textContent = "Forecast cards updated " + ct(data.generated_at_utc, { month: "short", day: "numeric" }) + ", " + clockCT(data.generated_at_utc);
     $("ck-lead").textContent = plain ? "A game of guessing who wins: our robot against a really smart neighbor. On old games she still beats the robot in all four sports." : "Research signals, not proven edges: in backtest the closing market has beaten every model here.";
     Array.prototype.forEach.call($("ck-mode").children, function (b) { b.setAttribute("aria-pressed", String((b.getAttribute("data-mode") === "plain") === plain)); });
     if (plain) $("ck-caveat").textContent = "The live guesses are new and haven't been tested on old games yet. TV scores can also reach her before us, so a bargain right after a score may be old news." + (led.settled ? " Replaying this rule on " + led.settled + " settled games flags " + led.signals + " prices and " + led.wins + " paid off, for " + signed(led.net_cents, 0) + "¢ in total on paper. That's like flipping a coin a few times." : "");
@@ -474,8 +547,14 @@
     lastW = window.innerWidth;
     clearTimeout(timer); timer = setTimeout(render, 150);
   });
-  setInterval(function () { if (!document.hidden) load(); }, POLL_MS);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  function refresh() {
+    if (document.hidden) return;
+    refreshSlate();
+    load();
+  }
+  setInterval(refresh, POLL_MS);
+  document.addEventListener("visibilitychange", refresh);
   window.__CK__ = { winProb: winProb, edge: edge, data: function () { return data; } };
+  if (window.__HG__ && window.__HG__.state.data) { slate = window.__HG__.state.data.slate; refreshSlate(); }
   load();
 })();

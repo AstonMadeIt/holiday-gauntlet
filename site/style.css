@@ -314,6 +314,14 @@ pre.json {
 .ck-head h1 { font-size: 18px; margin: 0; }
 .ck-head span, .ck-small, .ck-caveat { color: var(--fg-muted); font-size: 12px; }
 .ck-caveat { margin: 12px 2px; max-width: 90ch; } .ck-head + .ck-caveat { margin-top: 0; }
+#ck-slate-title, .ck-group-title { font-size: 16px; margin: 18px 0 8px; }
+.ck-group-title { grid-column: 1 / -1; }
+.ck-schedule-row { display: grid; grid-template-columns: 4em 1fr 7em 2fr 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.ck-game-status { font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) {
+  .ck-schedule-row { grid-template-columns: 3.5em 1fr auto; }
+  .ck-game-status { grid-column: 2; }
+}
 #ck-grid { display: grid; gap: 12px; align-items: start; }
 .ck-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
 .ck-card.live { border-color: var(--accent); }

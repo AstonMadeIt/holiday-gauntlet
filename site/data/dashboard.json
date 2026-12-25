@@ -2,7 +2,7 @@
  "schema_version": "holiday-gauntlet/dashboard/v1",
  "mode": "LIVE",
  "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's production model on 27,620 historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical closing sportsbook lines. No model beats the closing market. Slate probabilities for 34 games are DRY_RUN_PREVIEW freezes: real model output and real pre-game quotes, but not official and not git-tagged. Official tagged freezes so far: 11, of which 11 settled.",
- "generated_at_utc": "2026-12-25T18:26:46Z",
+ "generated_at_utc": "2026-12-25T18:34:07Z",
  "window": {
   "start_date": "2026-12-23",
   "end_date": "2027-01-05",
@@ -101,10 +101,10 @@
    "start_utc": "2026-12-25T19:30:00Z",
    "hard_stop_utc": "2026-12-25T19:20:00Z"
   },
-  "git_sha": "32dd19ab28c16158c6538746e8b12d10339aa6d0",
-  "git_sha_short": "32dd19a",
-  "last_run_utc": "2026-12-25T18:26:42Z",
-  "last_run_id": "20261225T182642Z-d997d847"
+  "git_sha": "8f0233ca504ebb3f29b9c9be76389f719e051223",
+  "git_sha_short": "8f0233c",
+  "last_run_utc": "2026-12-25T18:28:41Z",
+  "last_run_id": "20261225T182841Z-8af15caf"
  },
  "sports": [
   "ALL",
@@ -39564,46 +39564,6 @@
    "stage": "freeze",
    "sport": "NCAAM",
    "status": "PASS",
-   "duration_ms": 2.82,
-   "row_count": 1,
-   "detail": "game_id=ncaam-401911388, mode=dry_run, sha256=df94696d688a\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 1.716,
-   "row_count": 1,
-   "detail": "game_id=ncaam-401911400, mode=dry_run, sha256=4055ffc98754\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 1.659,
-   "row_count": 1,
-   "detail": "game_id=ncaam-401921041, mode=dry_run, sha256=edb7db9fa66e\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 1.664,
-   "row_count": 1,
-   "detail": "game_id=ncaam-401906799, mode=dry_run, sha256=15769060ca95\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
    "duration_ms": 1.702,
    "row_count": 1,
    "detail": "game_id=ncaam-401917946, mode=dry_run, sha256=8fa4d18a8c26\u2026"
@@ -40357,6 +40317,46 @@
    "duration_ms": 1380.906,
    "row_count": 11,
    "detail": "excluded=0, verification_failures=0, verified_scored=11"
+  },
+  {
+   "ts_utc": "2026-12-25T18:26:46Z",
+   "run_id": "20261225T182646Z-03d904e4",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 5961.112,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=b23ce68fa765\u2026"
+  },
+  {
+   "ts_utc": "2026-12-25T18:26:54Z",
+   "run_id": "20261225T182654Z-a79b0eb6",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 32.046,
+   "row_count": 11,
+   "detail": "skipped_hand_edited=0, unchanged=11, written=0"
+  },
+  {
+   "ts_utc": "2026-12-25T18:28:39Z",
+   "run_id": "20261225T182839Z-e55ed173",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 31.799,
+   "row_count": 11,
+   "detail": "skipped_hand_edited=0, unchanged=10, written=1"
+  },
+  {
+   "ts_utc": "2026-12-25T18:28:41Z",
+   "run_id": "20261225T182841Z-8af15caf",
+   "stage": "vault.sync",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 31.307,
+   "row_count": 12,
+   "detail": "skipped_hand_edited=0, unchanged=0, written=12"
   }
  ],
  "models": [

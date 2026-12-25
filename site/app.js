@@ -91,8 +91,13 @@
   function load() {
     fetch(DATA_URL, { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " loading " + DATA_URL); return r.json(); })
-      .then(function (d) { state.data = d; boot(); })
+      .then(function (d) {
+        state.data = d;
+        window.dispatchEvent(new CustomEvent("gauntlet-slate", { detail: d.slate }));
+        boot();
+      })
       .catch(function (err) {
+        if (!state.data) window.dispatchEvent(new CustomEvent("gauntlet-slate", { detail: null }));
         var ls = $("load-state");
         ls.classList.add("error");
         clear(ls);
