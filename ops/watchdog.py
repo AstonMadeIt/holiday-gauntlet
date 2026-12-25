@@ -47,6 +47,16 @@ def load_config(root: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def load_state_branch_files(root: Path, prefix: str, ref: str = "origin/ops-state") -> set[str]:
+    """Paths under ``prefix`` committed on the remote ops-state branch (best effort read-only)."""
+    try:
+        out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "--", prefix], cwd=root,
+                             capture_output=True, text=True, check=True)
+        return {line.strip() for line in out.stdout.splitlines() if line.strip()}
+    except Exception:  # noqa: BLE001 - missing branch is handled by NO_OPS_STATE/heartbeats finding
+        return set()
+
+
 def load_heartbeats(root: Path, ref: str = "origin/ops-state") -> tuple[dict[str, Any] | None, str]:
     local = root / "ops" / "state" / "heartbeats.json"
     if local.exists():
@@ -60,7 +70,8 @@ def load_heartbeats(root: Path, ref: str = "origin/ops-state") -> tuple[dict[str
 
 
 def compute_findings(root: Path, now: datetime, heartbeats: dict[str, Any] | None,
-                     jobs_cfg: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
+                     jobs_cfg: dict[str, Any], config: dict[str, Any],
+                     state_missed: set[str] | None = None) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     grace = timedelta(minutes=float(config.get("grace_minutes", 20)))
 
@@ -77,7 +88,8 @@ def compute_findings(root: Path, now: datetime, heartbeats: dict[str, Any] | Non
         check = frozen_state.check_frozen(root, game_id, game["start_utc"])
         if check.frozen:
             continue
-        if (root / "ops" / "missed-freeze" / f"{game_id}.json").exists():
+        missed_rel = f"ops/missed-freeze/{game_id}.json"
+        if (root / missed_rel).exists() or (state_missed and missed_rel in state_missed):
             continue
         findings.append({
             "check": "UNACCOUNTED_GAME", "key": game_id, "tag_state": check.state,
@@ -172,7 +184,8 @@ def main(argv: list[str] | None = None) -> int:
         jobs_cfg = json.loads((root / "ops" / "jobs.json").read_text(encoding="utf-8"))
         config = load_config(root)
         heartbeats, source = (None, "disabled") if args.no_state_branch else load_heartbeats(root)
-        findings = compute_findings(root, now, heartbeats, jobs_cfg, config)
+        state_missed = set() if args.no_state_branch else load_state_branch_files(root, "ops/missed-freeze")
+        findings = compute_findings(root, now, heartbeats, jobs_cfg, config, state_missed=state_missed)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

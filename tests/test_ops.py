@@ -464,6 +464,11 @@ def test_watchdog_reports_unaccounted_game_stale_failing_and_paused_jobs(tmp_pat
     # missing heartbeats is a finding of its own (fail closed on missing data)
     missing = watchdog.compute_findings(root, NOW, None, cfg, {"grace_minutes": 20})
     assert ("NO_OPS_STATE", "heartbeats") in {(f["check"], f["key"]) for f in missing}
+    # A missed-freeze receipt published to ops-state (not in the main checkout) counts as accounted.
+    state_findings = watchdog.compute_findings(
+        root, NOW, heartbeats, cfg, {"grace_minutes": 20},
+        state_missed={"ops/missed-freeze/unaccounted.json"})
+    assert ("UNACCOUNTED_GAME", "unaccounted") not in {(f["check"], f["key"]) for f in state_findings}
 
 
 def test_watchdog_reconciles_one_issue_and_closes_it_when_clean(tmp_path):
@@ -534,6 +539,11 @@ def test_schedule_plists_render_and_parse(tmp_path):
         assert plist["Label"].startswith("com.holidaygauntlet.ops.")
         assert plist["ProgramArguments"][1].endswith("ops/scheduled_job.sh")
         assert int(plist["StartInterval"]) > 0
+        env = plist["EnvironmentVariables"]
+        assert env["HG_OPS_MACHINE_LOGIN"] == "deploy-key:holiday-gauntlet-ops"
+        assert env["HG_OPS_DEPLOY_KEY"].endswith("/.ssh/holiday_gauntlet_ops")
+        assert env["HG_GIT_AUTHOR_EMAIL"] == "ops@holiday-gauntlet.local"
+        assert "HG_FREEZE_OFFICIAL" not in env  # official stays off until a clean dry-run day
 
 
 def test_just_recipes_that_write_are_labelled():

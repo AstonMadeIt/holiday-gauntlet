@@ -24,7 +24,12 @@ def render_plist(root: Path, job: str, cfg: dict) -> str:
     env = {
         "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
         "HG_OPS_PUBLISH": cfg.get("publish_state", "1"),
+        "HG_OPS_MACHINE_LOGIN": cfg.get("machine_login", "deploy-key:holiday-gauntlet-ops"),
+        "HG_OPS_DEPLOY_KEY": str(Path.home() / ".ssh" / "holiday_gauntlet_ops"),
+        "HG_GIT_AUTHOR_NAME": "holiday-gauntlet-ops",
+        "HG_GIT_AUTHOR_EMAIL": "ops@holiday-gauntlet.local",
     }
+    env.update({str(k): str(v) for k, v in (cfg.get("env") or {}).items()})
     env_xml = "\n".join(
         f"      <key>{escape(k)}</key>\n      <string>{escape(str(v))}</string>" for k, v in env.items())
     log_dir = "~/Library/Logs/holiday-gauntlet"
