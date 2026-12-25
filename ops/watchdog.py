@@ -28,9 +28,11 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
+    from . import alerts
     from . import frozen as frozen_state
     from .missed_freeze import FREEZE_LEAD_MINUTES, load_slate, parse_now, parse_ts
 else:
+    import alerts
     import frozen as frozen_state
     from missed_freeze import FREEZE_LEAD_MINUTES, load_slate, parse_now, parse_ts
 
@@ -133,12 +135,56 @@ def compute_findings(root: Path, now: datetime, heartbeats: dict[str, Any] | Non
     return findings
 
 
+def findings_fingerprint(findings: list[dict[str, Any]]) -> str:
+    import hashlib
+    keys = sorted(f"{f['check']}:{f['key']}" for f in findings)
+    return hashlib.sha256("\n".join(keys).encode("utf-8")).hexdigest()[:16]
+
+
 def render_body(findings: list[dict[str, Any]], now: datetime) -> str:
     lines = [f"Outside watchdog checked at {iso(now)}.", "", f"Findings: {len(findings)}", ""]
     for f in findings:
         lines.append(f"- **{f['check']}** `{f['key']}` — {f['detail']}")
-    lines += ["", "Fix the cause, never the receipt. The watchdog closes this issue when a later run is clean."]
+    lines += ["", f"<!-- ops-watchdog-fingerprint:{findings_fingerprint(findings)} -->",
+              "Fix the cause, never the receipt. The watchdog closes this issue when a later run is clean."]
     return "\n".join(lines) + "\n"
+
+
+def last_issue_comment(repo: str | None, number: int,
+                       gh: Callable[..., subprocess.CompletedProcess] | None = None) -> str | None:
+    gh = gh or _default_gh
+    repo_flag = ["--repo", repo] if repo else []
+    try:
+        out = gh(["issue", "view", str(number), "--json", "comments", *repo_flag])
+        comments = json.loads(out.stdout or "{}").get("comments") or []
+        return comments[-1].get("body", "") if comments else None
+    except Exception:  # noqa: BLE001 - unknown last comment must not suppress an alert
+        return None
+
+
+def should_send_alert(findings: list[dict[str, Any]], issue_number: int | None, repo: str | None,
+                      gh: Callable[..., subprocess.CompletedProcess] | None = None,
+                      prior_last: str | None = None) -> bool:
+    """Send on a new/changed finding set; skip when the previous issue comment has the same fingerprint."""
+    if not findings:
+        return False
+    marker = f"ops-watchdog-fingerprint:{findings_fingerprint(findings)}"
+    if prior_last is not None:
+        return marker not in prior_last
+    if issue_number is not None:
+        last = last_issue_comment(repo, issue_number, gh=gh)
+        if last and marker in last:
+            return False
+    return True
+
+
+def alert_body(findings: list[dict[str, Any]], now: datetime, issue: dict[str, Any] | None) -> str:
+    lines = [f"Outside watchdog at {iso(now)}: {len(findings)} finding(s)."]
+    for f in findings[:10]:
+        lines.append(f"- {f['check']} {f['key']}: {f['detail']}")
+    if issue and issue.get("url"):
+        lines.append(f"Issue: {issue['url']}")
+    return "\n".join(lines)
 
 
 def _default_gh(args: list[str], input_text: str | None = None) -> subprocess.CompletedProcess:
@@ -155,8 +201,9 @@ def reconcile_issue(findings: list[dict[str, Any]], now: datetime, repo: str | N
     if findings:
         body = render_body(findings, now)
         if mine:
+            prior_last = last_issue_comment(repo, mine["number"], gh=gh)
             gh(["issue", "comment", str(mine["number"]), "--body", body, *repo_flag])
-            return {"action": "commented", "issue": mine["number"]}
+            return {"action": "commented", "issue": mine["number"], "prior_last_comment": prior_last}
         created = gh(["issue", "create", "--title", ISSUE_TITLE, "--body", body, "--label", "maintenance",
                       *repo_flag])
         url = (created.stdout or "").strip().splitlines()[-1] if created.stdout else ""
@@ -176,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--now", help="ISO timestamp (default: now UTC)")
     parser.add_argument("--no-state-branch", action="store_true", help="ignore origin/ops-state (tests)")
     parser.add_argument("--post", action="store_true", help="reconcile the GitHub issue with gh")
+    parser.add_argument("--alert", action="store_true",
+                        help="send a phone/chat webhook alert on new findings (HG_ALERT_WEBHOOK_URL)")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -190,6 +239,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     result: dict[str, Any] = {"now_utc": iso(now), "heartbeat_source": source, "findings": findings}
+    exit_code = 0
     if args.post:
         try:
             result["issue"] = reconcile_issue(findings, now, args.repo)
@@ -197,8 +247,20 @@ def main(argv: list[str] | None = None) -> int:
             result["issue_error"] = (exc.stderr or str(exc)).strip()
             print(json.dumps(result, indent=2, sort_keys=True))
             return 1
+    if args.alert:
+        issue = result.get("issue") or {}
+        prior_last = issue.pop("prior_last_comment", None)
+        if should_send_alert(findings, issue.get("issue"), args.repo, prior_last=prior_last):
+            title = f"[Holiday Gauntlet] watchdog: {len(findings)} finding(s)"
+            try:
+                result["alert"] = alerts.alert_from_env(title, alert_body(findings, now, issue))
+            except alerts.AlertError as exc:
+                result["alert_error"] = str(exc)
+                exit_code = 1
+        else:
+            result["alert"] = {"skipped": "no findings or same findings already alerted"}
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

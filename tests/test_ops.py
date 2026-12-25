@@ -639,3 +639,78 @@ def test_live_collector_job_and_workflows_are_wired():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
     assert "branches: [main]" in pages and "holiday-gauntlet" not in pages
     assert "branches: [main]" in ci and "holiday-gauntlet" not in ci
+
+
+def test_watchdog_alert_webhook_fires_once_per_finding_set(tmp_path):
+    from ops import alerts
+
+    sent: list[dict] = []
+
+    def transport(provider: dict, token: str, payload: dict) -> dict:
+        sent.append({"url": provider["url"], "token": token, "payload": payload})
+        return {"ok": True, "status": 200}
+
+    res = alerts.send_alert("https://alerts.example/hook?secret=abc", "title", "text",
+                            token="tok", transport=transport)
+    assert res == {"ok": True, "status": 200}
+    assert sent and sent[0]["payload"]["title"] == "title" and sent[0]["token"] == "tok"
+    assert "secret" not in alerts.redacted("https://alerts.example/hook?secret=abc")
+    with pytest.raises(alerts.AlertError):
+        alerts.send_alert("ftp://bad", "t", "b")
+    with pytest.raises(alerts.AlertError, match="transport failed"):
+        alerts.send_alert("https://alerts.example/hook", "t", "b",
+                          transport=lambda *_: (_ for _ in ()).throw(RuntimeError("down")))
+
+    findings = [{"check": "UNACCOUNTED_GAME", "key": "g1", "detail": "missed"}]
+    assert watchdog.should_send_alert(findings, None, None) is True
+    assert watchdog.should_send_alert([], 5, None) is False
+    body = watchdog.render_body(findings, NOW)
+    assert "ops-watchdog-fingerprint:" in body
+    assert watchdog.should_send_alert(findings, 5, None, prior_last=body) is False
+    other = [{"check": "STALE_JOB", "key": "freeze-window", "detail": "stale"}]
+    assert watchdog.should_send_alert(other, 5, None, prior_last=body) is True
+
+    # End-to-end main(): --alert reads the webhook from env, sends on new findings, skips duplicates.
+    root = make_root(tmp_path, games=[game("g-missed", NOW - timedelta(hours=2))])
+    init_git(root)
+    calls = []
+
+    class _FakeResp:
+        status = 204
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(req, timeout=0):
+        calls.append(req)
+        return _FakeResp()
+
+    import os as _os
+    import urllib.request as _ur
+    old_open = _ur.urlopen
+    _ur.urlopen = fake_urlopen
+    try:
+        env_keys = {"HG_ALERT_WEBHOOK_URL": "https://alerts.example/hook", "HG_ALERT_WEBHOOK_TOKEN": "tok"}
+        old_env = {k: _os.environ.get(k) for k in env_keys}
+        _os.environ.update(env_keys)
+        try:
+            rc = watchdog.main(["--root", str(root), "--now", ts(NOW), "--no-state-branch", "--alert"])
+            assert rc == 0 and len(calls) == 1
+            assert calls[0].get_header("Title").startswith("[Holiday Gauntlet] watchdog")
+            assert b"UNACCOUNTED_GAME" in calls[0].data
+            # Same finding set again with the previous comment body suppresses a duplicate alert.
+            cfg = json.loads((ROOT / "ops" / "jobs.json").read_text())
+            cmd_findings = watchdog.compute_findings(root, NOW, None, cfg, {"grace_minutes": 20})
+            prior = watchdog.render_body(cmd_findings, NOW)
+            assert watchdog.should_send_alert(cmd_findings, 1, None, prior_last=prior) is False
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    _os.environ.pop(k, None)
+                else:
+                    _os.environ[k] = v
+    finally:
+        _ur.urlopen = old_open
