@@ -22,7 +22,7 @@ def render_plist(root: Path, job: str, cfg: dict) -> str:
     label = f"com.holidaygauntlet.ops.{job}"
     interval = int(cfg.get("launchd_interval_seconds") or int(cfg.get("every_minutes", 60)) * 60)
     env = {
-        "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:/Users/stratbuild/.local/bin:/usr/bin:/bin",
         "HG_OPS_PUBLISH": cfg.get("publish_state", "1"),
         "HG_OPS_MACHINE_LOGIN": cfg.get("machine_login", "deploy-key:holiday-gauntlet-ops"),
         "HG_OPS_DEPLOY_KEY": str(Path.home() / ".ssh" / "holiday_gauntlet_ops"),

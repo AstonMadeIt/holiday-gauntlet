@@ -549,6 +549,7 @@ def test_schedule_plists_render_and_parse(tmp_path):
         assert plist["ProgramArguments"][1].endswith("ops/scheduled_job.sh")
         assert int(plist["StartInterval"]) > 0
         env = plist["EnvironmentVariables"]
+        assert "/.local/bin" in env["PATH"] and "/opt/homebrew/bin" in env["PATH"]  # uv + gh reachable
         assert env["HG_OPS_MACHINE_LOGIN"] == "deploy-key:holiday-gauntlet-ops"
         assert env["HG_OPS_DEPLOY_KEY"].endswith("/.ssh/holiday_gauntlet_ops")
         assert env["HG_GIT_AUTHOR_EMAIL"] == "ops@holiday-gauntlet.local"
