@@ -714,3 +714,30 @@ def test_watchdog_alert_webhook_fires_once_per_finding_set(tmp_path):
                     _os.environ[k] = v
     finally:
         _ur.urlopen = old_open
+
+
+def test_freeze_cycle_isolates_sport_failures(tmp_path):
+    root = make_root(tmp_path, games=[
+        game("nfl-due", NOW + timedelta(minutes=20)),
+        game("nba-due", NOW + timedelta(minutes=20), sport="NBA"),
+    ])
+    seen: list[tuple[str, list[str]]] = []
+
+    def runner(cmd: list[str], cwd: Path) -> int:
+        sport = cmd[cmd.index("--sports") + 1]
+        ids = cmd[cmd.index("--game-ids") + 1:]
+        seen.append((sport, ids))
+        if sport == "nba":
+            return 1  # simulated data-quality failure for one sport
+        for gid in ids:
+            (cwd / "freeze" / f"{gid}.json").write_text("{}")
+        return 0
+
+    report = freeze_cycle.run_cycle(root, now=NOW, within_minutes=30, official=False, env={},
+                                    freeze_runner=runner, prepare_tags=lambda _: set())
+    assert [s for s, _ in seen] == ["nba", "nfl"]
+    assert seen[0][1] == ["nba-due"] and seen[1][1] == ["nfl-due"]
+    assert report["exit_code"] == 1
+    assert report["missing"] == ["nba-due"]
+    assert (root / "freeze" / "nfl-due.json").exists(), "the working sport still freezes"
+    assert any(f.get("sport") == "nba" for f in report["failures"])

@@ -30,10 +30,14 @@ else:
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def build_freeze_command(date: str, game_ids: list[str], official: bool, within_minutes: int) -> list[str]:
-    """The exact ``src.freeze_v2`` invocation for one date. Always scopes to the due games."""
+def build_freeze_command(date: str, game_ids: list[str], official: bool, within_minutes: int,
+                         sport: str | None = None) -> list[str]:
+    """The exact ``src.freeze_v2`` invocation for one date (and one sport when given)."""
     cmd = ["uv", "run", "--locked", "python", "-m", "src.freeze_v2", "--date", date,
-           "--within-minutes", str(within_minutes), "--game-ids", *game_ids]
+           "--within-minutes", str(within_minutes)]
+    if sport:
+        cmd += ["--sports", sport.lower()]
+    cmd += ["--game-ids", *game_ids]
     if official:
         cmd.append("--official")
     return cmd
@@ -85,15 +89,27 @@ def run_cycle(root: Path, now: datetime | None = None, within_minutes: int = 30,
 
     due_ids = [g["game_id"] for g in plan["games"]]
     codes: list[int] = []
+    failures: list[dict[str, Any]] = []
+    # Split by date and sport so a data-quality failure in one sport cannot block the others
+    # (autonomy review: failure isolation). Every combination is attempted; any failure exits 1.
     for date in plan["dates"]:
-        ids = [g["game_id"] for g in plan["games"] if date in g["dates"]]
-        if not ids:
-            continue
-        cmd = build_freeze_command(date, ids, official, within_minutes)
-        report["commands"].append(cmd)
-        code = freeze_runner(cmd, root)
-        report["freeze_exit_codes"].append(code)
-        codes.append(code)
+        day_games = [g for g in plan["games"] if date in g["dates"]]
+        for sport in sorted({str(g.get("sport") or "unknown") for g in day_games}):
+            ids = [g["game_id"] for g in day_games if str(g.get("sport") or "unknown") == sport]
+            if not ids:
+                continue
+            cmd = build_freeze_command(date, ids, official, within_minutes, sport=sport)
+            report["commands"].append(cmd)
+            try:
+                code = int(freeze_runner(cmd, root))
+            except Exception as exc:  # noqa: BLE001 - isolate this sport's failure and continue
+                code = 1
+                failures.append({"date": date, "sport": sport.lower(), "error": f"{exc.__class__.__name__}: {exc}"})
+            report["freeze_exit_codes"].append(code)
+            codes.append(code)
+            if code != 0:
+                failures.append({"date": date, "sport": sport.lower(), "exit_code": code})
+    report["failures"] = failures
 
     existing = [gid for gid in due_ids if (root / frozen.freeze_rel(gid)).exists()]
     missing = [gid for gid in due_ids if gid not in existing]
