@@ -7,6 +7,7 @@ import json
 import subprocess
 from collections import Counter
 from datetime import timedelta
+from pathlib import Path
 
 import httpx
 import polars as pl
@@ -127,24 +128,58 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=paths.ROOT, capture_output=True, check=True).stdout
 
 
-def test_dec_23_receipts_still_match_their_tags():
-    """Every published freeze in this checkout is immutable: bytes on disk equal the bytes in its tag.
+def _freeze_stems_on_branch() -> set[str]:
+    """Stems of freeze JSON files in the worktree or in HEAD (including files merged into the branch)."""
+    stems: set[str] = set()
+    freeze_dir = paths.ROOT / "freeze"
+    if freeze_dir.exists():
+        for path in freeze_dir.iterdir():
+            if path.is_file() and path.name.endswith(".json"):
+                stems.add(path.name.removesuffix(".receipt.json").removesuffix(".json"))
+    head = subprocess.run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", "freeze"],
+                          cwd=paths.ROOT, capture_output=True, text=True, check=False)
+    if head.returncode == 0:
+        for rel in head.stdout.splitlines():
+            name = Path(rel).name
+            if rel.startswith("freeze/") and name.endswith(".json"):
+                stems.add(name.removesuffix(".receipt.json").removesuffix(".json"))
+    return stems
 
-    A PR branch may not contain freeze commits that are tagged on other branches yet (for example
-    today's freeze PR opened from a separate branch); those are checked once they are on the branch.
+
+def _tag_merged_into_head(tag: str) -> bool:
+    return subprocess.run(["git", "merge-base", "--is-ancestor", f"{tag}^{{commit}}", "HEAD"],
+                          cwd=paths.ROOT, capture_output=True).returncode == 0
+
+
+def test_dec_23_receipts_still_match_their_tags():
+    """Every freeze file on this branch, or merged into it, matches its immutable tag byte for byte.
+
+    Parallel freeze PRs may have fetched tags whose files are not on this branch yet; those tags are ignored
+    here and checked on the branch (or merge) that includes their files.
     """
-    ids = [p.name.removesuffix(".json") for p in (paths.ROOT / "freeze").glob("*.json") if ".receipt" not in p.name]
     tags = set(git("tag", "-l", "freeze/*").decode().split())
-    if not tags:
-        pytest.skip("checked out without tags")
-    assert len(ids) >= 8
-    assert {f"freeze/{i}" for i in ids} <= tags
-    present = sorted(tag for tag in tags if (paths.ROOT / f"{tag}.json").exists())
-    for tag in present:
+    stems = _freeze_stems_on_branch()
+    if not tags and not stems:
+        pytest.skip("checked out without tags or freezes")
+    assert len(stems) >= 8
+    for stem in sorted(stems):
+        tag = f"freeze/{stem}"
+        assert tag in tags, f"freeze/{stem}.json has no tag {tag}"
+        freeze_path = paths.ROOT / "freeze" / f"{stem}.json"
+        assert freeze_path.exists(), f"{tag} is on this branch but freeze/{stem}.json is missing from the worktree"
         for suffix in (".json", ".receipt.json"):
-            rel = tag + suffix
-            assert (paths.ROOT / rel).read_bytes() == git("show", f"{tag}:{rel}"), rel
-        assert score_v2.model_label(fz.verify_receipt(paths.ROOT / f"{tag}.json")) in {"v1", "v2b_full"}
+            rel = f"freeze/{stem}{suffix}"
+            tagged = git("show", f"{tag}:{rel}")
+            disk = paths.ROOT / rel
+            assert disk.exists(), f"{rel} is missing from the worktree"
+            assert disk.read_bytes() == tagged, rel
+            head = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=paths.ROOT, capture_output=True)
+            assert head.returncode == 0, f"{rel} is not committed on this branch"
+            assert head.stdout == tagged, f"{rel}: HEAD bytes differ from {tag}"
+        assert score_v2.model_label(fz.verify_receipt(freeze_path)) in {"v1", "v2b_full"}
+    merged_without_files = sorted(
+        tag for tag in tags if _tag_merged_into_head(tag) and tag.removeprefix("freeze/") not in stems)
+    assert not merged_without_files, f"freeze tags merged into this branch without files: {merged_without_files}"
 
 
 def test_dashboard_covers_four_sports_and_never_relabels_the_backtest():
