@@ -23,36 +23,48 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from src import paths
+from src import paths, production
 from src.ducklake_store import DEFAULT_STATE, LakeStore, market_tick
 from src.live_wp import (
     CLOCKS,
+    DISAGREEMENT_LIMIT,
     MIN_EDGE_CENTS,
     POSSESSION_FADE_SEC,
+    QB_OUT_STATUSES,
     SIGMA_FLOOR,
+    SPREAD_SIGMA_COEF,
+    UNPROVEN_EDGE_HURDLE_CENTS,
     Edge,
+    Gate,
     attribution,
     callout,
+    effective_sigma,
     kalshi_executable_edge,
     live_win_prob,
     possession_points,
     pregame_margin,
+    rung_spread,
     seconds_remaining,
 )
 from src.market import ESPN_LEAGUE, KALSHI_URL, american_to_implied, devig_shin, kalshi_quote, parse_kalshi
 from src.score_v2 import load_results, model_label
 
-SCHEMA = "holiday-gauntlet/live/v1"
+SCHEMA = "holiday-gauntlet/live/v2"
 REPLAYS = ("cfb-401874414", "nba-401910186")
 LIVE_BRANCH = "live-data"
 PRICED = "artifacts/backtest/production/priced_metrics.json"
 CT = ZoneInfo("America/Chicago")
 QUOTE_TTL = timedelta(seconds=180)
 SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/{league}/summary"
+ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/{league}/teams/{team}/roster"
+ROSTER_SPORTS = ("nfl", "cfb")
+QB_OUT_GROUPS = frozenset({"injuredReserveOrOut", "suspended"})
 CANDLES_URL = KALSHI_URL.removesuffix("/markets") + "/series/{series}/markets/{ticker}/candlesticks"
 KALSHI_VENUES = ("kalshi", "kalshi_candle")
 CAVEAT = ("Edge = model minus price, spread and fee. The live model uses fixed sigmas and is not yet backtested. "
-          "ESPN's feed can trail Kalshi by a play, so an edge right after a score may only be our delay.")
+          "ESPN's feed can trail Kalshi by a play, so an edge right after a score may only be our delay. "
+          "A BUY pill is withheld when a QB is listed out, the sub-models split by more than 15 points, or the edge is "
+          "under 5¢ while the model has no proven out-of-sample edge over the market.")
 
 
 def _utc(value: str | datetime) -> datetime:
@@ -117,14 +129,15 @@ def build_trace(doc: Mapping[str, Any], plays: Sequence[Mapping[str, Any]], fina
     """Price every play from the frozen prior and join the latest Kalshi quote known at that moment."""
     sport, gid = doc["sport"], doc["game_id"]
     c, prior = CLOCKS[sport], doc["p_home"]["ensemble"]
-    mu, times = pregame_margin(prior, c.sigma), [t["ts_utc"] for t in ticks]
+    sigma = effective_sigma(c.sigma, rung_spread(doc["p_home"]))
+    mu, times = pregame_margin(prior, sigma), [t["ts_utc"] for t in ticks]
     rows, last = [], prior
     for i, p in enumerate(plays):
         over = final and i == len(plays) - 1
         sec = 0.0 if over else seconds_remaining(sport, p["period"], p["clock"])
         diff = p["home"] - p["away"]
         ball = possession_points(sport, p["yards"], p["home_ball"], sec)
-        wp = live_win_prob(mu, c.sigma, diff, sec, c.total_sec, ball, c.ot_sec)
+        wp = live_win_prob(mu, sigma, diff, sec, c.total_sec, ball, c.ot_sec)
         k = bisect_right(times, p["ts"]) - 1
         q = ticks[k] if k >= 0 and p["ts"] - times[k] <= QUOTE_TTL else None
         edge = kalshi_executable_edge(wp, q["yes_bid"], q["yes_ask"]).net_cents if q and not over else None
@@ -250,6 +263,8 @@ class Collector:
             return
         if self.state(gid) == "pre":
             self._draftkings(gid, summary)
+            if gid not in self.errors:
+                self._record_qbs(doc)
         self._injuries(gid, summary)
         plays = parse_plays(doc["sport"], summary)
         if not plays:
@@ -259,7 +274,7 @@ class Collector:
             self.store.append("raw_market_ticks", self.kalshi.candles(doc, plays[0]["ts"] - pad, plays[-1]["ts"] + pad))
         trace = build_trace(doc, plays, final, self.ticks(gid))
         have = {self._key(r) for r in self.trace(gid)}
-        self.store.append("live_pbp_wp_trace", [r for r in trace if self._key(r) not in have])
+        self.store.append("live_pbp_wp_trace_v2", [r for r in trace if self._key(r) not in have])
 
     @staticmethod
     def _key(r: Mapping[str, Any]) -> tuple[Any, ...]:
@@ -288,6 +303,58 @@ class Collector:
                 {"game_id": gid, "ts_utc": at, "team": t, "player_name": n, "status": s, "source": "espn"}
                 for t, n, s in sorted(now)])
 
+    def _record_qbs(self, doc: Mapping[str, Any]) -> None:
+        """Capture both teams before kickoff. Missing coverage is an explicit unknown."""
+        sport, gid, start = doc["sport"], doc["game_id"], _utc(doc["start_utc"])
+        now = datetime.now(UTC)
+        if sport not in ROSTER_SPORTS or now >= start:
+            return
+        last = self.store.rows("SELECT max(ts_utc) AS at_utc FROM lake.pregame_qb_reports WHERE game_id = ?", [gid])
+        if last[0]["at_utc"] and now - last[0]["at_utc"] < QUOTE_TTL:
+            return
+        ruled_out = []
+        complete = True
+        for team in (doc["away"], doc["home"]):
+            try:
+                url = ROSTER_URL.format(league=ESPN_LEAGUE[sport], team=team.lower())
+                roster = self.http.get(url).raise_for_status().json()
+                seen = False
+                for group in roster["athletes"]:
+                    for player in group["items"]:
+                        if player["position"]["abbreviation"] != "QB":
+                            continue
+                        status = player["status"]["name"]
+                        flags = [i["status"] for i in player.get("injuries") or []] + [status]
+                        reason = next((s for s in flags if s.lower() in QB_OUT_STATUSES), None)
+                        if reason or group["position"] in QB_OUT_GROUPS:
+                            ruled_out.append({"team": team, "name": player["displayName"],
+                                              "status": reason or group["position"]})
+                        seen = True
+                complete = complete and seen
+            except (httpx.HTTPError, KeyError, ValueError, TypeError, AttributeError):
+                complete = False
+        observed = datetime.now(UTC)
+        if observed < start:
+            self.store.append("pregame_qb_reports", [{"game_id": gid, "ts_utc": observed, "complete": complete,
+                                                      "ruled_out_json": json.dumps(ruled_out)}])
+
+    def qb_report(self, doc: Mapping[str, Any], now: datetime) -> tuple[list[dict[str, str]], bool]:
+        if doc["sport"] not in ROSTER_SPORTS:
+            return [], True
+        cutoff = min(now, _utc(doc["start_utc"]))
+        rows = self.store.rows("SELECT * FROM lake.pregame_qb_reports WHERE game_id = ? AND ts_utc < ? "
+                               "ORDER BY ts_utc DESC LIMIT 1", [doc["game_id"], cutoff])
+        if not rows:
+            return [], False
+        row = rows[0]
+        return json.loads(row["ruled_out_json"]), bool(row["complete"] and cutoff - row["ts_utc"] <= 2 * QUOTE_TTL)
+
+    def gate(self, doc: Mapping[str, Any], now: datetime) -> Gate:
+        out, known = self.qb_report(doc, now)
+        backtest = self._backtest(doc["sport"], model_label(doc))
+        return Gate(round(rung_spread(doc["p_home"]), 6), tuple(q["name"] for q in out),
+                    bool(backtest and backtest["market_edge"]), qb_unknown=not known)
+
     # --- reads -------------------------------------------------------------------------------------
 
     def ticks(self, gid: str, venues: Sequence[str] = KALSHI_VENUES) -> list[dict[str, Any]]:
@@ -296,7 +363,7 @@ class Collector:
                                "ORDER BY ts_utc", [gid, *venues])
 
     def trace(self, gid: str) -> list[dict[str, Any]]:
-        return self.store.rows("SELECT * FROM lake.live_pbp_wp_trace WHERE game_id = ? "
+        return self.store.rows("SELECT * FROM lake.live_pbp_wp_trace_v2 WHERE game_id = ? "
                                "ORDER BY ts_utc, period, sec_remaining DESC", [gid])
 
     def injuries(self, gid: str) -> list[dict[str, Any]]:
@@ -309,7 +376,12 @@ class Collector:
         doc, summary = self.docs[gid], self.summaries.get(gid)
         sport, p = doc["sport"], doc["p_home"]
         c, snap = CLOCKS[sport], doc["market_snapshot"]
-        parts = attribution(p, doc["training"]["blend_weights"], c.sigma)
+        sigma = effective_sigma(c.sigma, rung_spread(p))
+        parts = attribution(p, doc["training"]["blend_weights"], sigma)
+        qb_out, qb_known = self.qb_report(doc, now)
+        backtest = self._backtest(sport, model_label(doc))
+        gate = Gate(disagreement=parts["disagreement"], qb_out=tuple(f"{q['team']} {q['name']}" for q in qb_out),
+                    market_edge=bool(backtest and backtest["market_edge"]), qb_unknown=not qb_known)
         plays = parse_plays(sport, summary) if summary else []
         status = parse_status(summary) if summary else Status("pre", None)
         final = status.state == "post"
@@ -329,10 +401,11 @@ class Collector:
                      "ts": _iso(_utc(snap["captured_at_utc"]))}
         wp = trace[-1]["wp_live"] if trace else p["ensemble"]
         in_play = status.state == "in"
-        pregame_edge = kalshi_executable_edge(p["ensemble"], frozen["bid_home"], frozen["ask_home"]) if frozen else None
+        pregame_edge = (kalshi_executable_edge(p["ensemble"], frozen["bid_home"], frozen["ask_home"], gate)
+                        if frozen else None)
         edge: Edge | None = pregame_edge
         if quote and quote["kind"] == "live":
-            edge = kalshi_executable_edge(wp, quote["bid"], quote["ask"])
+            edge = kalshi_executable_edge(wp, quote["bid"], quote["ask"], gate)
         elif in_play:
             edge = None
         order = sorted(range(len(trace)), key=lambda i: -abs(trace[i]["leverage"]))[:5]
@@ -349,18 +422,19 @@ class Collector:
             "score": status.score, "start_utc": _iso(_utc(doc["start_utc"])),
             "home": doc["home"], "away": doc["away"], "home_name": doc["home_name"], "away_name": doc["away_name"],
             "neutral": doc["neutral_site"], "frozen_at_utc": _iso(_utc(doc["frozen_at_utc"])),
-            "tag": f"freeze/{gid}", "sha256": self._sha(gid), "p_home": p, "mu": parts["mu"], "sigma": c.sigma,
-            "period_label": c.period_label, "periods": c.periods, "waterfall": parts["steps"],
-            "disagreement": parts["disagreement"], "wp_now": wp, "quote": quote, "dk_p": snap["dk_p_home_shin"],
-            "edge": _edge(edge), "pregame_edge": _edge(pregame_edge),
+            "tag": f"freeze/{gid}", "sha256": self._sha(gid), "p_home": p, "mu": parts["mu"], "sigma": sigma,
+            "sigma_base": c.sigma, "period_label": c.period_label, "periods": c.periods,
+            "waterfall": parts["steps"], "disagreement": parts["disagreement"], "wp_now": wp, "quote": quote,
+            "dk_p": snap["dk_p_home_shin"], "edge": _edge(edge), "pregame_edge": _edge(pregame_edge),
             "callout": text,
             "injuries": [{"team": i["team"], "name": i["player_name"], "status": i["status"]}
                          for i in self.injuries(gid)],
+            "qb_out": qb_out, "qb_unknown": not qb_known,
             "grade": _grade(trace, [e["espn"] for e in plays], status.score) if final else None,
             "top_plays": order,
             "kalshi_series": [[int(t["ts_utc"].timestamp()), t["yes_bid"], t["yes_ask"]] for t in ticks],
             "trace": [_trace_point(r, e, sport, c.total_sec, c.ot_sec) for r, e in zip(trace, plays, strict=True)],
-            "backtest": self._backtest(sport, model_label(doc)), "feed_error": self.errors.get(gid),
+            "backtest": backtest, "feed_error": self.errors.get(gid),
         }
 
     def _backtest(self, sport: str, version: str) -> dict[str, Any] | None:
@@ -369,7 +443,8 @@ class Collector:
         if version not in m:
             return None
         return {"games": m["games"], "brier": round(m[version]["brier"], 6), "bss": round(m[version]["bss"], 6),
-                "market_brier": round(m["market"]["brier"], 6)}
+                "market_brier": round(m["market"]["brier"], 6),
+                "market_edge": production.market_edge_proven(self.root, sport, version)}
 
     def _sha(self, gid: str) -> str:
         rows = self.store.rows("SELECT receipt_sha256 FROM lake.freeze_receipts WHERE game_id = ?", [gid])
@@ -381,8 +456,11 @@ class Collector:
             "schema": SCHEMA, "generated_at_utc": _iso(now), "date": self.day, "kalshi_status": self.kalshi.status,
             "caveat": CAVEAT, "live_branch": LIVE_BRANCH, "quote_ttl_sec": int(QUOTE_TTL.total_seconds()),
             "params": {"sigma_floor": SIGMA_FLOOR, "min_edge_cents": MIN_EDGE_CENTS,
-                       "possession_fade_sec": POSSESSION_FADE_SEC},
-            "lake": self._lake(), "ledger": paper_ledger(self.docs, load_results(self.root / "scores" / "results.csv")),
+                       "possession_fade_sec": POSSESSION_FADE_SEC, "disagreement_limit": DISAGREEMENT_LIMIT,
+                       "unproven_hurdle_cents": UNPROVEN_EDGE_HURDLE_CENTS, "spread_sigma_coef": SPREAD_SIGMA_COEF},
+            "lake": self._lake(),
+            "ledger": paper_ledger(self.docs, load_results(self.root / "scores" / "results.csv"),
+                                   {g: self.gate(d, now) for g, d in self.docs.items()}),
             "cards": [self.card(g, now) for g in (self.targets if only_targets else self.games)],
         }
 
@@ -390,17 +468,18 @@ class Collector:
         """Catalog facts, plus one time-travel query run against the lake just now."""
         snaps = self.store.snapshots()
         counts = {t: self.store.rows(f"SELECT count(*) n FROM lake.{t}")[0]["n"]
-                  for t in ("live_pbp_wp_trace", "raw_market_ticks", "freeze_receipts", "raw_injury_snapshots")}
+                  for t in ("live_pbp_wp_trace_v2", "raw_market_ticks", "freeze_receipts", "raw_injury_snapshots")}
         out: dict[str, Any] = {**self.store.versions(), "snapshots": len(snaps), "rows": counts}
         first = self.store.con.execute(
-            "SELECT min(snapshot_id) FROM ducklake_table_insertions('lake', 'main', 'live_pbp_wp_trace', 0, ?)",
+            "SELECT min(snapshot_id) FROM ducklake_table_insertions('lake', 'main', 'live_pbp_wp_trace_v2', 0, ?)",
             [snaps[-1][0]]).fetchone()
         if first and first[0] is not None:
             at = next(t for i, t in snaps if i == first[0])
             out["time_travel"] = {
-                "sql": f"SELECT count(*) FROM lake.live_pbp_wp_trace AT (TIMESTAMP => TIMESTAMPTZ '{at.isoformat()}')",
-                "rows_then": len(self.store.query_as_of("live_pbp_wp_trace", at)),
-                "rows_now": counts["live_pbp_wp_trace"]}
+                "sql": ("SELECT count(*) FROM lake.live_pbp_wp_trace_v2 "
+                        f"AT (TIMESTAMP => TIMESTAMPTZ '{at.isoformat()}')"),
+                "rows_then": len(self.store.query_as_of("live_pbp_wp_trace_v2", at)),
+                "rows_now": counts["live_pbp_wp_trace_v2"]}
         return out
 
     def export_site(self, site: Path) -> Path:
@@ -408,14 +487,15 @@ class Collector:
         write_json(out, self.payload())
         for gid in self.games:
             if self.state(gid) == "post":
-                self.store.export_parquet("live_pbp_wp_trace", gid, site / "data" / "replay" / f"{gid}.parquet")
+                self.store.export_parquet("live_pbp_wp_trace_v2", gid, site / "data" / "replay" / f"{gid}.parquet")
         return out
 
 
 def _edge(e: Edge | None) -> dict[str, Any] | None:
     if e is None:
         return None
-    return {"side": e.side, "net": e.net_cents, "price": e.price, "fee": e.fee_cents, "pill": e.pill}
+    return {"side": e.side, "net": e.net_cents, "price": e.price, "fee": e.fee_cents, "pill": e.pill,
+            "reason": e.reason}
 
 
 def _trace_point(r: Mapping[str, Any], play: Mapping[str, Any], sport: str, total: float, ot: float) -> list[Any]:
@@ -440,15 +520,18 @@ def _grade(trace: Sequence[Mapping[str, Any]], espn: Sequence[float | None],
             "espn_brier": round(sum((e - y) ** 2 for _, e in pairs) / n, 4)}
 
 
-def paper_ledger(docs: Mapping[str, Mapping[str, Any]], results: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """Every settled freeze's pre-game signal at one contract, so the replays are not a hand-picked sample."""
+def paper_ledger(docs: Mapping[str, Mapping[str, Any]], results: Mapping[str, Mapping[str, Any]],
+                 gates: Mapping[str, Gate] | None = None) -> dict[str, Any]:
+    """Every settled freeze's gated pre-game signal at one contract, so the replays are not a hand-picked sample."""
     out: dict[str, Any] = {"settled": 0, "signals": 0, "wins": 0, "net_cents": 0.0}
     for gid, doc in docs.items():
         r, k = results.get(gid), doc["market_snapshot"].get("kalshi")
         if not r or r["status"] != "FINAL" or not k:
             continue
         out["settled"] += 1
-        e = kalshi_executable_edge(doc["p_home"]["ensemble"], k["bid_home"], k["ask_home"])
+        gate = gates[gid] if gates and gid in gates else Gate(disagreement=round(rung_spread(doc["p_home"]), 6),
+                                                             qb_unknown=doc["sport"] in ROSTER_SPORTS)
+        e = kalshi_executable_edge(doc["p_home"]["ensemble"], k["bid_home"], k["ask_home"], gate)
         if e.side == "PASS" or e.price is None or e.fee_cents is None:
             continue
         won = (float(r["home_score"]) > float(r["away_score"])) == (e.side == "BUY_HOME")

@@ -255,6 +255,16 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
                 else:
                     row["bss_ci95"] = None
             rows[rid] = row
+        for row in rows.values():
+            bins = row["reliability"]
+            n = row["games"]
+            rate = sum(b["n"] * b["win_rate"] for b in bins) / n
+            rel = sum(b["n"] * (b["mean_p"] - b["win_rate"]) ** 2 for b in bins) / n
+            res = sum(b["n"] * (b["win_rate"] - rate) ** 2 for b in bins) / n
+            unc = rate * (1 - rate)
+            # Murphy decomposition is exact for bin-mean predictions. Report the raw-score remainder.
+            row["brier_decomposition"] = {"bins": 10, "reliability": rel, "resolution": res, "uncertainty": unc,
+                                          "within_bin_remainder": row["brier"] - (rel - res + unc)}
         books = {}
         for name in ("kalshi", "draftkings"):
             quoted = [r for r in recs if name in r.get("books", {})]

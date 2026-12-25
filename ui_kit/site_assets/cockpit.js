@@ -47,11 +47,23 @@
     var best = null;
     [["BUY_HOME", p, ask], ["BUY_AWAY", 1 - p, 1 - bid]].forEach(function (o) {
       if (o[2] <= 0 || o[2] >= 1) return;
-      var net = 100 * (o[1] - o[2] - fee(o[2]));
-      if (!best || net > best.net) best = { side: o[0], net: net, price: o[2] };
+      var f = fee(o[2]), net = +(100 * (o[1] - o[2] - f)).toFixed(4);
+      if (!best || net > best.net) best = { side: o[0], net: net, price: o[2], fee: 100 * f };
     });
-    if (!best || best.net <= data.params.min_edge_cents) return { side: "PASS", net: best ? best.net : 0 };
+    if (!best) return { side: "PASS", net: 0, pill: "No book — Pass", reason: "no_book" };
+    if (best.net <= data.params.min_edge_cents) return { side: "PASS", net: best.net, price: best.price, fee: best.fee, pill: "Tight — Pass", reason: "tight" };
     return best;
+  }
+  // Same uncertainty gate as src/live_wp.py::Gate: it can only suppress a BUY, never invent one.
+  function gateEdge(c, e) {
+    if (!e || e.side === "PASS") return e;
+    var why = null;
+    if (c.qb_out && c.qb_out.length) why = ["qb_out", "Blindspot — QB out"];
+    else if (c.disagreement > data.params.disagreement_limit) why = ["disagreement", "High uncertainty — rungs " + (100 * c.disagreement).toFixed(1) + " pts apart"];
+    else if (!(c.backtest && c.backtest.market_edge) && e.net < data.params.unproven_hurdle_cents) why = ["model_gap", "Model gap — no BUY"];
+    else if (c.qb_unknown) why = ["qb_unknown", "Blindspot — QB report unavailable"];
+    if (!why) return e;
+    return { side: "PASS", net: e.net, price: e.price, fee: e.fee, pill: why[1], reason: why[0] };
   }
 
   // ---------- Plain English ----------
@@ -59,7 +71,14 @@
   function golf(p, won) { return Math.pow(p - (won ? 1 : 0), 2).toFixed(3); }
   function periodWord(c, pt) { return pt[PER] > c.periods ? "overtime" : (c.periods === 2 ? "half " : "quarter ") + pt[PER]; }
   function plainEdge(c, e) {
-    if (e.side === "PASS") return "Too close to call — pass";
+    if (e.side === "PASS") {
+      if (e.reason === "qb_unknown") return "Pregame quarterback availability is unknown";
+      if (e.reason === "qb_out") return "The robot hasn't read the injury list — sit this one out";
+      if (e.reason === "disagreement") return "The robot's helpers disagree too much — sit this one out";
+      if (e.reason === "model_gap") return "Too small a gap to trust the robot — pass";
+      if (e.reason === "no_book") return "No price to look at — pass";
+      return "Too close to call — pass";
+    }
     var team = e.side === "BUY_HOME" ? c.home_name : c.away_name, by = "~" + Math.round(e.net) + "¢ cheaper than our robot ";
     return c.state === "post" ? team + " looked " + by + "thought" : "Worth a look: " + team + " at " + cents(e.price) + " is " + by + "thinks";
   }
@@ -85,6 +104,7 @@
   function plainDetails(c, d) {
     var say = function (t) { d.appendChild(el("p", "ck-say", t)); }, b = c.backtest;
     say("The robot mostly studies past scores. The neighbor also hears who's hurt tonight, so when they disagree a lot she may know something the robot doesn't.");
+    if (c.qb_out && c.qb_out.length) say("A quarterback is ruled out, and the robot has not read that: " + c.qb_out.map(function (q) { return q.name + " (" + q.team + ", " + q.status.toLowerCase() + ")"; }).join("; ") + ".");
     if (c.injuries.length) say("Injury list the robot has not read: " + c.injuries.map(function (i) { return i.name + " (" + (i.team === c.home ? c.home_name : c.away_name) + ", " + i.status.toLowerCase() + ")"; }).join("; ") + ".");
     say("✉️ The robot's guess went into a sealed envelope at " + clockCT(c.frozen_at_utc) + ", before the game. No peeking and no changing it after.");
     if (c.state === "post" && c.quote) {
@@ -116,9 +136,11 @@
     return pt && pt[BID] !== null && pt[SHARE] >= 0 ? { bid: pt[BID], ask: pt[ASK] } : null;
   }
   function sideText(c, e) { return signed(e.net, 1) + "¢ BUY " + (e.side === "BUY_HOME" ? c.home : c.away); }
+  function gated(e) { return !!(e && e.side === "PASS" && e.reason && e.reason !== "tight" && e.reason !== "no_book"); }
   function setPill(n, c, e, note) {
-    n.className = "ck-pill " + (!e ? "none" : e.side === "PASS" ? "pass" : "buy");
-    n.textContent = plain ? (e ? plainEdge(c, e) : "No fresh price — sit tight") : !e ? note : e.side === "PASS" ? "Tight — Pass" : sideText(c, e);
+    n.className = "ck-pill " + (!e ? "none" : e.side === "PASS" ? (gated(e) ? "gate" : "pass") : "buy");
+    n.textContent = plain ? (e ? plainEdge(c, e) : "No fresh price — sit tight")
+      : !e ? note : e.side === "PASS" ? (e.pill || "Tight — Pass") : sideText(c, e);
   }
 
   // ---------- Charts ----------
@@ -278,19 +300,20 @@
         var f = pt ? pt[SHARE] : 1, diff = pt ? pt[HOME] - pt[AWAY] : 0, ball = pt ? pt[BALL] : 0, sd = Math.max(c.sigma * Math.sqrt(f), data.params.sigma_floor), mu = f * (c.mu + s.delta) + diff + ball;
         math.textContent = "μ_rem = " + f.toFixed(2) + "·(" + signed(c.mu + s.delta, 1) + ")" + (diff ? " " + signed(diff, 0) + " score" : "") + (ball ? " " + signed(ball, 1) + " ball" : "") + " = " + signed(mu, 2) + " · σ_rem = " + sd.toFixed(2) + " · Φ(" + signed(mu / sd, 2) + ") = " + pct(p);
       }
-      if (q && !over && !plain) setPill(wpill, c, edge(p, q.bid, q.ask)); else { wpill.className = ""; wpill.textContent = ""; }
+      if (q && !over && !plain) setPill(wpill, c, gateEdge(c, edge(p, q.bid, q.ask))); else { wpill.className = ""; wpill.textContent = ""; }
 
       if (c.state === "post") {
         setPill(pill, c, c.pregame_edge, "No Kalshi quote");
         var won = c.score[0] > c.score[1] ? "BUY_HOME" : "BUY_AWAY";
         var hit = c.pregame_edge && c.pregame_edge.side !== "PASS" ? c.pregame_edge.side === won : null;
-        pillNote.textContent = plain ? "before the game" + (hit === null ? "" : hit ? " · that side won" : " · that side lost") : "pre-game signal" + (hit === null ? "" : hit ? " · side won" : " · side lost");
+        pillNote.textContent = plain ? "before the game" + (hit === null ? (gated(c.pregame_edge) ? " · no signal" : "") : hit ? " · that side won" : " · that side lost")
+          : (gated(c.pregame_edge) ? "pre-game gate · no signal" : "pre-game signal") + (hit === null ? "" : hit ? " · side won" : " · side lost");
       } else {
         var now = c.state === "pre" ? null : last, live = c.state === "pre" ? q : quoteAt(c, c.trace.length - 1);
-        setPill(pill, c, live ? edge(winProb(c, now, s.delta), live.bid, live.ask) : null, "No fresh Kalshi quote");
-        var fresh = c.quote && c.quote.kind === "live", e = live && edge(winProb(c, now, s.delta), live.bid, live.ask);
+        setPill(pill, c, live ? gateEdge(c, edge(winProb(c, now, s.delta), live.bid, live.ask)) : null, "No fresh Kalshi quote");
+        var fresh = c.quote && c.quote.kind === "live", e = live ? gateEdge(c, edge(winProb(c, now, s.delta), live.bid, live.ask)) : null;
         if (plain) {
-          pillNote.textContent = !live ? "We can't see her latest price, so we don't guess." : (e.side === "PASS" ? "After the fee there's nothing left over." : "Pay " + cents(e.price) + " plus a " + cents(fee(e.price)) + " fee, get $1 if they win.") + (fresh ? "" : " Price from " + clockCT(c.quote.ts) + ".");
+          pillNote.textContent = !live ? "We can't see her latest price, so we don't guess." : (gated(e) ? e.pill : e.side === "PASS" ? "After the fee there's nothing left over." : "Pay " + cents(e.price) + " plus a " + cents(fee(e.price)) + " fee, get $1 if they win.") + (fresh ? "" : " Price from " + clockCT(c.quote.ts) + ".");
           return;
         }
         pillNote.textContent = (s.delta ? "what-if · " : "") + (live ? cents(live.bid) + "–" + cents(live.ask) + (fresh ? " live " : " at freeze, ") + clockCT(c.quote.ts) : "edge withheld");
@@ -341,6 +364,18 @@
     if (c.injuries.length) {
       d.appendChild(el("p", "ck-small", null, [el("b", null, "ESPN injury list, not in the model: "), document.createTextNode(c.injuries.map(function (i) { return i.name + " (" + i.team + ", " + i.status + ")"; }).join("; "))]));
     }
+    if (c.qb_out && c.qb_out.length) {
+      d.appendChild(el("p", "ck-small", null, [el("b", null, "QB ruled out (blindspot, not in the model): "), document.createTextNode(c.qb_out.map(function (q) { return q.name + " (" + q.team + ", " + q.status + ")"; }).join("; "))]));
+    }
+    if (c.disagreement > data.params.disagreement_limit) {
+      d.appendChild(el("p", "ck-small", "No BUY pill: the sub-models disagree by " + (100 * c.disagreement).toFixed(1) + " pts (limit " + (100 * data.params.disagreement_limit).toFixed(0) + ")."));
+    }
+    if (c.sigma > c.sigma_base) {
+      d.appendChild(el("p", "ck-small", "Live σ widened from " + c.sigma_base.toFixed(1) + " to " + c.sigma.toFixed(1) + " points for the rung spread."));
+    }
+    if (c.backtest && !c.backtest.market_edge) {
+      d.appendChild(el("p", "ck-small", "The model has not beaten the market out of sample (market-orthogonal β not above zero), so a small edge is labelled Model gap, not BUY."));
+    }
     if (c.grade) d.appendChild(el("p", "ck-small", "Live Brier over " + c.grade.plays + " plays: model " + c.grade.live_brier.toFixed(3) + ", ESPN " + c.grade.espn_brier.toFixed(3) + ". One game is one data point."));
     if (c.state === "post" && c.quote) d.appendChild(el("p", "ck-small", "Pre-game Brier: model " + golf(c.p_home.ensemble, c.score[0] > c.score[1]) + ", Kalshi " + golf(c.quote.p, c.score[0] > c.score[1]) + "."));
     if (c.backtest) d.appendChild(el("p", "ck-small", SPORT[c.sport] + " " + c.model_version + " backtest, " + c.backtest.games.toLocaleString() + " priced games: Brier " + c.backtest.brier.toFixed(4) + ", market " + c.backtest.market_brier.toFixed(4) + ", BSS " + signed(100 * c.backtest.bss, 2) + "%."));
@@ -352,12 +387,12 @@
     var L = data.lake, n = $("ck-lake");
     n.textContent = "";
     if (plain) {
-      n.appendChild(el("p", "ck-small", "🧸 The toy box: we keep all " + L.rows.live_pbp_wp_trace.toLocaleString() + " plays and " + L.rows.raw_market_ticks.toLocaleString() + " prices we saw, each marked with when we saw it. We can rewind to any moment and check what the robot knew."));
+      n.appendChild(el("p", "ck-small", "🧸 The toy box: we keep all " + L.rows.live_pbp_wp_trace_v2.toLocaleString() + " plays and " + L.rows.raw_market_ticks.toLocaleString() + " prices we saw, each marked with when we saw it. We can rewind to any moment and check what the robot knew."));
       return;
     }
     n.appendChild(el("div", "ck-lakefacts", null, [
       ["Engine", "DuckDB " + L.duckdb], ["Lake", "DuckLake format " + L.ducklake_format], ["Catalog", "SQLite + Parquet"], ["Snapshots", String(L.snapshots)],
-      ["Play rows", L.rows.live_pbp_wp_trace.toLocaleString()], ["Market ticks", L.rows.raw_market_ticks.toLocaleString()],
+      ["Play rows", L.rows.live_pbp_wp_trace_v2.toLocaleString()], ["Market ticks", L.rows.raw_market_ticks.toLocaleString()],
       ["Kalshi feed", { ok: "live", ip_blocked: "blocked on this network", not_polled: "not polled" }[data.kalshi_status] || data.kalshi_status]
     ].map(function (f) { return el("div", null, null, [el("span", null, f[0]), el("b", null, f[1])]); })));
     if (L.time_travel) {
@@ -376,8 +411,8 @@
     $("ck-status").textContent = "Updated " + ct(data.generated_at_utc, { month: "short", day: "numeric" }) + ", " + clockCT(data.generated_at_utc);
     $("ck-lead").textContent = plain ? "A game of guessing who wins: our robot against a really smart neighbor. On old games she still beats the robot in all four sports." : "Research signals, not proven edges: in backtest the closing market has beaten every model here.";
     Array.prototype.forEach.call($("ck-mode").children, function (b) { b.setAttribute("aria-pressed", String((b.getAttribute("data-mode") === "plain") === plain)); });
-    if (plain) $("ck-caveat").textContent = "The live guesses are new and haven't been tested on old games yet. TV scores can also reach her before us, so a bargain right after a score may be old news." + (led.settled ? " In " + led.settled + " real games so far the robot liked " + led.signals + " prices and " + led.wins + " paid off, for " + signed(led.net_cents, 0) + "¢ in total on paper. That's like flipping a coin a few times." : "");
-    else $("ck-caveat").textContent = data.caveat + (led.settled ? " All " + led.settled + " settled freezes so far: " + led.signals + " pre-game signals, " + led.wins + " won, " + signed(led.net_cents, 0) + "¢ in total at one contract each, on paper." : "");
+    if (plain) $("ck-caveat").textContent = "The live guesses are new and haven't been tested on old games yet. TV scores can also reach her before us, so a bargain right after a score may be old news." + (led.settled ? " Replaying this rule on " + led.settled + " settled games flags " + led.signals + " prices and " + led.wins + " paid off, for " + signed(led.net_cents, 0) + "¢ in total on paper. That's like flipping a coin a few times." : "");
+    else $("ck-caveat").textContent = data.caveat + (led.settled ? " Current rule replay on " + led.settled + " settled freezes: " + led.signals + " pre-game signals, " + led.wins + " won, " + signed(led.net_cents, 0) + "¢ in total at one contract each, on paper." : "");
     lakeStrip();
     window.scrollTo(0, scroll);
   }
@@ -404,6 +439,7 @@
     var cards = noCast ? {} : get("data/broadcast_cards.json", { cache: "no-cache" }).then(function (b) { return b.games; }).catch(function () { noCast = true; return {}; });
     return Promise.all([get("data/live.json", { cache: "no-cache" }).then(remote), cards]).then(function (r) {
       var d = r[0], had = JSON.stringify(data && data.broadcast);
+      if (d.schema !== "holiday-gauntlet/live/v2") throw new Error("Awaiting updated Cockpit data");
       d.broadcast = r[1];
       if (data && data.generated_at_utc === d.generated_at_utc && had === JSON.stringify(d.broadcast)) return;
       data = d;

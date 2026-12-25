@@ -18,12 +18,15 @@ from src.live_collector import Collector, build_trace, parse_plays, publish
 from src.live_wp import (
     CLOCKS,
     RUNGS,
+    Gate,
     attribution,
+    effective_sigma,
     kalshi_executable_edge,
     kalshi_taker_fee,
     live_win_prob,
     possession_points,
     pregame_margin,
+    rung_spread,
     seconds_remaining,
 )
 
@@ -196,20 +199,20 @@ def test_blocked_kalshi_withholds_the_in_game_edge(store: LakeStore) -> None:
     col, card = _run(store, _summary("in", PLAYS, datetime.now(UTC)), BLOCKED)
     assert col.kalshi.status == "ip_blocked"
     assert card["state"] == "in" and card["edge"] is None and card["quote"]["kind"] == "frozen"
-    assert card["pregame_edge"]["pill"] == "+6.2¢ BUY HOME"
+    assert card["pregame_edge"]["reason"] == "disagreement"
     assert "no fresh Kalshi quote" in card["callout"]
 
 
 def test_blocked_kalshi_uses_the_frozen_quote_before_kickoff(store: LakeStore) -> None:
     _, card = _run(store, _summary("pre", [], datetime.now(UTC)), BLOCKED)
-    assert card["quote"]["kind"] == "frozen" and card["edge"]["side"] == "BUY_HOME" and card["trace"] == []
+    assert card["quote"]["kind"] == "frozen" and card["edge"]["reason"] == "disagreement" and card["trace"] == []
 
 
 def test_live_quote_prices_the_edge_and_repolling_adds_no_duplicate_plays(store: LakeStore) -> None:
     col, card = _run(store, _summary("in", PLAYS, datetime.now(UTC)), _book(0.55, 0.57))
     assert card["quote"]["kind"] == "live" and card["score"] == (7, 3)
     want = kalshi_executable_edge(card["wp_now"], 0.55, 0.57)
-    assert card["edge"]["net"] == want.net_cents and card["edge"]["side"] == want.side
+    assert card["edge"]["net"] == want.net_cents and card["edge"]["reason"] == "disagreement"
     col.poll()
     assert len(col.trace(GAME)) == len(PLAYS)
     assert len(col.ticks(GAME)) == 2
@@ -225,7 +228,8 @@ def test_final_play_settles_the_trace() -> None:
     doc = json.loads((paths.ROOT / "freeze" / f"{GAME}.json").read_text())
     plays = parse_plays("cfb", _summary("post", [*PLAYS, (4, "0:12", 10, 13)], datetime.now(UTC)))
     trace = build_trace(doc, plays, True, [])
-    want = live_win_prob(pregame_margin(0.581579, 16.5), 16.5, 0, 3600, 3600, 3.0)
+    sigma = effective_sigma(16.5, rung_spread(doc["p_home"]))
+    want = live_win_prob(pregame_margin(0.581579, sigma), sigma, 0, 3600, 3600, 3.0)
     assert trace[0]["wp_live"] == pytest.approx(want, abs=1e-6)
     assert trace[-1]["wp_live"] == 0.0
 
@@ -246,3 +250,27 @@ def test_publish_appends_to_the_data_branch_only(tmp_path: Path) -> None:
     assert git("branch", "--format=%(refname:short)", cwd=remote) == "live-data"
     assert json.loads(git("show", "live-data:live.json", cwd=remote)) == {"generated_at_utc": "1"}
     assert git("status", "--short", cwd=work) == ""
+
+
+def test_gate_boundaries_and_missing_qb_report() -> None:
+    assert Gate(qb_out=("QB1",)).block(11)[0] == "qb_out"
+    assert Gate(disagreement=0.150001).block(8)[0] == "disagreement"
+    assert Gate(disagreement=0.15).block(5) is None
+    assert Gate().block(4.999)[0] == "model_gap"
+    assert Gate(market_edge=True).block(3) is None
+    assert Gate(qb_unknown=True).block(11)[0] == "qb_unknown"
+
+
+def test_roster_evidence_is_captured_before_kickoff(store: LakeStore) -> None:
+    now = datetime.now(UTC)
+    roster = {"athletes": [{"position": "offense", "items": [
+        {"position": {"abbreviation": "QB"}, "status": {"name": "Active"},
+         "displayName": "Test QB", "injuries": [{"status": "Out"}]}]}]}
+    with httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, json=roster))) as http:
+        col = Collector(store, http, "2026-12-24", replays=())
+        doc = dict(col.docs[GAME], start_utc=(now + timedelta(minutes=2)).isoformat())
+        col._record_qbs(doc)
+        assert col.qb_report(doc, now) == ([], False)
+        out, known = col.qb_report(doc, now + timedelta(days=1))
+        assert known and {q["team"] for q in out} == {doc["home"], doc["away"]}
+        assert col.qb_report(dict(doc, start_utc=now.isoformat()), now + timedelta(days=1)) == ([], False)

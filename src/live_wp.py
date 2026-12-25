@@ -2,12 +2,17 @@
 
 The live model is a Gaussian random walk on the home margin whose prior is the frozen pre-game probability:
 
-    mu_rem    = f * mu_pregame + score_diff + possession_bonus      f = share of regulation left
-    sigma_rem = max(sigma_game * sqrt(f), SIGMA_FLOOR)
-    P(home)   = Phi(mu_rem / sigma_rem)
+    sigma_game = sigma_sport * (1 + SPREAD_SIGMA_COEF * rung_spread)   widen when the sub-models disagree
+    mu_rem     = f * mu_pregame + score_diff + possession_bonus       f = share of regulation left
+    sigma_rem  = max(sigma_game * sqrt(f), SIGMA_FLOOR)
+    P(home)    = Phi(mu_rem / sigma_rem)
 
 At kickoff it returns the frozen probability exactly. The sigmas are fixed assumptions, not fitted values, and the live
 model has no backtest yet. ``ui_kit/site_assets/cockpit.js`` repeats this arithmetic for the what-if slider.
+
+The edge pill passes an uncertainty gate before a BUY can appear (``Gate``): a QB listed out, a sub-model spread over
+``DISAGREEMENT_LIMIT``, or a net edge under ``UNPROVEN_EDGE_HURDLE_CENTS`` while the model has no proven out-of-sample
+edge over the market. Gated pills read ``PASS`` with a reason; they never invent a signal.
 """
 
 from __future__ import annotations
@@ -24,6 +29,14 @@ SIGMA_FLOOR = 0.75
 MIN_EDGE_CENTS = 1.0
 """A net edge must exceed this to be called anything but a pass."""
 POSSESSION_FADE_SEC = 300.0
+DISAGREEMENT_LIMIT = 0.15
+"""Rung spread (max minus min of the four sub-models) above which no BUY pill is shown."""
+UNPROVEN_EDGE_HURDLE_CENTS = 5.0
+"""Net edge a BUY pill must clear while the model has no out-of-sample edge over the market."""
+SPREAD_SIGMA_COEF = 1.0
+"""Fractional widening of the live sigma per unit of rung spread."""
+QB_OUT_STATUSES = frozenset({"out", "injured reserve", "suspended", "suspension"})
+"""Roster or injury statuses that count as a quarterback ruled out for the blindspot gate."""
 RUNGS = ("elo", "ridge", "catboost", "xgboost")
 RUNG_LABEL = {"home": "Home prior", "elo": "Elo", "ridge": "Ridge", "catboost": "CatBoost", "xgboost": "XGBoost"}
 
@@ -52,6 +65,17 @@ CLOCKS: dict[str, SportClock] = {
 def pregame_margin(p_home: float, sigma: float) -> float:
     """Expected home margin implied by a win probability."""
     return sigma * _N.inv_cdf(min(max(p_home, 1e-6), 1 - 1e-6))
+
+
+def rung_spread(p_home: Mapping[str, float]) -> float:
+    """Largest minus smallest probability among the four sub-model rungs."""
+    probs = [p_home[r] for r in RUNGS]
+    return max(probs) - min(probs)
+
+
+def effective_sigma(sigma: float, disagreement: float) -> float:
+    """Widen the live sigma in proportion to the rung spread, shrinking confidence when the rungs disagree."""
+    return sigma * (1.0 + SPREAD_SIGMA_COEF * max(0.0, disagreement))
 
 
 def parse_clock(text: str) -> float:
@@ -100,26 +124,57 @@ def kalshi_taker_fee(price: float) -> float:
 
 
 @dataclass(frozen=True)
+class Gate:
+    """Uncertainty gate for an edge pill. It only ever suppresses a BUY; it never invents one."""
+
+    disagreement: float = 0.0
+    qb_out: tuple[str, ...] = ()
+    market_edge: bool = False
+    qb_unknown: bool = False
+
+    def block(self, net_cents: float) -> tuple[str, str] | None:
+        """(reason, pill text) when the gate suppresses a BUY, else None."""
+        if self.qb_out:
+            return "qb_out", "Blindspot — QB out"
+        if self.disagreement > DISAGREEMENT_LIMIT:
+            return "disagreement", f"High uncertainty — rungs {100 * self.disagreement:.1f} pts apart"
+        if not self.market_edge and net_cents < UNPROVEN_EDGE_HURDLE_CENTS:
+            return "model_gap", "Model gap — no BUY"
+        if self.qb_unknown:
+            return "qb_unknown", "Blindspot — QB report unavailable"
+        return None
+
+
+@dataclass(frozen=True)
 class Edge:
     side: str
     net_cents: float
     price: float | None
     fee_cents: float | None
     pill: str
+    reason: str = "edge"
 
 
-def kalshi_executable_edge(p_model: float, yes_bid: float, yes_ask: float) -> Edge:
-    """Better of buying YES (home) at the ask and NO (away) at 1 - bid, after the spread and the fee."""
+def kalshi_executable_edge(p_model: float, yes_bid: float, yes_ask: float, gate: Gate | None = None) -> Edge:
+    """Better of buying YES (home) at the ask and NO (away) at 1 - bid, after the spread and the fee.
+
+    The uncertainty gate runs after the arithmetic: it can turn a BUY into a PASS with a readable pill, never the
+    reverse. ``net_cents`` is the raw post-fee edge either way, so the gate never hides the arithmetic.
+    """
     options: list[tuple[float, str, float, float]] = []
     for side, p, price in (("BUY_HOME", p_model, yes_ask), ("BUY_AWAY", 1 - p_model, 1 - yes_bid)):
         if 0 < price < 1:  # an empty book quotes 0 or 1, which nobody can buy
             fee = kalshi_taker_fee(price)
             options.append((round(100 * (p - price - fee), 4), side, round(price, 4), round(100 * fee, 2)))
     if not options:
-        return Edge("PASS", 0.0, None, None, "No book — Pass")
+        return Edge("PASS", 0.0, None, None, "No book — Pass", "no_book")
     net, side, price, fee_c = max(options)
     if net <= MIN_EDGE_CENTS:
-        return Edge("PASS", net, price, fee_c, "Tight — Pass")
+        return Edge("PASS", net, price, fee_c, "Tight — Pass", "tight")
+    blocked = gate.block(net) if gate else None
+    if blocked is not None:
+        reason, pill = blocked
+        return Edge("PASS", net, price, fee_c, pill, reason)
     return Edge(side, net, price, fee_c, f"+{net:.1f}¢ {side.replace('_', ' ')}")
 
 
@@ -144,12 +199,17 @@ def attribution(p_home: Mapping[str, float], weights: Mapping[str, float], sigma
             "disagreement": round(max(probs) - min(probs), 6)}
 
 
+_GATE_REASONS = ("qb_out", "qb_unknown", "disagreement", "model_gap")
+
+
 def _pct(p: float) -> str:
     return f"{100 * p:.1f}%"
 
 
 def _edge_text(edge: Edge, home: str, away: str) -> str:
     if edge.side == "PASS" or edge.price is None or edge.fee_cents is None:
+        if edge.reason in _GATE_REASONS:
+            return f"the uncertainty gate withholds a buy signal ({edge.pill})"
         return "no side clears the spread and fee, so it is a pass"
     team = home if edge.side == "BUY_HOME" else away
     return f"buying {team} at {100 * edge.price:.0f}¢ shows {edge.net_cents:+.1f}¢ after a {edge.fee_cents:.0f}¢ fee"

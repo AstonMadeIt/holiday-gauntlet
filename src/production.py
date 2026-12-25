@@ -37,6 +37,28 @@ REASON: dict[Sport, str] = {
 BACKTEST = Path("artifacts") / "backtest"
 
 
+def ortho_beta(root: Path, sport: Sport, version: str) -> dict[str, Any] | None:
+    """Market-orthogonal beta record of the ensemble for this arm: ``beta`` [point, lo, hi], path, OOS games."""
+    name = "ncaam_metrics.json" if sport == "ncaam" else "v2_metrics.json"
+    path = root / BACKTEST / "v2" / name
+    if not path.exists():
+        return None
+    doc: dict[str, Any] = json.loads(path.read_text())
+    arm_doc = doc["ncaam"] if sport == "ncaam" else doc["sports"][sport]
+    arm = "v1_baseline" if version == V1 else version
+    record: dict[str, Any] | None = arm_doc.get("ortho", {}).get(f"{arm}__ensemble")
+    return record
+
+
+def market_edge_proven(root: Path, sport: Sport, version: str) -> bool:
+    """True only when the ensemble's market-orthogonal beta interval and its walk-forward path are both above zero."""
+    record = ortho_beta(root, sport, version)
+    if not record:
+        return False
+    beta, low, _high = record["beta"]
+    return bool(beta > 0 and low > 0 and min(record.get("beta_path", [0.0])) > 0)
+
+
 def arm(sport: Sport) -> ladder_v2.Arm:
     return next(a for a in ladder_v2.arms(sport) if a.name == MODEL_VERSION[sport])
 

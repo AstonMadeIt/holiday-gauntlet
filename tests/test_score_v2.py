@@ -79,6 +79,9 @@ def test_tagged_freeze_is_scored_from_tag_bytes(repo: Path) -> None:
     assert rec["scores"]["market"]["brier"] == pytest.approx(0.38 ** 2)
     assert rec["verification"]["bytes_match_tag"] and rec["verification"]["commit_before_start"]
     assert summary["scopes"]["ALL"]["rungs"]["market"]["brier"] == pytest.approx(0.38 ** 2)
+    terms = summary["scopes"]["ALL"]["rungs"]["r5_ensemble"]["brier_decomposition"]
+    assert terms["reliability"] == pytest.approx(0.45 ** 2)
+    assert (terms["resolution"], terms["uncertainty"], terms["within_bin_remainder"]) == (0, 0, 0)
     last = json.loads((repo / "logs" / "runs.jsonl").read_text().splitlines()[-1])
     assert last["stage"] == "score.tagged_only" and last["status"] == "ok"
 

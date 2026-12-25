@@ -29,6 +29,7 @@ SCHEMA: dict[str, str] = {
         mid DOUBLE, vig_free_p DOUBLE, spread_cents DOUBLE, volume DOUBLE""",
     "raw_injury_snapshots": """game_id VARCHAR, ts_utc TIMESTAMPTZ, team VARCHAR, player_name VARCHAR, status VARCHAR,
         impact_pts DOUBLE, source VARCHAR""",
+    "pregame_qb_reports": """game_id VARCHAR, ts_utc TIMESTAMPTZ, complete BOOLEAN, ruled_out_json VARCHAR""",
     "pit_features_v3": """game_id VARCHAR, as_of_utc TIMESTAMPTZ, sport VARCHAR, srs_diff DOUBLE, ff_diff DOUBLE,
         hca_pts DOUBLE, rest_diff DOUBLE, injury_delta_pts DOUBLE""",
     "submodel_outputs": """game_id VARCHAR, as_of_utc TIMESTAMPTZ, model_id VARCHAR, p_elo DOUBLE, p_ridge DOUBLE,
@@ -39,6 +40,7 @@ SCHEMA: dict[str, str] = {
         wp_live DOUBLE, kalshi_bid DOUBLE, kalshi_ask DOUBLE, kalshi_mid DOUBLE, exec_edge_cents DOUBLE,
         leverage DOUBLE, play_text VARCHAR""",
 }
+SCHEMA["live_pbp_wp_trace_v2"] = SCHEMA["live_pbp_wp_trace"]  # spread-adjusted model, preserve v1 history
 COLUMNS = {t: [c.split()[0] for c in ddl.split(",")] for t, ddl in SCHEMA.items()}
 
 
