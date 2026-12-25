@@ -128,13 +128,19 @@ def git(*args):
 
 
 def test_dec_23_receipts_still_match_their_tags():
-    """The eight published freezes are immutable: bytes on disk equal the bytes in each tag."""
+    """Every published freeze in this checkout is immutable: bytes on disk equal the bytes in its tag.
+
+    A PR branch may not contain freeze commits that are tagged on other branches yet (for example
+    today's freeze PR opened from a separate branch); those are checked once they are on the branch.
+    """
     ids = [p.name.removesuffix(".json") for p in (paths.ROOT / "freeze").glob("*.json") if ".receipt" not in p.name]
-    tags = git("tag", "-l", "freeze/*").decode().split()
+    tags = set(git("tag", "-l", "freeze/*").decode().split())
     if not tags:
         pytest.skip("checked out without tags")
-    assert len(ids) >= 8 and {f"freeze/{i}" for i in ids} >= set(tags)
-    for tag in tags:
+    assert len(ids) >= 8
+    assert {f"freeze/{i}" for i in ids} <= tags
+    present = sorted(tag for tag in tags if (paths.ROOT / f"{tag}.json").exists())
+    for tag in present:
         for suffix in (".json", ".receipt.json"):
             rel = tag + suffix
             assert (paths.ROOT / rel).read_bytes() == git("show", f"{tag}:{rel}"), rel
