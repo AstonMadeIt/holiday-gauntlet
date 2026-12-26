@@ -1,8 +1,8 @@
 {
  "schema_version": "holiday-gauntlet/dashboard/v1",
  "mode": "LIVE",
- "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's production model on 27,620 historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical closing sportsbook lines. No model beats the closing market. Slate probabilities for 34 games are DRY_RUN_PREVIEW freezes: real model output and real pre-game quotes, but not official and not git-tagged. Official tagged freezes so far: 11, of which 11 settled.",
- "generated_at_utc": "2026-12-25T18:34:07Z",
+ "disclaimer": "Ladder, rolling BSS and reliability are REAL walk-forward out-of-sample backtest results of each sport's production model on 27,620 historical games (NFL/NBA v1, CFP/NCAAM v2b_full), scored against historical closing sportsbook lines. No model beats the closing market. Slate probabilities for 29 games are DRY_RUN_PREVIEW freezes: real model output and real pre-game quotes, but not official and not git-tagged. Official tagged freezes so far: 16, of which 11 settled.",
+ "generated_at_utc": "2026-12-26T08:05:10Z",
  "window": {
   "start_date": "2026-12-23",
   "end_date": "2027-01-05",
@@ -90,21 +90,21 @@
    }
   ],
   "receipts": {
-   "verified": 11,
-   "total": 11,
+   "verified": 16,
+   "total": 16,
    "expected": 548
   },
   "next_freeze": {
-   "game_id": "nba-401909098",
-   "label": "MIA @ BOS",
-   "sport": "NBA",
-   "start_utc": "2026-12-25T19:30:00Z",
-   "hard_stop_utc": "2026-12-25T19:20:00Z"
+   "game_id": "cfb-401874417",
+   "label": "UVA vs NU",
+   "sport": "CFP",
+   "start_utc": "2026-12-26T17:00:00Z",
+   "hard_stop_utc": "2026-12-26T16:50:00Z"
   },
-  "git_sha": "8f0233ca504ebb3f29b9c9be76389f719e051223",
-  "git_sha_short": "8f0233c",
-  "last_run_utc": "2026-12-25T18:28:41Z",
-  "last_run_id": "20261225T182841Z-8af15caf"
+  "git_sha": "75e2c967316b530c22462d5cf5fbe78d5d17f8ea",
+  "git_sha_short": "75e2c96",
+  "last_run_utc": "2026-12-26T08:05:09Z",
+  "last_run_id": "20261226T080509Z-6b6e247e"
  },
  "sports": [
   "ALL",
@@ -7613,46 +7613,46 @@
    "week": 16,
    "start_utc": "2026-12-25T21:30:00Z",
    "freeze_hard_stop_utc": "2026-12-25T21:20:00Z",
-   "status": "PENDING",
+   "status": "FROZEN",
    "modelled": true,
    "model_version": "v1",
-   "preview": true,
+   "preview": false,
    "predictions": {
-    "r3_catboost": 0.430376,
+    "r3_catboost": 0.421756,
     "r1_elo": 0.432446,
-    "r5_ensemble": 0.440941,
+    "r5_ensemble": 0.439679,
     "r0_home": 0.554777,
     "r2_ridge": 0.468651,
-    "r4_xgboost": 0.432258
+    "r4_xgboost": 0.435822
    },
    "champion_rung": "r5_ensemble",
-   "champion_p_home": 0.440941,
-   "market_p_home": 0.381188,
+   "champion_p_home": 0.439679,
+   "market_p_home": 0.378788,
    "market_source": "kalshi",
-   "edge": 0.059753,
+   "edge": 0.060891,
    "market_snapshot": {
     "kalshi": {
      "ticker": "KXNFLGAME-26DEC25BUFDEN-DEN",
      "event_ticker": "KXNFLGAME-26DEC25BUFDEN",
-     "yes_bid": 0.38,
-     "yes_ask": 0.39,
-     "mid": 0.385,
-     "p_home_devig": 0.381188,
+     "yes_bid": 0.37,
+     "yes_ask": 0.38,
+     "mid": 0.375,
+     "p_home_devig": 0.378788,
      "spread": 0.01
     },
     "draftkings": {
      "details": "BUF -3",
-     "ml_home": 146,
-     "ml_away": -174,
+     "ml_home": 144,
+     "ml_away": -171,
      "over_under": 52.5,
-     "p_home_raw": 0.406504,
-     "p_away_raw": 0.635036,
-     "p_home_devig": 0.385734,
-     "vig": 0.041541,
+     "p_home_raw": 0.409836,
+     "p_away_raw": 0.630996,
+     "p_home_devig": 0.38942,
+     "vig": 0.040832,
      "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
     },
-    "captured_at_utc": "2026-12-23T22:41:39Z",
-    "frozen": false
+    "captured_at_utc": "2026-12-25T21:00:02Z",
+    "frozen": true
    },
    "blindspots": [
     {
@@ -7664,35 +7664,29 @@
      "code": "quarterback_changes_not_modelled",
      "severity": "info",
      "note": "Starting QB changes are not modelled."
-    },
-    {
-     "code": "market_snapshot_stale",
-     "severity": "warn",
-     "note": "Market snapshot older than 30 minutes at freeze time."
     }
    ],
    "result": null,
    "receipt": {
-    "state": "DRY_RUN_PREVIEW",
-    "preview": true,
+    "state": "FROZEN",
+    "preview": false,
     "tag": "freeze/nfl-401873142",
     "tag_url": null,
-    "commit": null,
-    "sha256": "8edfd30e760a48130ecc0d013b2dbf4b0acc00153389c88ebcbc2c4a5e051645",
-    "as_of_utc": "2026-12-23T23:16:37Z",
-    "frozen_at_utc": "2026-12-23T23:16:40Z",
+    "commit": "cbb9f57930fae442b65ae45598e38c0144ac49a8",
+    "sha256": "2f25b9861c2d4066c94a2f97a3933e4c746638fc0f78cbbf8e4ba51cb423caa7",
+    "as_of_utc": "2026-12-25T21:00:03Z",
+    "frozen_at_utc": "2026-12-25T21:00:05Z",
     "start_utc": "2026-12-25T21:30:00Z",
-    "provenance_ok": null,
+    "provenance_ok": true,
     "freeze_json": {
-     "as_of_utc": "2026-12-23T23:16:37.308446+00:00",
+     "as_of_utc": "2026-12-25T21:00:03.457666+00:00",
      "away": "BUF",
      "away_name": "Buffalo Bills",
      "blindspot_flags": [
       "injuries_and_lineups_not_modelled",
-      "quarterback_changes_not_modelled",
-      "market_snapshot_stale"
+      "quarterback_changes_not_modelled"
      ],
-     "code_sha256": "27e4bfa1465a60b3461e1f5c5d6cec00ce4f32e34cf2e1e1213b35608cd4848c",
+     "code_sha256": "117fb7f148587cb68898ec5fca070ff7f1cfc4af403426f09bd765878e703b17",
      "dq_gates_passed": [
       "games",
       "market",
@@ -7724,71 +7718,72 @@
       "three_in_four_away": 0.0,
       "three_in_four_home": 0.0
      },
-     "frozen_at_utc": "2026-12-23T23:16:40.193963+00:00",
+     "frozen_at_utc": "2026-12-25T21:00:05.620868+00:00",
      "game_id": "nfl-401873142",
-     "git_sha": "unversioned",
+     "git_sha": "22070bdd5e6725c625cff1f41941c25f8f5a0cc5",
      "hard_stop_utc": "2026-12-25T21:20:00+00:00",
      "home": "DEN",
      "home_name": "Denver Broncos",
      "input_sha256": {
-      "espn": "6a771e08a232f564fec60815ebc929a8fc1c27ba6b5e74922ca5a8e2b008acda",
+      "espn": "b80065803dd6045ab665801fb3f7fa4f6d0abf9c2797068b03906f1a126832c9",
       "games": "516f6e6971f231be89b9d82d590806c75c96cc69a5149dbfe6cb1999762c5dd9",
-      "kalshi": "dcbb02ff0033301406f3fe6f67bb0431756a733d6f47ccd063cf2319e6931b35"
+      "kalshi": "e9c1cbc0496a55047f0aa403d0bc10cfc8cdca1a6809b67773856e3cf0f0caea"
      },
      "last_input_utc": "2026-12-21T01:55:00+00:00",
      "market_snapshot": {
       "away_key": "BUF",
-      "captured_at_utc": "2026-12-23T22:41:39.741258+00:00",
-      "dk_ml_away": -174,
-      "dk_ml_home": 146,
-      "dk_p_home_mult": 0.390291151501339,
-      "dk_p_home_power": 0.38341875823476834,
-      "dk_p_home_shin": 0.38573378434514266,
+      "captured_at_utc": "2026-12-25T21:00:02.113749+00:00",
+      "dk_ml_away": -171,
+      "dk_ml_home": 144,
+      "dk_p_home_mult": 0.39375799139834944,
+      "dk_p_home_power": 0.3872227106450422,
+      "dk_p_home_shin": 0.3894198778053353,
       "game_uid": "nfl-401873142",
       "home_key": "DEN",
       "kalshi": {
-       "ask_away": 0.63,
-       "ask_home": 0.39,
-       "bid_away": 0.62,
-       "bid_home": 0.38,
+       "ask_away": 0.62,
+       "ask_home": 0.38,
+       "bid_away": 0.61,
+       "bid_home": 0.37,
        "event_ticker": "KXNFLGAME-26DEC25BUFDEN",
        "last_home": 0.38,
        "max_spread": 0.01,
-       "open_interest": 281112.86,
-       "p_home": 0.3811881188118812
+       "open_interest": 1973985.99,
+       "p_home": 0.3787878787878788
       },
       "neutral": false,
-      "p_home_devig": 0.3811881188118812,
+      "p_home_devig": 0.3787878787878788,
       "raw_sha256": {
-       "espn": "6a771e08a232f564fec60815ebc929a8fc1c27ba6b5e74922ca5a8e2b008acda",
-       "kalshi": "dcbb02ff0033301406f3fe6f67bb0431756a733d6f47ccd063cf2319e6931b35"
+       "espn": "b80065803dd6045ab665801fb3f7fa4f6d0abf9c2797068b03906f1a126832c9",
+       "kalshi": "e9c1cbc0496a55047f0aa403d0bc10cfc8cdca1a6809b67773856e3cf0f0caea"
       },
       "read_only": true,
-      "source": "saved_feed",
+      "source": "live",
       "sport": "nfl",
       "start_utc": "2026-12-25T21:30:00+00:00"
      },
-     "mode": "dry_run",
-     "model_version": "ladder-nfl-7bf3e3f99c49b056",
+     "mode": "official",
+     "model_fingerprint": "ladder-nfl-3c5bc2aa213b9b58",
+     "model_version": "v1",
      "neutral_site": false,
      "p_home": {
-      "catboost": 0.430376,
+      "catboost": 0.421756,
       "elo": 0.432446,
-      "ensemble": 0.440941,
+      "ensemble": 0.439679,
       "home": 0.554777,
       "ridge": 0.468651,
-      "xgboost": 0.432258
+      "xgboost": 0.435822
      },
-     "run_id": "20261223T231637Z-8abb27c6",
+     "run_id": "20261225T210002Z-619366cf",
      "schema": "holiday-gauntlet/freeze/v2",
      "sport": "nfl",
      "start_utc": "2026-12-25T21:30:00+00:00",
      "training": {
       "blend_weights": {
-       "catboost": 0.249535646017791,
-       "elo": 0.2506921382385315,
-       "ridge": 0.25020750569497585,
-       "xgboost": 0.24956471004870157
+       "catboost": 0.24949733525616424,
+       "elo": 0.2506536499227216,
+       "ridge": 0.250169091783934,
+       "xgboost": 0.24967992303718012
       },
       "calibration": {
        "catboost": "platt",
@@ -7796,15 +7791,17 @@
       },
       "last_completed_at": "2026-12-22 05:45:00+00:00",
       "rows": 3955,
-      "sha256": "67e283a86346949e2b33b7811827428d1f77689a514613d9b3071c7b7489ab12"
+      "sha256": "67e283a86346949e2b33b7811827428d1f77689a514613d9b3071c7b7489ab12",
+      "target": "win"
      }
     },
-    "path": "artifacts/dry_run/2026-12-25/20261223T231637Z-8abb27c6/nfl-401873142.json",
+    "path": "freeze/nfl-401873142.json",
     "verification": {
-     "tag_exists": null,
-     "bytes_match_tag": null,
-     "commit_before_start": null,
-     "as_of_before_start": null
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
     },
     "postmortem": null
    }
@@ -7820,46 +7817,46 @@
    "week": null,
    "start_utc": "2026-12-25T22:00:00Z",
    "freeze_hard_stop_utc": "2026-12-25T21:50:00Z",
-   "status": "PENDING",
+   "status": "FROZEN",
    "modelled": true,
    "model_version": "v1",
-   "preview": true,
+   "preview": false,
    "predictions": {
-    "r3_catboost": 0.713495,
-    "r1_elo": 0.764114,
-    "r5_ensemble": 0.729596,
-    "r0_home": 0.553309,
-    "r2_ridge": 0.753841,
-    "r4_xgboost": 0.686524
+    "r3_catboost": 0.730138,
+    "r1_elo": 0.749597,
+    "r5_ensemble": 0.734602,
+    "r0_home": 0.552695,
+    "r2_ridge": 0.746869,
+    "r4_xgboost": 0.711561
    },
    "champion_rung": "r5_ensemble",
-   "champion_p_home": 0.729596,
-   "market_p_home": 0.705,
+   "champion_p_home": 0.734602,
+   "market_p_home": 0.545,
    "market_source": "kalshi",
-   "edge": 0.024596,
+   "edge": 0.189602,
    "market_snapshot": {
     "kalshi": {
      "ticker": "KXNBAGAME-26DEC25PHILAL-LAL",
      "event_ticker": "KXNBAGAME-26DEC25PHILAL",
-     "yes_bid": 0.7,
-     "yes_ask": 0.71,
-     "mid": 0.705,
-     "p_home_devig": 0.705,
+     "yes_bid": 0.54,
+     "yes_ask": 0.55,
+     "mid": 0.545,
+     "p_home_devig": 0.545,
      "spread": 0.01
     },
     "draftkings": {
      "details": "LAL -7.5",
-     "ml_home": -305,
-     "ml_away": 248,
+     "ml_home": -122,
+     "ml_away": 103,
      "over_under": 226.5,
-     "p_home_raw": 0.753086,
-     "p_away_raw": 0.287356,
-     "p_home_devig": 0.732865,
-     "vig": 0.040443,
+     "p_home_raw": 0.54955,
+     "p_away_raw": 0.492611,
+     "p_home_devig": 0.528469,
+     "vig": 0.04216,
      "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
     },
-    "captured_at_utc": "2026-12-23T22:41:39Z",
-    "frozen": false
+    "captured_at_utc": "2026-12-25T21:32:25Z",
+    "frozen": true
    },
    "blindspots": [
     {
@@ -7868,150 +7865,147 @@
      "note": "No injury or lineup feed enters the model."
     },
     {
-     "code": "pending_prior_games:2",
-     "severity": "info",
-     "note": "(2)"
-    },
-    {
-     "code": "market_snapshot_stale",
+     "code": "model_market_gap_over_10pp",
      "severity": "warn",
-     "note": "Market snapshot older than 30 minutes at freeze time."
+     "note": "Ensemble and market differ by more than 10 points."
     }
    ],
    "result": null,
    "receipt": {
-    "state": "DRY_RUN_PREVIEW",
-    "preview": true,
+    "state": "FROZEN",
+    "preview": false,
     "tag": "freeze/nba-401909099",
     "tag_url": null,
-    "commit": null,
-    "sha256": "ff55b1a7f63ae0ba647e28c53ae2f4f660c050475fd7f062a082e2a6480944fe",
-    "as_of_utc": "2026-12-23T23:16:40Z",
-    "frozen_at_utc": "2026-12-23T23:16:44Z",
+    "commit": "8ff90c2a1d19335d8041bde921c0830ab8d3e0c5",
+    "sha256": "0cc4a5883f6cd2e4bb586fcb3b68d7396f82e67bbd5910f6981325dba434b756",
+    "as_of_utc": "2026-12-25T21:32:26Z",
+    "frozen_at_utc": "2026-12-25T21:32:29Z",
     "start_utc": "2026-12-25T22:00:00Z",
-    "provenance_ok": null,
+    "provenance_ok": true,
     "freeze_json": {
-     "as_of_utc": "2026-12-23T23:16:40.226700+00:00",
+     "as_of_utc": "2026-12-25T21:32:26.123036+00:00",
      "away": "PHI",
      "away_name": "Philadelphia 76ers",
      "blindspot_flags": [
       "injuries_and_lineups_not_modelled",
-      "pending_prior_games:2",
-      "market_snapshot_stale"
+      "model_market_gap_over_10pp"
      ],
-     "code_sha256": "27e4bfa1465a60b3461e1f5c5d6cec00ce4f32e34cf2e1e1213b35608cd4848c",
+     "code_sha256": "117fb7f148587cb68898ec5fca070ff7f1cfc4af403426f09bd765878e703b17",
      "dq_gates_passed": [
       "games",
       "market",
       "freeze"
      ],
-     "feature_sha256": "8e6a38897e5b32caddfe88381f73117c605106cea0d535cbe37d43b7227e0500",
+     "feature_sha256": "02f051e08a8e897ef0922f8d77fa6eae54266bfdfe0d99273dd507ff7a5db3c0",
      "features": {
-      "adj10_diff": 10.442803146907506,
-      "adj20_diff": 7.63496594887929,
-      "adj5_diff": 19.773550798167417,
+      "adj10_diff": 11.314093090771355,
+      "adj20_diff": 6.246359942117977,
+      "adj5_diff": 16.172909091459342,
       "b2b_away": 0.0,
       "b2b_home": 0.0,
-      "def10_diff": -3.2596674498531257,
-      "def20_diff": -7.19545003937516,
-      "def5_diff": -10.063980141178789,
-      "elo_diff": 204.18278794397065,
+      "def10_diff": -4.692331070877771,
+      "def20_diff": -7.110522515051073,
+      "def5_diff": -7.436891667982266,
+      "elo_diff": 190.4752064426766,
       "neutral": 0.0,
-      "off10_diff": 9.699453923387082,
-      "off20_diff": 2.190324012885597,
-      "off5_diff": 12.689684031191973,
-      "pd10_diff": 12.3,
-      "pd20_diff": 9.05,
-      "pd5_diff": 22.0,
+      "off10_diff": 10.414473219792441,
+      "off20_diff": 1.13097370608142,
+      "off5_diff": 11.394448233070634,
+      "pd10_diff": 14.399999999999999,
+      "pd20_diff": 7.8,
+      "pd5_diff": 18.0,
       "rest_away": 2.0,
       "rest_diff": 0.0,
       "rest_home": 2.0,
-      "season_games_away": 29.0,
-      "season_games_home": 29.0,
+      "season_games_away": 30.0,
+      "season_games_home": 30.0,
       "three_in_four_away": 0.0,
       "three_in_four_home": 0.0
      },
-     "frozen_at_utc": "2026-12-23T23:16:44.367068+00:00",
+     "frozen_at_utc": "2026-12-25T21:32:29.290244+00:00",
      "game_id": "nba-401909099",
-     "git_sha": "unversioned",
+     "git_sha": "22070bdd5e6725c625cff1f41941c25f8f5a0cc5",
      "hard_stop_utc": "2026-12-25T21:50:00+00:00",
      "home": "LAL",
      "home_name": "Los Angeles Lakers",
      "input_sha256": {
-      "espn": "96bb9f2b60abd5b71fe476913924eb3bd783e305d985e62f8aa27d26bc512b57",
-      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
-      "kalshi": "0c4774694de51a94681eab1860c02b6dda7e1fde341a6539b43fb4c783e3f04d"
+      "espn": "485dfff1b6f1ba117ee827d54385da34c1d3f4ec6698160fd508658cfa1d153c",
+      "games": "9763a8951e104453abea7988e1cf58103d6e745da9a686b1ef1e467ddd15c035",
+      "kalshi": "3dfc8639204bd89d4e51c0e756443632a69dfa6d1e95d433c613b62a7744bbd3"
      },
-     "last_input_utc": "2026-12-22T06:30:00+00:00",
+     "last_input_utc": "2026-12-24T06:30:00+00:00",
      "market_snapshot": {
       "away_key": "PHI",
-      "captured_at_utc": "2026-12-23T22:41:39.741258+00:00",
-      "dk_ml_away": 248,
-      "dk_ml_home": -305,
-      "dk_p_home_mult": 0.7238134206219313,
-      "dk_p_home_power": 0.7376532530087269,
-      "dk_p_home_shin": 0.7328650489570034,
+      "captured_at_utc": "2026-12-25T21:32:25.304328+00:00",
+      "dk_ml_away": 103,
+      "dk_ml_home": -122,
+      "dk_p_home_mult": 0.5273176340331304,
+      "dk_p_home_power": 0.5290486873502491,
+      "dk_p_home_shin": 0.528469356055563,
       "game_uid": "nba-401909099",
       "home_key": "LAL",
       "kalshi": {
-       "ask_away": 0.3,
-       "ask_home": 0.71,
-       "bid_away": 0.29,
-       "bid_home": 0.7,
+       "ask_away": 0.46,
+       "ask_home": 0.55,
+       "bid_away": 0.45,
+       "bid_home": 0.54,
        "event_ticker": "KXNBAGAME-26DEC25PHILAL",
-       "last_home": 0.71,
+       "last_home": 0.55,
        "max_spread": 0.01,
-       "open_interest": 9098.99,
-       "p_home": 0.705
+       "open_interest": 545079.35,
+       "p_home": 0.545
       },
       "neutral": false,
-      "p_home_devig": 0.705,
+      "p_home_devig": 0.545,
       "raw_sha256": {
-       "espn": "96bb9f2b60abd5b71fe476913924eb3bd783e305d985e62f8aa27d26bc512b57",
-       "kalshi": "0c4774694de51a94681eab1860c02b6dda7e1fde341a6539b43fb4c783e3f04d"
+       "espn": "485dfff1b6f1ba117ee827d54385da34c1d3f4ec6698160fd508658cfa1d153c",
+       "kalshi": "3dfc8639204bd89d4e51c0e756443632a69dfa6d1e95d433c613b62a7744bbd3"
       },
       "read_only": true,
-      "source": "saved_feed",
+      "source": "live",
       "sport": "nba",
       "start_utc": "2026-12-25T22:00:00+00:00"
      },
-     "mode": "dry_run",
-     "model_version": "ladder-nba-f2c28cb255099026",
+     "mode": "official",
+     "model_fingerprint": "ladder-nba-75def86003b83679",
+     "model_version": "v1",
      "neutral_site": false,
      "p_home": {
-      "catboost": 0.713495,
-      "elo": 0.764114,
-      "ensemble": 0.729596,
-      "home": 0.553309,
-      "ridge": 0.753841,
-      "xgboost": 0.686524
+      "catboost": 0.730138,
+      "elo": 0.749597,
+      "ensemble": 0.734602,
+      "home": 0.552695,
+      "ridge": 0.746869,
+      "xgboost": 0.711561
      },
-     "run_id": "20261223T231637Z-8abb27c6",
+     "run_id": "20261225T213225Z-07c5a633",
      "schema": "holiday-gauntlet/freeze/v2",
      "sport": "nba",
      "start_utc": "2026-12-25T22:00:00+00:00",
      "training": {
       "blend_weights": {
-       "catboost": 0.24937413753648965,
-       "elo": 0.2501504713951384,
-       "ridge": 0.25159605093228177,
-       "xgboost": 0.24887934013609006
+       "catboost": 0.24953459740508316,
+       "elo": 0.2502249629105989,
+       "ridge": 0.2517263027251669,
+       "xgboost": 0.24851413695915103
       },
       "calibration": {
        "catboost": "platt",
        "xgboost": "platt"
       },
-      "last_completed_at": "2026-12-23 07:00:00+00:00",
-      "rows": 6965,
-      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+      "last_completed_at": "2026-12-24 07:00:00+00:00",
+      "rows": 6980,
+      "sha256": "984802b2c693ecde05df3386b5eceb1b02df549e8e54421e012b7a70f919c5e0",
+      "target": "win"
      }
     },
-    "path": "artifacts/dry_run/2026-12-25/20261223T231637Z-8abb27c6/nba-401909099.json",
+    "path": "freeze/nba-401909099.json",
     "verification": {
-     "tag_exists": null,
-     "bytes_match_tag": null,
-     "commit_before_start": null,
-     "as_of_before_start": null
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
     },
     "postmortem": null
    }
@@ -8027,23 +8021,23 @@
    "week": null,
    "start_utc": "2026-12-26T01:00:00Z",
    "freeze_hard_stop_utc": "2026-12-26T00:50:00Z",
-   "status": "PENDING",
+   "status": "FROZEN",
    "modelled": true,
    "model_version": "v1",
-   "preview": true,
+   "preview": false,
    "predictions": {
-    "r3_catboost": 0.628637,
-    "r1_elo": 0.633521,
-    "r5_ensemble": 0.630787,
-    "r0_home": 0.553309,
-    "r2_ridge": 0.62557,
-    "r4_xgboost": 0.635469
+    "r3_catboost": 0.606156,
+    "r1_elo": 0.631385,
+    "r5_ensemble": 0.614497,
+    "r0_home": 0.552695,
+    "r2_ridge": 0.615775,
+    "r4_xgboost": 0.604573
    },
    "champion_rung": "r5_ensemble",
-   "champion_p_home": 0.630787,
-   "market_p_home": 0.608911,
+   "champion_p_home": 0.614497,
+   "market_p_home": 0.615,
    "market_source": "kalshi",
-   "edge": 0.021876,
+   "edge": -0.000503,
    "market_snapshot": {
     "kalshi": {
      "ticker": "KXNBAGAME-26DEC25OKCMIN-MIN",
@@ -8051,174 +8045,165 @@
      "yes_bid": 0.61,
      "yes_ask": 0.62,
      "mid": 0.615,
-     "p_home_devig": 0.608911,
+     "p_home_devig": 0.615,
      "spread": 0.01
     },
     "draftkings": {
      "details": "MIN -3.5",
-     "ml_home": -163,
-     "ml_away": 137,
+     "ml_home": -179,
+     "ml_away": 150,
      "over_under": 226.5,
-     "p_home_raw": 0.619772,
-     "p_away_raw": 0.421941,
-     "p_home_devig": 0.598915,
-     "vig": 0.041713,
+     "p_home_raw": 0.641577,
+     "p_away_raw": 0.4,
+     "p_home_devig": 0.620789,
+     "vig": 0.041577,
      "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
     },
-    "captured_at_utc": "2026-12-23T22:41:39Z",
-    "frozen": false
+    "captured_at_utc": "2026-12-26T00:30:06Z",
+    "frozen": true
    },
    "blindspots": [
     {
      "code": "injuries_and_lineups_not_modelled",
      "severity": "info",
      "note": "No injury or lineup feed enters the model."
-    },
-    {
-     "code": "pending_prior_games:2",
-     "severity": "info",
-     "note": "(2)"
-    },
-    {
-     "code": "market_snapshot_stale",
-     "severity": "warn",
-     "note": "Market snapshot older than 30 minutes at freeze time."
     }
    ],
    "result": null,
    "receipt": {
-    "state": "DRY_RUN_PREVIEW",
-    "preview": true,
+    "state": "FROZEN",
+    "preview": false,
     "tag": "freeze/nba-401909100",
     "tag_url": null,
-    "commit": null,
-    "sha256": "28ea3df287dfd34a957f77809a4ea115143e94000aec72b557a53440e913a2a3",
-    "as_of_utc": "2026-12-23T23:16:40Z",
-    "frozen_at_utc": "2026-12-23T23:16:44Z",
+    "commit": "7dc40db42eac43a2379af3c4c4d245bb5433f3f5",
+    "sha256": "d6ec66338f7994f309fa33b64492e4e34757c76e3e483d0aeb0925370dd2b6bf",
+    "as_of_utc": "2026-12-26T00:30:07Z",
+    "frozen_at_utc": "2026-12-26T00:30:10Z",
     "start_utc": "2026-12-26T01:00:00Z",
-    "provenance_ok": null,
+    "provenance_ok": true,
     "freeze_json": {
-     "as_of_utc": "2026-12-23T23:16:40.226700+00:00",
+     "as_of_utc": "2026-12-26T00:30:07.499390+00:00",
      "away": "OKC",
      "away_name": "Oklahoma City Thunder",
      "blindspot_flags": [
-      "injuries_and_lineups_not_modelled",
-      "pending_prior_games:2",
-      "market_snapshot_stale"
+      "injuries_and_lineups_not_modelled"
      ],
-     "code_sha256": "27e4bfa1465a60b3461e1f5c5d6cec00ce4f32e34cf2e1e1213b35608cd4848c",
+     "code_sha256": "117fb7f148587cb68898ec5fca070ff7f1cfc4af403426f09bd765878e703b17",
      "dq_gates_passed": [
       "games",
       "market",
       "freeze"
      ],
-     "feature_sha256": "34b34d93aed50a8aabc84afbfde456210f9ce2cba4fd6345bbdd3d93951688fd",
+     "feature_sha256": "7898118ccd362794db73432487e6c9ca415dea72ac8ca614187bb6272a1828ba",
      "features": {
-      "adj10_diff": 0.3603023535752361,
-      "adj20_diff": 3.7957063205263246,
-      "adj5_diff": -2.8717817743382126,
+      "adj10_diff": -2.576558765788887,
+      "adj20_diff": 4.763524204601827,
+      "adj5_diff": -5.265879544528518,
       "b2b_away": 0.0,
       "b2b_home": 0.0,
-      "def10_diff": -3.3724519850097323,
-      "def20_diff": -5.970761580457179,
-      "def5_diff": 2.6558760855805588,
-      "elo_diff": 95.08445659963127,
+      "def10_diff": -1.5929003721137605,
+      "def20_diff": -7.5792242176213165,
+      "def5_diff": -2.160258257972785,
+      "elo_diff": 93.48875184952067,
       "neutral": 0.0,
-      "off10_diff": -2.6594750571519086,
-      "off20_diff": -1.8933791680369865,
-      "off5_diff": 0.4892209744229632,
-      "pd10_diff": 0.7,
-      "pd20_diff": 4.2,
-      "pd5_diff": -2.6,
+      "off10_diff": -3.7337250179893573,
+      "off20_diff": -2.431082173243638,
+      "off5_diff": -6.180946666128548,
+      "pd10_diff": -2.1,
+      "pd20_diff": 5.300000000000001,
+      "pd5_diff": -4.2,
       "rest_away": 2.0,
       "rest_diff": 0.0,
       "rest_home": 2.0,
-      "season_games_away": 29.0,
-      "season_games_home": 30.0,
+      "season_games_away": 30.0,
+      "season_games_home": 31.0,
       "three_in_four_away": 1.0,
       "three_in_four_home": 0.0
      },
-     "frozen_at_utc": "2026-12-23T23:16:44.368084+00:00",
+     "frozen_at_utc": "2026-12-26T00:30:10.899705+00:00",
      "game_id": "nba-401909100",
-     "git_sha": "unversioned",
+     "git_sha": "22070bdd5e6725c625cff1f41941c25f8f5a0cc5",
      "hard_stop_utc": "2026-12-26T00:50:00+00:00",
      "home": "MIN",
      "home_name": "Minnesota Timberwolves",
      "input_sha256": {
-      "espn": "96bb9f2b60abd5b71fe476913924eb3bd783e305d985e62f8aa27d26bc512b57",
-      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
-      "kalshi": "0c4774694de51a94681eab1860c02b6dda7e1fde341a6539b43fb4c783e3f04d"
+      "espn": "3646d227790a125109e3cfe9de24156ab95855c4c491f7eecd543160d83c38ef",
+      "games": "9763a8951e104453abea7988e1cf58103d6e745da9a686b1ef1e467ddd15c035",
+      "kalshi": "4c65ffc6602c7625b34d26e008654068efe8be6306f1af386ee0ba7b81fc2d83"
      },
-     "last_input_utc": "2026-12-23T04:30:00+00:00",
+     "last_input_utc": "2026-12-24T04:30:00+00:00",
      "market_snapshot": {
       "away_key": "OKC",
-      "captured_at_utc": "2026-12-23T22:41:39.741258+00:00",
-      "dk_ml_away": 137,
-      "dk_ml_home": -163,
-      "dk_p_home_mult": 0.5949546441607244,
-      "dk_p_home_power": 0.6009221338452767,
-      "dk_p_home_shin": 0.5989154674239142,
+      "captured_at_utc": "2026-12-26T00:30:06.930873+00:00",
+      "dk_ml_away": 150,
+      "dk_ml_home": -179,
+      "dk_p_home_mult": 0.6159669649002064,
+      "dk_p_home_power": 0.623241712032296,
+      "dk_p_home_shin": 0.6207885304659497,
       "game_uid": "nba-401909100",
       "home_key": "MIN",
       "kalshi": {
-       "ask_away": 0.4,
+       "ask_away": 0.39,
        "ask_home": 0.62,
-       "bid_away": 0.39,
+       "bid_away": 0.38,
        "bid_home": 0.61,
        "event_ticker": "KXNBAGAME-26DEC25OKCMIN",
        "last_home": 0.62,
        "max_spread": 0.01,
-       "open_interest": 2374.09,
-       "p_home": 0.6089108910891089
+       "open_interest": 300277.13,
+       "p_home": 0.615
       },
       "neutral": false,
-      "p_home_devig": 0.6089108910891089,
+      "p_home_devig": 0.615,
       "raw_sha256": {
-       "espn": "96bb9f2b60abd5b71fe476913924eb3bd783e305d985e62f8aa27d26bc512b57",
-       "kalshi": "0c4774694de51a94681eab1860c02b6dda7e1fde341a6539b43fb4c783e3f04d"
+       "espn": "3646d227790a125109e3cfe9de24156ab95855c4c491f7eecd543160d83c38ef",
+       "kalshi": "4c65ffc6602c7625b34d26e008654068efe8be6306f1af386ee0ba7b81fc2d83"
       },
       "read_only": true,
-      "source": "saved_feed",
+      "source": "live",
       "sport": "nba",
       "start_utc": "2026-12-26T01:00:00+00:00"
      },
-     "mode": "dry_run",
-     "model_version": "ladder-nba-f2c28cb255099026",
+     "mode": "official",
+     "model_fingerprint": "ladder-nba-75def86003b83679",
+     "model_version": "v1",
      "neutral_site": false,
      "p_home": {
-      "catboost": 0.628637,
-      "elo": 0.633521,
-      "ensemble": 0.630787,
-      "home": 0.553309,
-      "ridge": 0.62557,
-      "xgboost": 0.635469
+      "catboost": 0.606156,
+      "elo": 0.631385,
+      "ensemble": 0.614497,
+      "home": 0.552695,
+      "ridge": 0.615775,
+      "xgboost": 0.604573
      },
-     "run_id": "20261223T231637Z-8abb27c6",
+     "run_id": "20261226T003006Z-ce6a74dc",
      "schema": "holiday-gauntlet/freeze/v2",
      "sport": "nba",
      "start_utc": "2026-12-26T01:00:00+00:00",
      "training": {
       "blend_weights": {
-       "catboost": 0.24937413753648965,
-       "elo": 0.2501504713951384,
-       "ridge": 0.25159605093228177,
-       "xgboost": 0.24887934013609006
+       "catboost": 0.24953459740508316,
+       "elo": 0.2502249629105989,
+       "ridge": 0.2517263027251669,
+       "xgboost": 0.24851413695915103
       },
       "calibration": {
        "catboost": "platt",
        "xgboost": "platt"
       },
-      "last_completed_at": "2026-12-23 07:00:00+00:00",
-      "rows": 6965,
-      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+      "last_completed_at": "2026-12-24 07:00:00+00:00",
+      "rows": 6980,
+      "sha256": "984802b2c693ecde05df3386b5eceb1b02df549e8e54421e012b7a70f919c5e0",
+      "target": "win"
      }
     },
-    "path": "artifacts/dry_run/2026-12-25/20261223T231637Z-8abb27c6/nba-401909100.json",
+    "path": "freeze/nba-401909100.json",
     "verification": {
-     "tag_exists": null,
-     "bytes_match_tag": null,
-     "commit_before_start": null,
-     "as_of_before_start": null
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
     },
     "postmortem": null
    }
@@ -8234,46 +8219,46 @@
    "week": 16,
    "start_utc": "2026-12-26T01:15:00Z",
    "freeze_hard_stop_utc": "2026-12-26T01:05:00Z",
-   "status": "PENDING",
+   "status": "FROZEN",
    "modelled": true,
    "model_version": "v1",
-   "preview": true,
+   "preview": false,
    "predictions": {
-    "r3_catboost": 0.639461,
+    "r3_catboost": 0.641023,
     "r1_elo": 0.660969,
-    "r5_ensemble": 0.647052,
-    "r0_home": 0.554777,
-    "r2_ridge": 0.677567,
-    "r4_xgboost": 0.610071
+    "r5_ensemble": 0.646787,
+    "r0_home": 0.554749,
+    "r2_ridge": 0.67749,
+    "r4_xgboost": 0.607514
    },
    "champion_rung": "r5_ensemble",
-   "champion_p_home": 0.647052,
-   "market_p_home": 0.645,
+   "champion_p_home": 0.646787,
+   "market_p_home": 0.655,
    "market_source": "kalshi",
-   "edge": 0.002052,
+   "edge": -0.008213,
    "market_snapshot": {
     "kalshi": {
      "ticker": "KXNFLGAME-26DEC25LARSEA-SEA",
      "event_ticker": "KXNFLGAME-26DEC25LARSEA",
-     "yes_bid": 0.64,
-     "yes_ask": 0.65,
-     "mid": 0.645,
-     "p_home_devig": 0.645,
+     "yes_bid": 0.65,
+     "yes_ask": 0.66,
+     "mid": 0.655,
+     "p_home_devig": 0.655,
      "spread": 0.01
     },
     "draftkings": {
      "details": "SEA -3.5",
-     "ml_home": -196,
-     "ml_away": 164,
+     "ml_home": -204,
+     "ml_away": 170,
      "over_under": 40.5,
-     "p_home_raw": 0.662162,
-     "p_away_raw": 0.378788,
-     "p_home_devig": 0.641687,
-     "vig": 0.04095,
+     "p_home_raw": 0.671053,
+     "p_away_raw": 0.37037,
+     "p_home_devig": 0.650341,
+     "vig": 0.041423,
      "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
     },
-    "captured_at_utc": "2026-12-23T22:41:39Z",
-    "frozen": false
+    "captured_at_utc": "2026-12-26T00:45:05Z",
+    "frozen": true
    },
    "blindspots": [
     {
@@ -8285,35 +8270,29 @@
      "code": "quarterback_changes_not_modelled",
      "severity": "info",
      "note": "Starting QB changes are not modelled."
-    },
-    {
-     "code": "market_snapshot_stale",
-     "severity": "warn",
-     "note": "Market snapshot older than 30 minutes at freeze time."
     }
    ],
    "result": null,
    "receipt": {
-    "state": "DRY_RUN_PREVIEW",
-    "preview": true,
+    "state": "FROZEN",
+    "preview": false,
     "tag": "freeze/nfl-401873143",
     "tag_url": null,
-    "commit": null,
-    "sha256": "d37c51516eee78a43d1a637ed35017d39e0cef9b4faad2e8eba03eb6d0f0bca6",
-    "as_of_utc": "2026-12-23T23:16:37Z",
-    "frozen_at_utc": "2026-12-23T23:16:40Z",
+    "commit": "5ae57afeb16781ebda601c942ce3854aaf0bd6b7",
+    "sha256": "423f8ebdbf4e4412c42d8b481246bcb63f02937d20144531b47143366c7f6fd9",
+    "as_of_utc": "2026-12-26T00:45:06Z",
+    "frozen_at_utc": "2026-12-26T00:45:08Z",
     "start_utc": "2026-12-26T01:15:00Z",
-    "provenance_ok": null,
+    "provenance_ok": true,
     "freeze_json": {
-     "as_of_utc": "2026-12-23T23:16:37.308446+00:00",
+     "as_of_utc": "2026-12-26T00:45:06.805803+00:00",
      "away": "LAR",
      "away_name": "Los Angeles Rams",
      "blindspot_flags": [
       "injuries_and_lineups_not_modelled",
-      "quarterback_changes_not_modelled",
-      "market_snapshot_stale"
+      "quarterback_changes_not_modelled"
      ],
-     "code_sha256": "27e4bfa1465a60b3461e1f5c5d6cec00ce4f32e34cf2e1e1213b35608cd4848c",
+     "code_sha256": "117fb7f148587cb68898ec5fca070ff7f1cfc4af403426f09bd765878e703b17",
      "dq_gates_passed": [
       "games",
       "market",
@@ -8345,87 +8324,90 @@
       "three_in_four_away": 0.0,
       "three_in_four_home": 0.0
      },
-     "frozen_at_utc": "2026-12-23T23:16:40.195025+00:00",
+     "frozen_at_utc": "2026-12-26T00:45:08.991776+00:00",
      "game_id": "nfl-401873143",
-     "git_sha": "unversioned",
+     "git_sha": "22070bdd5e6725c625cff1f41941c25f8f5a0cc5",
      "hard_stop_utc": "2026-12-26T01:05:00+00:00",
      "home": "SEA",
      "home_name": "Seattle Seahawks",
      "input_sha256": {
-      "espn": "6a771e08a232f564fec60815ebc929a8fc1c27ba6b5e74922ca5a8e2b008acda",
-      "games": "516f6e6971f231be89b9d82d590806c75c96cc69a5149dbfe6cb1999762c5dd9",
-      "kalshi": "dcbb02ff0033301406f3fe6f67bb0431756a733d6f47ccd063cf2319e6931b35"
+      "espn": "da651c00835e087475357e2a5e29327db72810ec5d37481b2617b7b3ba49799b",
+      "games": "7fa76e82f27ff6c36b2e8071d37ec9d602b8b83d910f479c6e02511ba1cdf075",
+      "kalshi": "489bc12ec73625b2ca9ec61b3afb4a5ea7b70fd63fd22a3c19601b53fbdd5cc6"
      },
      "last_input_utc": "2026-12-21T01:55:00+00:00",
      "market_snapshot": {
       "away_key": "LAR",
-      "captured_at_utc": "2026-12-23T22:41:39.741258+00:00",
-      "dk_ml_away": 164,
-      "dk_ml_home": -196,
-      "dk_p_home_mult": 0.6361132966168371,
-      "dk_p_home_power": 0.6445331069269901,
-      "dk_p_home_shin": 0.6416871416871417,
+      "captured_at_utc": "2026-12-26T00:45:05.867798+00:00",
+      "dk_ml_away": 170,
+      "dk_ml_home": -204,
+      "dk_p_home_mult": 0.6443612540945252,
+      "dk_p_home_power": 0.6534066566141266,
+      "dk_p_home_shin": 0.6503411306042886,
       "game_uid": "nfl-401873143",
       "home_key": "SEA",
       "kalshi": {
-       "ask_away": 0.36,
-       "ask_home": 0.65,
-       "bid_away": 0.35,
-       "bid_home": 0.64,
+       "ask_away": 0.35,
+       "ask_home": 0.66,
+       "bid_away": 0.34,
+       "bid_home": 0.65,
        "event_ticker": "KXNFLGAME-26DEC25LARSEA",
        "last_home": 0.65,
        "max_spread": 0.01,
-       "open_interest": 63830.19,
-       "p_home": 0.645
+       "open_interest": 926710.3,
+       "p_home": 0.655
       },
       "neutral": false,
-      "p_home_devig": 0.645,
+      "p_home_devig": 0.655,
       "raw_sha256": {
-       "espn": "6a771e08a232f564fec60815ebc929a8fc1c27ba6b5e74922ca5a8e2b008acda",
-       "kalshi": "dcbb02ff0033301406f3fe6f67bb0431756a733d6f47ccd063cf2319e6931b35"
+       "espn": "da651c00835e087475357e2a5e29327db72810ec5d37481b2617b7b3ba49799b",
+       "kalshi": "489bc12ec73625b2ca9ec61b3afb4a5ea7b70fd63fd22a3c19601b53fbdd5cc6"
       },
       "read_only": true,
-      "source": "saved_feed",
+      "source": "live",
       "sport": "nfl",
       "start_utc": "2026-12-26T01:15:00+00:00"
      },
-     "mode": "dry_run",
-     "model_version": "ladder-nfl-7bf3e3f99c49b056",
+     "mode": "official",
+     "model_fingerprint": "ladder-nfl-d94183cccc275f07",
+     "model_version": "v1",
      "neutral_site": false,
      "p_home": {
-      "catboost": 0.639461,
+      "catboost": 0.641023,
       "elo": 0.660969,
-      "ensemble": 0.647052,
-      "home": 0.554777,
-      "ridge": 0.677567,
-      "xgboost": 0.610071
+      "ensemble": 0.646787,
+      "home": 0.554749,
+      "ridge": 0.67749,
+      "xgboost": 0.607514
      },
-     "run_id": "20261223T231637Z-8abb27c6",
+     "run_id": "20261226T004505Z-ff347a12",
      "schema": "holiday-gauntlet/freeze/v2",
      "sport": "nfl",
      "start_utc": "2026-12-26T01:15:00+00:00",
      "training": {
       "blend_weights": {
-       "catboost": 0.249535646017791,
-       "elo": 0.2506921382385315,
-       "ridge": 0.25020750569497585,
-       "xgboost": 0.24956471004870157
+       "catboost": 0.2498383696050133,
+       "elo": 0.2506118017328318,
+       "ridge": 0.25014706773887,
+       "xgboost": 0.24940276092328487
       },
       "calibration": {
        "catboost": "platt",
        "xgboost": "platt"
       },
-      "last_completed_at": "2026-12-22 05:45:00+00:00",
-      "rows": 3955,
-      "sha256": "67e283a86346949e2b33b7811827428d1f77689a514613d9b3071c7b7489ab12"
+      "last_completed_at": "2026-12-25 22:30:00+00:00",
+      "rows": 3957,
+      "sha256": "69f528e6271d40d2482af0f7454d289d024be89f90efee56622a36ea08827771",
+      "target": "win"
      }
     },
-    "path": "artifacts/dry_run/2026-12-25/20261223T231637Z-8abb27c6/nfl-401873143.json",
+    "path": "freeze/nfl-401873143.json",
     "verification": {
-     "tag_exists": null,
-     "bytes_match_tag": null,
-     "commit_before_start": null,
-     "as_of_before_start": null
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
     },
     "postmortem": null
    }
@@ -8441,204 +8423,189 @@
    "week": null,
    "start_utc": "2026-12-26T03:30:00Z",
    "freeze_hard_stop_utc": "2026-12-26T03:20:00Z",
-   "status": "PENDING",
+   "status": "FROZEN",
    "modelled": true,
    "model_version": "v1",
-   "preview": true,
+   "preview": false,
    "predictions": {
-    "r3_catboost": 0.478145,
-    "r1_elo": 0.495627,
-    "r5_ensemble": 0.485708,
-    "r0_home": 0.553309,
-    "r2_ridge": 0.50916,
-    "r4_xgboost": 0.459608
+    "r3_catboost": 0.415648,
+    "r1_elo": 0.442079,
+    "r5_ensemble": 0.431361,
+    "r0_home": 0.552695,
+    "r2_ridge": 0.463709,
+    "r4_xgboost": 0.403582
    },
    "champion_rung": "r5_ensemble",
-   "champion_p_home": 0.485708,
-   "market_p_home": 0.455,
+   "champion_p_home": 0.431361,
+   "market_p_home": 0.405,
    "market_source": "kalshi",
-   "edge": 0.030708,
+   "edge": 0.026361,
    "market_snapshot": {
     "kalshi": {
      "ticker": "KXNBAGAME-26DEC25DENGSW-GS",
      "event_ticker": "KXNBAGAME-26DEC25DENGSW",
-     "yes_bid": 0.45,
-     "yes_ask": 0.46,
-     "mid": 0.455,
-     "p_home_devig": 0.455,
+     "yes_bid": 0.4,
+     "yes_ask": 0.41,
+     "mid": 0.405,
+     "p_home_devig": 0.405,
      "spread": 0.01
     },
     "draftkings": {
      "details": "DEN -1.5",
-     "ml_home": -103,
-     "ml_away": -115,
+     "ml_home": 135,
+     "ml_away": -161,
      "over_under": 234.5,
-     "p_home_raw": 0.507389,
-     "p_away_raw": 0.534884,
-     "p_home_devig": 0.486253,
-     "vig": 0.042273,
+     "p_home_raw": 0.425532,
+     "p_away_raw": 0.616858,
+     "p_home_devig": 0.404337,
+     "vig": 0.04239,
      "source": "DraftKings via ESPN scoreboard odds (Shin de-vig)"
     },
-    "captured_at_utc": "2026-12-23T22:41:39Z",
-    "frozen": false
+    "captured_at_utc": "2026-12-26T03:00:08Z",
+    "frozen": true
    },
    "blindspots": [
     {
      "code": "injuries_and_lineups_not_modelled",
      "severity": "info",
      "note": "No injury or lineup feed enters the model."
-    },
-    {
-     "code": "pending_prior_games:2",
-     "severity": "info",
-     "note": "(2)"
-    },
-    {
-     "code": "markets_disagree_over_3pp",
-     "severity": "warn",
-     "note": "Kalshi and DraftKings differ by more than 3 points."
-    },
-    {
-     "code": "market_snapshot_stale",
-     "severity": "warn",
-     "note": "Market snapshot older than 30 minutes at freeze time."
     }
    ],
    "result": null,
    "receipt": {
-    "state": "DRY_RUN_PREVIEW",
-    "preview": true,
+    "state": "FROZEN",
+    "preview": false,
     "tag": "freeze/nba-401909101",
     "tag_url": null,
-    "commit": null,
-    "sha256": "039e05d841207982a5d883255f25127c536962aacef6767b5e8f3be2ee4d7954",
-    "as_of_utc": "2026-12-23T23:16:40Z",
-    "frozen_at_utc": "2026-12-23T23:16:44Z",
+    "commit": "de579f5c238f3bcc7526e9622658e50c472ca3b4",
+    "sha256": "22d8a590713df7faf5b3528d9ab6c0861f06f3e27a23a66d569be122e72d9c4d",
+    "as_of_utc": "2026-12-26T03:00:09Z",
+    "frozen_at_utc": "2026-12-26T03:00:12Z",
     "start_utc": "2026-12-26T03:30:00Z",
-    "provenance_ok": null,
+    "provenance_ok": true,
     "freeze_json": {
-     "as_of_utc": "2026-12-23T23:16:40.226700+00:00",
+     "as_of_utc": "2026-12-26T03:00:09.375596+00:00",
      "away": "DEN",
      "away_name": "Denver Nuggets",
      "blindspot_flags": [
-      "injuries_and_lineups_not_modelled",
-      "pending_prior_games:2",
-      "markets_disagree_over_3pp",
-      "market_snapshot_stale"
+      "injuries_and_lineups_not_modelled"
      ],
-     "code_sha256": "27e4bfa1465a60b3461e1f5c5d6cec00ce4f32e34cf2e1e1213b35608cd4848c",
+     "code_sha256": "117fb7f148587cb68898ec5fca070ff7f1cfc4af403426f09bd765878e703b17",
      "dq_gates_passed": [
       "games",
       "market",
       "freeze"
      ],
-     "feature_sha256": "fdd0c2e5597b50bf95afacfc2abbdf2c23947b7399aa3a98098fd59e5da73483",
+     "feature_sha256": "53cdb7339e2038654ed1be008ecc1294d803e1fde2ddfa442bc72d5d74ea91fe",
      "features": {
-      "adj10_diff": 1.3021982818405982,
-      "adj20_diff": -1.1228194394607902,
-      "adj5_diff": -13.571137854144688,
+      "adj10_diff": -3.174653584675357,
+      "adj20_diff": -2.8014120629466968,
+      "adj5_diff": -17.556683960452215,
       "b2b_away": 0.0,
       "b2b_home": 0.0,
-      "def10_diff": 3.175453333991314,
-      "def20_diff": 0.8393560829741062,
-      "def5_diff": 16.104060201671317,
-      "elo_diff": -3.0388438120501178,
+      "def10_diff": 5.5294141647151065,
+      "def20_diff": 1.0159083451768964,
+      "def5_diff": 13.07363985452065,
+      "elo_diff": -40.429254938289205,
       "neutral": 0.0,
-      "off10_diff": 4.836261984990941,
-      "off20_diff": -2.0722884766033047,
-      "off5_diff": 2.07524672072023,
-      "pd10_diff": 1.5,
-      "pd20_diff": -3.05,
-      "pd5_diff": -14.6,
+      "off10_diff": 3.0178983072490126,
+      "off20_diff": -2.9097396306930534,
+      "off5_diff": -2.3861720906811286,
+      "pd10_diff": -2.7,
+      "pd20_diff": -4.15,
+      "pd5_diff": -16.0,
       "rest_away": 2.0,
       "rest_diff": 0.0,
       "rest_home": 2.0,
-      "season_games_away": 27.0,
-      "season_games_home": 29.0,
+      "season_games_away": 28.0,
+      "season_games_home": 30.0,
       "three_in_four_away": 0.0,
       "three_in_four_home": 1.0
      },
-     "frozen_at_utc": "2026-12-23T23:16:44.369009+00:00",
+     "frozen_at_utc": "2026-12-26T03:00:12.753951+00:00",
      "game_id": "nba-401909101",
-     "git_sha": "unversioned",
+     "git_sha": "22070bdd5e6725c625cff1f41941c25f8f5a0cc5",
      "hard_stop_utc": "2026-12-26T03:20:00+00:00",
      "home": "GS",
      "home_name": "Golden State Warriors",
      "input_sha256": {
-      "espn": "96bb9f2b60abd5b71fe476913924eb3bd783e305d985e62f8aa27d26bc512b57",
-      "games": "ae3ec36dd8aac3ff5f952f06c7364c324488bb0d5ac2e43624df136984cd4738",
-      "kalshi": "0c4774694de51a94681eab1860c02b6dda7e1fde341a6539b43fb4c783e3f04d"
+      "espn": "95f16bae312e63ca69500be2257049385c2ff66c4b520872b58a267cf4684ba9",
+      "games": "9763a8951e104453abea7988e1cf58103d6e745da9a686b1ef1e467ddd15c035",
+      "kalshi": "cbf2db2dc71b1b25b233f9470af2e7ec95244134a109ba9eb74cb50f851bcc9f"
      },
-     "last_input_utc": "2026-12-23T07:00:00+00:00",
+     "last_input_utc": "2026-12-24T07:00:00+00:00",
      "market_snapshot": {
       "away_key": "DEN",
-      "captured_at_utc": "2026-12-23T22:41:39.741258+00:00",
-      "dk_ml_away": -115,
-      "dk_ml_home": -103,
-      "dk_p_home_mult": 0.48681028797537923,
-      "dk_p_home_power": 0.48597232598059265,
-      "dk_p_home_shin": 0.486252720815672,
+      "captured_at_utc": "2026-12-26T03:00:08.682830+00:00",
+      "dk_ml_away": -161,
+      "dk_ml_home": 135,
+      "dk_p_home_mult": 0.40822710565418,
+      "dk_p_home_power": 0.4023631072092361,
+      "dk_p_home_shin": 0.4043368386728622,
       "game_uid": "nba-401909101",
       "home_key": "GS",
       "kalshi": {
-       "ask_away": 0.55,
-       "ask_home": 0.46,
-       "bid_away": 0.54,
-       "bid_home": 0.45,
+       "ask_away": 0.6,
+       "ask_home": 0.41,
+       "bid_away": 0.59,
+       "bid_home": 0.4,
        "event_ticker": "KXNBAGAME-26DEC25DENGSW",
-       "last_home": 0.46,
+       "last_home": 0.41,
        "max_spread": 0.01,
-       "open_interest": 1969.97,
-       "p_home": 0.455
+       "open_interest": 566222.87,
+       "p_home": 0.405
       },
       "neutral": false,
-      "p_home_devig": 0.455,
+      "p_home_devig": 0.405,
       "raw_sha256": {
-       "espn": "96bb9f2b60abd5b71fe476913924eb3bd783e305d985e62f8aa27d26bc512b57",
-       "kalshi": "0c4774694de51a94681eab1860c02b6dda7e1fde341a6539b43fb4c783e3f04d"
+       "espn": "95f16bae312e63ca69500be2257049385c2ff66c4b520872b58a267cf4684ba9",
+       "kalshi": "cbf2db2dc71b1b25b233f9470af2e7ec95244134a109ba9eb74cb50f851bcc9f"
       },
       "read_only": true,
-      "source": "saved_feed",
+      "source": "live",
       "sport": "nba",
       "start_utc": "2026-12-26T03:30:00+00:00"
      },
-     "mode": "dry_run",
-     "model_version": "ladder-nba-f2c28cb255099026",
+     "mode": "official",
+     "model_fingerprint": "ladder-nba-75def86003b83679",
+     "model_version": "v1",
      "neutral_site": false,
      "p_home": {
-      "catboost": 0.478145,
-      "elo": 0.495627,
-      "ensemble": 0.485708,
-      "home": 0.553309,
-      "ridge": 0.50916,
-      "xgboost": 0.459608
+      "catboost": 0.415648,
+      "elo": 0.442079,
+      "ensemble": 0.431361,
+      "home": 0.552695,
+      "ridge": 0.463709,
+      "xgboost": 0.403582
      },
-     "run_id": "20261223T231637Z-8abb27c6",
+     "run_id": "20261226T030008Z-001e7b71",
      "schema": "holiday-gauntlet/freeze/v2",
      "sport": "nba",
      "start_utc": "2026-12-26T03:30:00+00:00",
      "training": {
       "blend_weights": {
-       "catboost": 0.24937413753648965,
-       "elo": 0.2501504713951384,
-       "ridge": 0.25159605093228177,
-       "xgboost": 0.24887934013609006
+       "catboost": 0.24953459740508316,
+       "elo": 0.2502249629105989,
+       "ridge": 0.2517263027251669,
+       "xgboost": 0.24851413695915103
       },
       "calibration": {
        "catboost": "platt",
        "xgboost": "platt"
       },
-      "last_completed_at": "2026-12-23 07:00:00+00:00",
-      "rows": 6965,
-      "sha256": "e061e937b83abf30b83469f863c466ea5f6a55e6c5a7754053a5ad1e279a1f85"
+      "last_completed_at": "2026-12-24 07:00:00+00:00",
+      "rows": 6980,
+      "sha256": "984802b2c693ecde05df3386b5eceb1b02df549e8e54421e012b7a70f919c5e0",
+      "target": "win"
      }
     },
-    "path": "artifacts/dry_run/2026-12-25/20261223T231637Z-8abb27c6/nba-401909101.json",
+    "path": "freeze/nba-401909101.json",
     "verification": {
-     "tag_exists": null,
-     "bytes_match_tag": null,
-     "commit_before_start": null,
-     "as_of_before_start": null
+     "tag_exists": true,
+     "bytes_match_tag": true,
+     "commit_before_start": true,
+     "as_of_before_start": true,
+     "sha256_matches_receipt": true
     },
     "postmortem": null
    }
@@ -39564,26 +39531,6 @@
    "stage": "freeze",
    "sport": "NCAAM",
    "status": "PASS",
-   "duration_ms": 1.702,
-   "row_count": 1,
-   "detail": "game_id=ncaam-401917946, mode=dry_run, sha256=8fa4d18a8c26\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
-   "duration_ms": 1.692,
-   "row_count": 1,
-   "detail": "game_id=ncaam-401921138, mode=dry_run, sha256=946dbe0ee6aa\u2026"
-  },
-  {
-   "ts_utc": "2026-12-24T05:48:50Z",
-   "run_id": "20261224T054731Z-5dbe5dc4",
-   "stage": "freeze",
-   "sport": "NCAAM",
-   "status": "PASS",
    "duration_ms": 1.746,
    "row_count": 1,
    "detail": "game_id=ncaam-401906814, mode=dry_run, sha256=cb8af69d6f44\u2026"
@@ -40357,6 +40304,26 @@
    "duration_ms": 31.307,
    "row_count": 12,
    "detail": "skipped_hand_edited=0, unchanged=0, written=12"
+  },
+  {
+   "ts_utc": "2026-12-25T18:34:07Z",
+   "run_id": "20261225T183407Z-e4cc4ae1",
+   "stage": "site.build",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 4943.619,
+   "row_count": 618,
+   "detail": "mode=LIVE, sha256=279f6e949afa\u2026"
+  },
+  {
+   "ts_utc": "2026-12-26T08:05:09Z",
+   "run_id": "20261226T080509Z-6b6e247e",
+   "stage": "score.tagged_only",
+   "sport": "\u2014",
+   "status": "PASS",
+   "duration_ms": 1217.55,
+   "row_count": 16,
+   "detail": "excluded=0, verification_failures=0, verified_scored=16"
   }
  ],
  "models": [
@@ -40490,7 +40457,7 @@
   }
  ],
  "live": {
-  "scored": 11,
+  "scored": 16,
   "excluded": [],
   "games": [
    {
@@ -40833,28 +40800,183 @@
       "p_home": 0.245
      }
     }
+   },
+   {
+    "game_id": "nfl-401873142",
+    "sport": "NFL",
+    "away": "BUF",
+    "home": "DEN",
+    "away_score": 24.0,
+    "home_score": 20.0,
+    "model_version": "v1",
+    "ensemble": {
+     "brier": 0.193318,
+     "log_loss": 0.579245,
+     "p_home": 0.439679
+    },
+    "market": {
+     "brier": 0.14348,
+     "log_loss": 0.476083,
+     "p_home": 0.3787878787878788
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.151648,
+      "log_loss": 0.493346,
+      "p_home": 0.3894198778053353
+     },
+     "kalshi": {
+      "brier": 0.14348,
+      "log_loss": 0.476083,
+      "p_home": 0.3787878787878788
+     }
+    }
+   },
+   {
+    "game_id": "nba-401909099",
+    "sport": "NBA",
+    "away": "PHI",
+    "home": "LAL",
+    "away_score": 126.0,
+    "home_score": 104.0,
+    "model_version": "v1",
+    "ensemble": {
+     "brier": 0.53964,
+     "log_loss": 1.326525,
+     "p_home": 0.734602
+    },
+    "market": {
+     "brier": 0.297025,
+     "log_loss": 0.787458,
+     "p_home": 0.545
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.27928,
+      "log_loss": 0.751771,
+      "p_home": 0.528469356055563
+     },
+     "kalshi": {
+      "brier": 0.297025,
+      "log_loss": 0.787458,
+      "p_home": 0.545
+     }
+    }
+   },
+   {
+    "game_id": "nba-401909100",
+    "sport": "NBA",
+    "away": "OKC",
+    "home": "MIN",
+    "away_score": 114.0,
+    "home_score": 107.0,
+    "model_version": "v1",
+    "ensemble": {
+     "brier": 0.377607,
+     "log_loss": 0.953206,
+     "p_home": 0.614497
+    },
+    "market": {
+     "brier": 0.378225,
+     "log_loss": 0.954512,
+     "p_home": 0.615
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.385378,
+      "log_loss": 0.969661,
+      "p_home": 0.6207885304659497
+     },
+     "kalshi": {
+      "brier": 0.378225,
+      "log_loss": 0.954512,
+      "p_home": 0.615
+     }
+    }
+   },
+   {
+    "game_id": "nfl-401873143",
+    "sport": "NFL",
+    "away": "LAR",
+    "home": "SEA",
+    "away_score": 13.0,
+    "home_score": 20.0,
+    "model_version": "v1",
+    "ensemble": {
+     "brier": 0.124759,
+     "log_loss": 0.435738,
+     "p_home": 0.646787
+    },
+    "market": {
+     "brier": 0.119025,
+     "log_loss": 0.42312,
+     "p_home": 0.655
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.122261,
+      "log_loss": 0.430258,
+      "p_home": 0.6503411306042886
+     },
+     "kalshi": {
+      "brier": 0.119025,
+      "log_loss": 0.42312,
+      "p_home": 0.655
+     }
+    }
+   },
+   {
+    "game_id": "nba-401909101",
+    "sport": "NBA",
+    "away": "DEN",
+    "home": "GS",
+    "away_score": 116.0,
+    "home_score": 108.0,
+    "model_version": "v1",
+    "ensemble": {
+     "brier": 0.186072,
+     "log_loss": 0.564509,
+     "p_home": 0.431361
+    },
+    "market": {
+     "brier": 0.164025,
+     "log_loss": 0.519194,
+     "p_home": 0.405
+    },
+    "books": {
+     "draftkings": {
+      "brier": 0.163488,
+      "log_loss": 0.51808,
+      "p_home": 0.4043368386728622
+     },
+     "kalshi": {
+      "brier": 0.164025,
+      "log_loss": 0.519194,
+      "p_home": 0.405
+     }
+    }
    }
   ],
   "scopes": {
    "ALL": {
-    "games": 11,
+    "games": 16,
     "ensemble": {
-     "brier": 0.22001733596345455,
+     "brier": 0.24009916973387502,
      "brier_decomposition": {
       "bins": 10,
-      "reliability": 0.09654183984601515,
-      "resolution": 0.11019283746556473,
-      "uncertainty": 0.23140495867768596,
-      "within_bin_remainder": 0.002263374905318166
+      "reliability": 0.08002950571835206,
+      "resolution": 0.05651041666666666,
+      "uncertainty": 0.21484375,
+      "within_bin_remainder": 0.0017363306821896185
      },
      "bss_ci95": [
-      -0.3319094375848087,
-      0.19420488799214866
+      -0.36416303042130443,
+      0.07675517451186047
      ],
-     "bss_vs_market": -0.07795116860684548,
-     "ece": 0.2776470909090909,
-     "games": 11,
-     "log_loss": 0.6283470425165318,
+     "bss_vs_market": -0.14778496607490155,
+     "ece": 0.23526274999999994,
+     "games": 16,
+     "log_loss": 0.6731901032948793,
      "reliability": [
       {
        "high": 0.3,
@@ -40873,9 +40995,9 @@
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.42158,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.4308733333333333,
+       "n": 3,
+       "win_rate": 0.3333333333333333
       },
       {
        "high": 0.6,
@@ -40887,26 +41009,33 @@
       {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.6665326666666667,
-       "n": 3,
-       "win_rate": 0.3333333333333333
+       "mean_p": 0.6521763999999999,
+       "n": 5,
+       "win_rate": 0.4
+      },
+      {
+       "high": 0.8,
+       "low": 0.7,
+       "mean_p": 0.734602,
+       "n": 1,
+       "win_rate": 0.0
       }
      ]
     },
     "market": {
-     "brier": 0.20410695991712416,
+     "brier": 0.20918480101281162,
      "brier_decomposition": {
       "bins": 10,
-      "reliability": 0.07971280769101229,
-      "resolution": 0.11019283746556474,
-      "uncertainty": 0.23140495867768596,
-      "within_bin_remainder": 0.003182031013990644
+      "reliability": 0.04695950216381238,
+      "resolution": 0.04817708333333333,
+      "uncertainty": 0.21484375,
+      "within_bin_remainder": -0.004441367817667435
      },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.2469325738544004,
-     "games": 11,
-     "log_loss": 0.5905330339976195,
+     "ece": 0.18859190210065782,
+     "games": 16,
+     "log_loss": 0.603514360675304,
      "reliability": [
       {
        "high": 0.2,
@@ -40925,43 +41054,43 @@
       {
        "high": 0.4,
        "low": 0.3,
-       "mean_p": 0.373134328358209,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.3759611035730439,
+       "n": 2,
+       "win_rate": 0.5
       },
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.4483333333333333,
-       "n": 3,
-       "win_rate": 0.3333333333333333
+       "mean_p": 0.4375,
+       "n": 4,
+       "win_rate": 0.25
       },
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.575771144278607,
-       "n": 3,
-       "win_rate": 0.3333333333333333
+       "mean_p": 0.5680783582089552,
+       "n": 4,
+       "win_rate": 0.25
       },
       {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.695,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.655,
+       "n": 3,
+       "win_rate": 0.6666666666666666
       }
      ]
     },
     "books": {
      "draftkings": {
-      "brier": 0.20430072727272727,
-      "games": 11,
-      "log_loss": 0.5914425454545454
+      "brier": 0.20933518750000002,
+      "games": 16,
+      "log_loss": 0.6043115
      },
      "kalshi": {
-      "brier": 0.204107,
-      "games": 11,
-      "log_loss": 0.5905330909090909
+      "brier": 0.20918481249999998,
+      "games": 16,
+      "log_loss": 0.6035144375000001
      }
     }
    },
@@ -41039,24 +41168,24 @@
     }
    },
    "NBA": {
-    "games": 7,
+    "games": 10,
     "ensemble": {
-     "brier": 0.22372729312142856,
+     "brier": 0.2669410025584,
      "brier_decomposition": {
       "bins": 10,
-      "reliability": 0.1277554137047619,
-      "resolution": 0.10884353741496598,
-      "uncertainty": 0.20408163265306123,
-      "within_bin_remainder": 0.0007337841785714228
+      "reliability": 0.142843175273275,
+      "resolution": 0.035,
+      "uncertainty": 0.16000000000000003,
+      "within_bin_remainder": -0.0009021727148750824
      },
      "bss_ci95": [
-      -0.36764333085795114,
-      0.17105084962759035
+      -0.4362091601426885,
+      0.06470891138312654
      ],
-     "bss_vs_market": -0.09220772312903569,
-     "ece": 0.34227657142857143,
-     "games": 7,
-     "log_loss": 0.6336896495493637,
+     "bss_vs_market": -0.1743211819341035,
+     "ece": 0.3313674,
+     "games": 10,
+     "log_loss": 0.7280068036260138,
      "reliability": [
       {
        "high": 0.3,
@@ -41075,33 +41204,40 @@
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.42158,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.4264705,
+       "n": 2,
+       "win_rate": 0.5
       },
       {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.6665326666666667,
-       "n": 3,
-       "win_rate": 0.3333333333333333
+       "mean_p": 0.65352375,
+       "n": 4,
+       "win_rate": 0.25
+      },
+      {
+       "high": 0.8,
+       "low": 0.7,
+       "mean_p": 0.734602,
+       "n": 1,
+       "win_rate": 0.0
       }
      ]
     },
     "market": {
-     "brier": 0.20483950844119506,
+     "brier": 0.22731515590883658,
      "brier_decomposition": {
       "bins": 10,
-      "reliability": 0.20460181272468164,
-      "resolution": 0.20408163265306123,
-      "uncertainty": 0.20408163265306123,
-      "within_bin_remainder": 0.00023769571651341415
+      "reliability": 0.18475392846397135,
+      "resolution": 0.11000000000000001,
+      "uncertainty": 0.16000000000000003,
+      "within_bin_remainder": -0.007438772555134782
      },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.4237511874854863,
-     "games": 7,
-     "log_loss": 0.5904226231922826,
+     "ece": 0.39212583123984046,
+     "games": 10,
+     "log_loss": 0.6394122040508025,
      "reliability": [
       {
        "high": 0.2,
@@ -41127,55 +41263,58 @@
       {
        "high": 0.5,
        "low": 0.4,
-       "mean_p": 0.435,
-       "n": 1,
+       "mean_p": 0.42000000000000004,
+       "n": 2,
        "win_rate": 0.0
       },
       {
        "high": 0.6,
        "low": 0.5,
-       "mean_p": 0.5661567164179104,
-       "n": 2,
+       "mean_p": 0.5591044776119404,
+       "n": 3,
        "win_rate": 0.0
       },
       {
        "high": 0.7,
        "low": 0.6,
-       "mean_p": 0.695,
-       "n": 1,
-       "win_rate": 1.0
+       "mean_p": 0.655,
+       "n": 2,
+       "win_rate": 0.5
       }
      ]
     },
     "books": {
      "draftkings": {
-      "brier": 0.2054837142857143,
-      "games": 7,
-      "log_loss": 0.592277
+      "brier": 0.22665319999999997,
+      "games": 10,
+      "log_loss": 0.6385451
      },
      "kalshi": {
-      "brier": 0.2048395714285714,
-      "games": 7,
-      "log_loss": 0.5904225714285715
+      "brier": 0.22731519999999997,
+      "games": 10,
+      "log_loss": 0.6394122
      }
     }
    },
    "NFL": {
-    "games": 1,
+    "games": 3,
     "ensemble": {
-     "brier": 0.143161586689,
+     "brier": 0.153746211033,
      "brier_decomposition": {
       "bins": 10,
-      "reliability": 0.143161586689,
-      "resolution": 0.0,
-      "uncertainty": 0.0,
-      "within_bin_remainder": 0.0
+      "reliability": 0.15374621103299999,
+      "resolution": 0.22222222222222224,
+      "uncertainty": 0.22222222222222224,
+      "within_bin_remainder": 2.7755575615628914e-17
      },
-     "bss_ci95": null,
-     "bss_vs_market": -1.3850326811995006,
-     "ece": 0.378367,
-     "games": 1,
-     "log_loss": 0.4754053925347712,
+     "bss_ci95": [
+      -0.773291046541467,
+      -0.05333846895728519
+     ],
+     "bss_vs_market": -0.43006314267199164,
+     "ece": 0.39041966666666666,
+     "games": 3,
+     "log_loss": 0.4967963627187985,
      "reliability": [
       {
        "high": 0.4,
@@ -41183,23 +41322,37 @@
        "mean_p": 0.378367,
        "n": 1,
        "win_rate": 0.0
+      },
+      {
+       "high": 0.5,
+       "low": 0.4,
+       "mean_p": 0.439679,
+       "n": 1,
+       "win_rate": 0.0
+      },
+      {
+       "high": 0.7,
+       "low": 0.6,
+       "mean_p": 0.646787,
+       "n": 1,
+       "win_rate": 1.0
       }
      ]
     },
     "market": {
-     "brier": 0.060024999999999995,
+     "brier": 0.10751008570554023,
      "brier_decomposition": {
       "bins": 10,
-      "reliability": 0.060024999999999995,
-      "resolution": 0.0,
-      "uncertainty": 0.0,
+      "reliability": 0.10751008570554023,
+      "resolution": 0.22222222222222224,
+      "uncertainty": 0.22222222222222224,
       "within_bin_remainder": 0.0
      },
      "bss_ci95": null,
      "bss_vs_market": 0.0,
-     "ece": 0.245,
-     "games": 1,
-     "log_loss": 0.28103752973311236,
+     "ece": 0.3229292929292929,
+     "games": 3,
+     "log_loss": 0.3934134161340384,
      "reliability": [
       {
        "high": 0.3,
@@ -41207,19 +41360,33 @@
        "mean_p": 0.245,
        "n": 1,
        "win_rate": 0.0
+      },
+      {
+       "high": 0.4,
+       "low": 0.3,
+       "mean_p": 0.3787878787878788,
+       "n": 1,
+       "win_rate": 0.0
+      },
+      {
+       "high": 0.7,
+       "low": 0.6,
+       "mean_p": 0.655,
+       "n": 1,
+       "win_rate": 1.0
       }
      ]
     },
     "books": {
      "draftkings": {
-      "brier": 0.061784,
-      "games": 1,
-      "log_loss": 0.285769
+      "brier": 0.11189766666666667,
+      "games": 3,
+      "log_loss": 0.40312433333333336
      },
      "kalshi": {
-      "brier": 0.060025,
-      "games": 1,
-      "log_loss": 0.281038
+      "brier": 0.10751,
+      "games": 3,
+      "log_loss": 0.3934136666666666
      }
     }
    }
