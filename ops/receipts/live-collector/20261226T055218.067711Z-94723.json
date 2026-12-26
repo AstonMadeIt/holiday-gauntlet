@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 7780.5,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T05:52:18.067681Z",
+      "started_utc": "2026-12-26T05:52:10.287159Z",
+      "timed_out": false
+    }
+  ],
+  "command": "uv run --locked python ops/live_job.py",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T05:52:18.067711Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "live-collector",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/live-collector/20261226T055218.067711Z-94723.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T05:52:10.286855Z",
+  "status": "ok",
+  "stderr_tail": "",
+  "stdout_tail": "publish failed: To github.com:AstonMadeIt/holiday-gauntlet.git\n ! [rejected]        d905a8772af09b2472a72831f0b074d48442bcca -> live-data (fetch first)\nerror: failed to push some refs to 'github.com:AstonMadeIt/holid\n23:52:17 CT  kalshi=ok  BUF@DEN:post  PHI@LAL:post  OKC@MIN:post  LAR@SEA:post  DEN@GS:in\n",
+  "timeout_seconds": 240.0
+}
