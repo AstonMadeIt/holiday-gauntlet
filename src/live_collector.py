@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import subprocess
 import time
 from bisect import bisect_right
@@ -23,6 +24,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
+from ops.identity import git_transport
 from src import paths, production
 from src.ducklake_store import DEFAULT_STATE, LakeStore, market_tick
 from src.live_wp import (
@@ -550,21 +552,26 @@ def write_json(path: Path, payload: Mapping[str, Any]) -> None:
 
 
 def publish(root: Path, payload: Mapping[str, Any], remote: str = "origin") -> str:
-    """Commit ``live.json`` to the ``live-data`` branch and push it. The working tree and index are not touched."""
+    """Commit ``live.json`` to the ``live-data`` branch and push it. The working tree and index are not touched.
+
+    Uses the non-admin machine deploy key when ``HG_OPS_DEPLOY_KEY`` is set (ops/IDENTITY.md).
+    """
+    remote_url, git_env = git_transport(root, remote)
+    full_env = {**os.environ, **git_env}
 
     def git(*args: str, data: bytes | None = None) -> str:
         return subprocess.run(["git", *args], cwd=root, input=data, capture_output=True, check=True,
-                              timeout=60).stdout.decode().strip()
+                              timeout=60, env=full_env).stdout.decode().strip()
 
     ref = f"refs/heads/{LIVE_BRANCH}"
-    parent = (git("ls-remote", remote, ref).split() or [""])[0]
+    parent = (git("ls-remote", remote_url, ref).split() or [""])[0]
     if parent:
-        git("fetch", "-q", "--no-tags", "--depth=1", remote, ref)
+        git("fetch", "-q", "--no-tags", "--depth=1", remote_url, ref)
     body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
     blob = git("hash-object", "-w", "--stdin", data=body)
     tree = git("mktree", data=f"100644 blob {blob}\tlive.json\n".encode())
     commit = git("commit-tree", tree, *(["-p", parent] if parent else []), "-m", f"live {payload['generated_at_utc']}")
-    git("push", "-q", remote, f"{commit}:{ref}")
+    git("push", "-q", remote_url, f"{commit}:{ref}")
     return commit
 
 

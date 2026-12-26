@@ -1,0 +1,48 @@
+name: ops-watchdog
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ops-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    name: outside watchdog
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (full history + tags so freeze receipts and slate are real)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Fetch ops-state branch (receipts/heartbeats published by the mini)
+        run: |
+          if git fetch --depth=1 origin ops-state:refs/remotes/origin/ops-state; then
+            echo "ops-state fetched"
+          else
+            echo "no ops-state branch yet; watchdog will report NO_OPS_STATE"
+          fi
+
+      - name: Run watchdog and reconcile the maintenance issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          HG_ALERT_WEBHOOK_URL: ${{ secrets.HG_ALERT_WEBHOOK_URL }}
+          HG_ALERT_WEBHOOK_TOKEN: ${{ secrets.HG_ALERT_WEBHOOK_TOKEN }}
+        run: |
+          if [ -n "${HG_ALERT_WEBHOOK_URL:-}" ]; then
+            python3 ops/watchdog.py --post --alert
+          else
+            echo "phone alert channel not configured (repo secret HG_ALERT_WEBHOOK_URL unset); issue only"
+            python3 ops/watchdog.py --post
+          fi

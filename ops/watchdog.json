@@ -1,0 +1,5 @@
+{
+  "schema": "holiday-gauntlet/ops-watchdog/v1",
+  "grace_minutes": 20,
+  "issue_label": "maintenance"
+}

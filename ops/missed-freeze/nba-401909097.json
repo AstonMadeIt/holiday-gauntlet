@@ -1,0 +1,15 @@
+{
+  "away": "SA",
+  "backfilled": false,
+  "detected_at_utc": "2026-12-25T19:11:42.818023Z",
+  "game_id": "nba-401909097",
+  "git_sha": "07f389902824f5dd1b3d13095e2bf0f43a0910cc",
+  "hard_stop_utc": "2026-12-25T16:50:00Z",
+  "home": "NY",
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "reason": "no freeze receipt before hard stop (T-10m); never back-filled",
+  "schema": "holiday-gauntlet/missed-freeze/v1",
+  "sport": "NBA",
+  "start_utc": "2026-12-25T17:00:00Z",
+  "status_at_detection": "PENDING"
+}

@@ -197,10 +197,28 @@ def verify_receipt(freeze_path: Path) -> dict[str, Any]:
     return doc
 
 
+def select_due_snapshots(snaps: list[MarketSnapshot], now: datetime, within: timedelta | None = None,
+                         only_game_ids: frozenset[str] | None = None) -> tuple[list[MarketSnapshot], list[str]]:
+    """Only games inside the window (and, when given, in ``only_game_ids``) are due.
+
+    Returns (due, late game ids). Late means the hard stop has already passed; never freeze them.
+    """
+    due = [s for s in snaps
+           if (within is None or s.start_utc - now <= within)
+           and (only_game_ids is None or s.game_uid in only_game_ids)]
+    late = [s.game_uid for s in due if not now < s.start_utc - FREEZE_LEAD]
+    due = [s for s in due if now < s.start_utc - FREEZE_LEAD]
+    return due, late
+
+
 def freeze_slate(day: str, sports: tuple[Sport, ...], mode: Mode, source: Literal["saved", "live"],
                  out_dir: Path, logger: RunLogger, clock: Clock = _now,
-                 within: timedelta | None = None) -> tuple[list[FrozenGame], list[str]]:
-    """Freeze every open game on an Eastern date. Returns (frozen, missed game ids)."""
+                 within: timedelta | None = None,
+                 only_game_ids: frozenset[str] | None = None) -> tuple[list[FrozenGame], list[str]]:
+    """Freeze every open game on an Eastern date (scoped to ``within`` and ``only_game_ids``).
+
+    Returns (frozen, missed game ids).
+    """
     if mode == "official" and source != "live":
         raise ValueError("an official freeze needs live prices")
     frozen: list[FrozenGame] = []
@@ -214,13 +232,11 @@ def freeze_slate(day: str, sports: tuple[Sport, ...], mode: Mode, source: Litera
             if snaps:
                 rec.extra["source"] = snaps[0].source
         now = clock()
-        due = [s for s in snaps if within is None or s.start_utc - now <= within]
+        due, late = select_due_snapshots(snaps, now, within, only_game_ids)
         # Games still flagged "pre" by ESPN after their start (delayed tip) are past the hard stop:
         # never freeze them, and keep them out of the market DQ gate so they cannot block open games.
-        late = [s.game_uid for s in due if not now < s.start_utc - FREEZE_LEAD]
         if late:
             print(f"skip past hard stop ({sport}): {sorted(late)}", file=sys.stderr)
-        due = [s for s in due if now < s.start_utc - FREEZE_LEAD]
         if mode == "official":
             done = [p for s in due if (p := out_dir / f"{s.game_uid}.json").exists()]
             for path in done:
@@ -294,13 +310,15 @@ def main() -> int:
     parser.add_argument("--sports", nargs="+", default=list(SPORTS), choices=SPORTS)
     parser.add_argument("--source", choices=("saved", "live"), default="live")
     parser.add_argument("--within-minutes", type=int, help="only games starting within this many minutes")
+    parser.add_argument("--game-ids", nargs="+", help="only freeze these game ids (from the freeze-window plan)")
     parser.add_argument("--official", action="store_true")
     args = parser.parse_args()
     logger = RunLogger()
     out = paths.ROOT / "freeze" if args.official else paths.ARTIFACTS / "dry_run" / args.date / logger.run_id
     within = timedelta(minutes=args.within_minutes) if args.within_minutes else None
+    only = frozenset(args.game_ids) if args.game_ids else None
     frozen, missed = freeze_slate(args.date, tuple(args.sports), "official" if args.official else "dry_run",
-                                  args.source, out, logger, within=within)
+                                  args.source, out, logger, within=within, only_game_ids=only)
     table = format_slate(frozen)
     if frozen and not args.official:
         manifest = {"run_id": logger.run_id, "date": args.date, "mode": "dry_run", "missed": missed,

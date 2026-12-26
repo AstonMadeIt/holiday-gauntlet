@@ -1,0 +1,53 @@
+name: freeze-tag-arrival
+
+# Records GitHub's server-side arrival time for every freeze/<game_id> tag (proof of time).
+# Local commit/tagger dates come from the worker's clock; this run's created_at comes from GitHub.
+on:
+  push:
+    tags:
+      - "freeze/*"
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  arrival:
+    name: record freeze tag arrival time
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Record arrival check run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          TAG_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ARRIVED="$(gh api "repos/${REPO}/actions/runs/${RUN_ID}" --jq .created_at)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          GAME_FILE="$(git ls-tree -r --name-only HEAD -- freeze | grep -E "^freeze/${TAG_REF#freeze/}\.json$" | head -1 || true)"
+          python3 - "$TAG_REF" "$ARRIVED" "$HEAD_SHA" "$GAME_FILE" <<'PY' > /tmp/check.json
+          import json, sys
+          sys.path.insert(0, "ops")
+          import tag_arrival as ta
+          tag, arrived, sha, game_file = sys.argv[1:5]
+          if not game_file:
+              payload = {"name": "freeze-tag-arrival", "head_sha": sha, "status": "completed",
+                         "conclusion": "failure",
+                         "output": {"title": f"{tag}: tag has no matching freeze file",
+                                    "summary": f"tag {tag} points at {sha} with no freeze/<game_id>.json"}}
+          else:
+              doc = json.loads(open(game_file, encoding="utf-8").read())
+              verdict = ta.arrival_verdict(tag, arrived, doc["start_utc"])
+              payload = ta.check_run_payload(verdict, sha)
+          json.dump(payload, sys.stdout)
+          PY
+          gh api -X POST "repos/${REPO}/check-runs" --input /tmp/check.json >/dev/null
+          python3 -c 'import json;d=json.load(open("/tmp/check.json"));print(d["output"]["title"], d["conclusion"])'
