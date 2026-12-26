@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 5759.6,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T14:05:07.424377Z",
+      "started_utc": "2026-12-26T14:05:01.664737Z",
+      "timed_out": false
+    }
+  ],
+  "command": "bash ops/jobs/outputs_to_pr.sh vault uv run --locked python -m src.vault_sync_v2",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T14:05:07.424423Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "vault-sync",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/vault-sync/20261226T140507.424423Z-85872.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T14:05:01.664143Z",
+  "status": "ok",
+  "stderr_tail": "remote: \nremote: Create a pull request for 'ops/vault-20261226T140503Z' on GitHub by visiting:        \nremote:      https://github.com/AstonMadeIt/holiday-gauntlet/pull/new/ops/vault-20261226T140503Z        \nremote: \n",
+  "stdout_tail": "{\n \"target\": \"/Users/stratbuild/holiday-gauntlet-main/vault\",\n \"written\": [\n  \"Slates/2026-12-25-Official-Freezes.md\",\n  \"Holiday Gauntlet Home.md\"\n ],\n \"unchanged\": [\n  \"ADRs/ADR-001 Zero-Leakage PIT Invariant.md\",\n  \"ADRs/ADR-002 Read-Only Market Benchmark.md\",\n  \"ADRs/ADR-003 Atomic Freeze & Git Tag Provenance.md\",\n  \"ADRs/ADR-004 Deterministic Math vs Bounded Post-Game Agent.md\",\n  \"Backtests/2026-12-23-Walk-Forward-Baseline.md\",\n  \"Blindspots/Registry.md\",\n  \"Slates/2026-12-25-Christmas-Preview.md\",\n  \"Backtests/2026-12-23-Production-Models.md\",\n  \"Slates/2026-12-23-Official-Freezes.md\",\n  \"Slates/2026-12-24-Official-Freezes.md\"\n ],\n \"skipped_hand_edited\": []\n}\nhttps://github.com/AstonMadeIt/holiday-gauntlet/pull/24\n",
+  "timeout_seconds": 300.0
+}
