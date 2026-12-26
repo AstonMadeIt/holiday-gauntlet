@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 8817.9,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T10:05:31.059396Z",
+      "started_utc": "2026-12-26T10:05:22.241453Z",
+      "timed_out": false
+    }
+  ],
+  "command": "bash ops/jobs/outputs_to_pr.sh site uv run --locked python -m src.build_site",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T10:05:31.059431Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "site-build",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/site-build/20261226T100531.059431Z-43020.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T10:05:22.241136Z",
+  "status": "ok",
+  "stderr_tail": "remote: \nremote: Create a pull request for 'ops/site-20261226T100526Z' on GitHub by visiting:        \nremote:      https://github.com/AstonMadeIt/holiday-gauntlet/pull/new/ops/site-20261226T100526Z        \nremote: \n",
+  "stdout_tail": "wrote /Users/stratbuild/holiday-gauntlet-main/site/data/dashboard.json (mode=LIVE, games=618)\nhttps://github.com/AstonMadeIt/holiday-gauntlet/pull/19\n",
+  "timeout_seconds": 300.0
+}
