@@ -26,6 +26,7 @@ Receipted, zero-leakage, multi-sport forecasting benchmark: NFL, NBA, CFP bowls 
 - [[Slates/2026-12-25-Christmas-Preview]]
 - [[Slates/2026-12-23-Official-Freezes]]
 - [[Slates/2026-12-24-Official-Freezes]]
+- [[Slates/2026-12-25-Official-Freezes]]
 - [[Blindspots/Registry]]
 
 ## Folders
@@ -36,4 +37,4 @@ Receipted, zero-leakage, multi-sport forecasting benchmark: NFL, NBA, CFP bowls 
 - `Blindspots/` registry and proposals
 - `Postmortems/` written by the bounded morning analyst after settlement
 
-<!-- gauntlet-sync:e1ccaf83a8c376d45a6beec103029da6cbe724783a333affcd85d213654c6513 -->
+<!-- gauntlet-sync:eb54dc9f2e2c1da133c688c5fa45f86fed6794dce053174628134b7192972566 -->
