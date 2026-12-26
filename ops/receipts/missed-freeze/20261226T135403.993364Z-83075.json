@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 7379.5,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T13:54:03.993328Z",
+      "started_utc": "2026-12-26T13:53:56.613778Z",
+      "timed_out": false
+    }
+  ],
+  "command": "python3 ops/missed_freeze.py --out-dir ops/state/missed-freeze",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T13:54:03.993364Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "missed-freeze",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/missed-freeze/20261226T135403.993364Z-83075.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T13:53:56.613474Z",
+  "status": "ok",
+  "stderr_tail": "",
+  "stdout_tail": "{\n  \"already_recorded\": [\n    \"cfb-401874412\",\n    \"cfb-401874413\",\n    \"nba-401910172\",\n    \"nba-401910173\",\n    \"nba-401910174\",\n    \"cfb-401915245\",\n    \"nba-401910175\",\n    \"nba-401910176\",\n    \"nba-401910177\",\n    \"nba-401910178\",\n    \"nba-401910179\",\n    \"nba-401909097\",\n    \"nfl-401873141\",\n    \"nba-401909098\"\n  ],\n  \"checked\": 618,\n  \"created\": [],\n  \"frozen\": [\n    \"nba-401910180\",\n    \"nba-401910181\",\n    \"nba-401910182\",\n    \"cfb-401874414\",\n    \"nba-401910183\",\n    \"nba-401910184\",\n    \"nba-401910185\",\n    \"nba-401910186\",\n    \"cfb-401874415\",\n    \"cfb-401874416\",\n    \"nfl-401873140\",\n    \"nfl-401873142\",\n    \"nba-401909099\",\n    \"nba-401909100\",\n    \"nfl-401873143\",\n    \"nba-401909101\"\n  ],\n  \"not_due\": 588,\n  \"now_utc\": \"2026-12-26T13:53:56.655814Z\",\n  \"out_dir\": \"ops/state/missed-freeze\",\n  \"schema\": \"holiday-gauntlet/missed-freeze-report/v1\"\n}\n",
+  "timeout_seconds": 60.0
+}
