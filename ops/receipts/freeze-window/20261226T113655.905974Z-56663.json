@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 2347.7,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T11:36:55.905917Z",
+      "started_utc": "2026-12-26T11:36:53.558127Z",
+      "timed_out": false
+    }
+  ],
+  "command": "bash ops/jobs/freeze_window.sh",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T11:36:55.905974Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "freeze-window",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/freeze-window/20261226T113655.905974Z-56663.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T11:36:53.557485Z",
+  "status": "ok",
+  "stderr_tail": "",
+  "stdout_tail": "freeze-cycle: dry-run mode (set HG_FREEZE_OFFICIAL=1 for official)\n{\n  \"commands\": [],\n  \"exit_code\": 0,\n  \"freeze_exit_codes\": [],\n  \"missing\": [],\n  \"mode\": \"dry_run\",\n  \"now_utc\": \"2026-12-26T11:36:53.613028Z\",\n  \"plan\": {\n    \"action\": \"skip\",\n    \"dates\": [],\n    \"frozen_skipped\": [],\n    \"games\": [],\n    \"now_utc\": \"2026-12-26T11:36:53.613028Z\",\n    \"remote_tags_checked\": true,\n    \"schema\": \"holiday-gauntlet/freeze-window-plan/v1\",\n    \"within_minutes\": 30\n  },\n  \"published\": null,\n  \"schema\": \"holiday-gauntlet/freeze-cycle/v1\"\n}\n",
+  "timeout_seconds": 600.0
+}
