@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 54.7,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T10:30:28.664117Z",
+      "started_utc": "2026-12-26T10:30:28.609369Z",
+      "timed_out": false
+    }
+  ],
+  "command": "uv run --locked python ops/live_job.py",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T10:30:28.664138Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "live-collector",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/live-collector/20261226T103028.664138Z-46364.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T10:30:28.609071Z",
+  "status": "ok",
+  "stderr_tail": "",
+  "stdout_tail": "live_job: no slate game within window at 2026-12-26T10:30:28.654889+00:00; skip\n",
+  "timeout_seconds": 240.0
+}
