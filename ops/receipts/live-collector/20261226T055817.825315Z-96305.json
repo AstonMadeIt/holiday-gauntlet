@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 6634.9,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T05:58:17.825289Z",
+      "started_utc": "2026-12-26T05:58:11.190381Z",
+      "timed_out": false
+    }
+  ],
+  "command": "uv run --locked python ops/live_job.py",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T05:58:17.825315Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "live-collector",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/live-collector/20261226T055817.825315Z-96305.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T05:58:11.190050Z",
+  "status": "ok",
+  "stderr_tail": "",
+  "stdout_tail": "publish failed: fatal: 2f4f25a4c35f5a12e51688a280c29b73fa336776 is not a valid object\n23:58:17 CT  kalshi=ok  BUF@DEN:post  PHI@LAL:post  OKC@MIN:post  LAR@SEA:post  DEN@GS:in\n",
+  "timeout_seconds": 240.0
+}
