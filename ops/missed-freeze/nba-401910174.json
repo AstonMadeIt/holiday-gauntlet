@@ -1,0 +1,17 @@
+{
+  "away": "CLE",
+  "backfilled": false,
+  "detected_at_utc": "2026-12-26T05:14:44.059262Z",
+  "freeze_file_untagged": false,
+  "game_id": "nba-401910174",
+  "git_sha": "3fdf17b7556a6b14208f7d8f9594d27885d89615",
+  "hard_stop_utc": "2026-12-23T23:50:00Z",
+  "home": "WSH",
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "reason": "no tagged freeze before hard stop (T-10m); never back-filled",
+  "schema": "holiday-gauntlet/missed-freeze/v1",
+  "sport": "NBA",
+  "start_utc": "2026-12-24T00:00:00Z",
+  "status_at_detection": "MISSED_FREEZE",
+  "tag_state": "NOT_FROZEN"
+}
