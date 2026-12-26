@@ -20,8 +20,15 @@
       "last_run_utc": "2026-12-26T05:55:34.504127Z",
       "last_status": "ok",
       "last_success_utc": "2026-12-26T05:55:34.504127Z"
+    },
+    "settle-score": {
+      "consecutive_failures": 0,
+      "last_receipt": "/Users/stratbuild/holiday-gauntlet-main/ops/state/receipts/settle-score/20261226T060452.243033Z-97338.json",
+      "last_run_utc": "2026-12-26T06:04:52.243033Z",
+      "last_status": "ok",
+      "last_success_utc": "2026-12-26T06:04:52.243033Z"
     }
   },
   "schema": "holiday-gauntlet/ops-heartbeats/v1",
-  "updated_utc": "2026-12-26T06:04:15.892124Z"
+  "updated_utc": "2026-12-26T06:04:52.243033Z"
 }

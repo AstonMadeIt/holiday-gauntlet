@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 8205.0,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T06:04:52.243002Z",
+      "started_utc": "2026-12-26T06:04:44.037909Z",
+      "timed_out": false
+    }
+  ],
+  "command": "bash ops/jobs/outputs_to_pr.sh settle uv run --locked python -m src.score_v2 --fetch",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T06:04:52.243033Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "settle-score",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/settle-score/20261226T060452.243033Z-97338.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T06:04:44.037483Z",
+  "status": "ok",
+  "stderr_tail": "remote: \nremote: Create a pull request for 'ops/settle-20261226T060447Z' on GitHub by visiting:        \nremote:      https://github.com/AstonMadeIt/holiday-gauntlet/pull/new/ops/settle-20261226T060447Z        \nremote: \n",
+  "stdout_tail": "{\n \"scored\": 15,\n \"excluded\": [\n  {\n   \"game_id\": \"nba-401909101\",\n   \"reason\": \"not_final\"\n  }\n ]\n}\nhttps://github.com/AstonMadeIt/holiday-gauntlet/pull/11\n",
+  "timeout_seconds": 600.0
+}
