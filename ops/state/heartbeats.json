@@ -2,10 +2,10 @@
   "jobs": {
     "freeze-window": {
       "consecutive_failures": 0,
-      "last_receipt": "/Users/stratbuild/holiday-gauntlet-main/ops/state/receipts/freeze-window/20261226T133408.449595Z-79997.json",
-      "last_run_utc": "2026-12-26T13:34:08.449595Z",
+      "last_receipt": "/Users/stratbuild/holiday-gauntlet-main/ops/state/receipts/freeze-window/20261226T133914.246772Z-80585.json",
+      "last_run_utc": "2026-12-26T13:39:14.246772Z",
       "last_status": "ok",
-      "last_success_utc": "2026-12-26T13:34:08.449595Z"
+      "last_success_utc": "2026-12-26T13:39:14.246772Z"
     },
     "live-collector": {
       "consecutive_failures": 0,
@@ -44,5 +44,5 @@
     }
   },
   "schema": "holiday-gauntlet/ops-heartbeats/v1",
-  "updated_utc": "2026-12-26T13:38:48.036545Z"
+  "updated_utc": "2026-12-26T13:39:14.246772Z"
 }
