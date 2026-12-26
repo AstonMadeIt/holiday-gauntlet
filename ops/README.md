@@ -19,6 +19,7 @@ Stdlib-only Python, run from this repo (`ops/`). Design: `agent-lab/docs/decisio
 | Live collector | `ops/live_job.py` | Every minute while a slate game is in its `start-6h..start+6h` window: one collector poll publishing `live.json` to `live-data` via the deploy key; no-op outside windows |
 | Phone alerts | `ops/alerts.py` | Watchdog `--alert` POSTs JSON to `HG_ALERT_WEBHOOK_URL` (optional Bearer `HG_ALERT_WEBHOOK_TOKEN`) on a new/changed finding set; repeats suppressed by issue comment fingerprint; delivery errors fail the workflow |
 | Watchdog | `ops/watchdog.py` + `.github/workflows/ops-watchdog.yml` | Runs in GitHub Actions every 15 min; reads missed-freeze receipts from both `main` and `ops-state`; checks unaccounted games and stale/failing/paused jobs; opens/comments/closes one `maintenance` issue (alarm hygiene); optional webhook alert |
+| Slate auditor | `ops/slate_audit.py` | Read-only: for a Central-time date, classifies every modelled game as `OK`, `NOT_MERGED`, `MISSED`, `UNACCOUNTED`, `INVALID` or `PENDING`; prints a table and counts; exits nonzero on `NOT_MERGED`/`UNACCOUNTED`/`INVALID` |
 | Schedules | `ops/schedule/` | Renders launchd plists from `ops/jobs.json`; `install.sh --print` is read-only, `--apply` writes to `~/Library/LaunchAgents` and loads |
 
 ## Kill switch (R29)
@@ -57,6 +58,7 @@ python3 ops/run_job.py status
 python3 ops/run_job.py run missed-freeze          # [WRITE] receipts under ops/
 python3 ops/freeze_window.py                      # read-only freeze-window plan
 python3 ops/watchdog.py --no-state-branch         # read-only local findings
+python3 ops/slate_audit.py --date 2026-12-25      # read-only slate audit for a Central-time date
 bash ops/schedule/install.sh --print              # read-only: render plists
 bash ops/schedule/install.sh --apply              # [WRITE] install LaunchAgents on the mini
 ```
