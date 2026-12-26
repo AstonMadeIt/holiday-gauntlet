@@ -16,12 +16,12 @@
     },
     "missed-freeze": {
       "consecutive_failures": 0,
-      "last_receipt": "/Users/stratbuild/holiday-gauntlet-main/ops/state/receipts/missed-freeze/20261226T053513.157731Z-90861.json",
-      "last_run_utc": "2026-12-26T05:35:13.157731Z",
+      "last_receipt": "/Users/stratbuild/holiday-gauntlet-main/ops/state/receipts/missed-freeze/20261226T054523.870624Z-93153.json",
+      "last_run_utc": "2026-12-26T05:45:23.870624Z",
       "last_status": "ok",
-      "last_success_utc": "2026-12-26T05:35:13.157731Z"
+      "last_success_utc": "2026-12-26T05:45:23.870624Z"
     }
   },
   "schema": "holiday-gauntlet/ops-heartbeats/v1",
-  "updated_utc": "2026-12-26T05:45:05.475804Z"
+  "updated_utc": "2026-12-26T05:45:23.870624Z"
 }
