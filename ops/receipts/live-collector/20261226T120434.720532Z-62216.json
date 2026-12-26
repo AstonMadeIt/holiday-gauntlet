@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_ms": 8252.3,
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T12:04:34.720494Z",
+      "started_utc": "2026-12-26T12:04:26.468067Z",
+      "timed_out": false
+    }
+  ],
+  "command": "uv run --locked python ops/live_job.py",
+  "exit_code": 0,
+  "failure_reason": null,
+  "finished_utc": "2026-12-26T12:04:34.720532Z",
+  "flag_path": "/Users/stratbuild/.agent-lab/bots.paused",
+  "git_sha": null,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "job": "live-collector",
+  "log_path": "/Users/stratbuild/holiday-gauntlet-main/ops/state/logs/live-collector/20261226T120434.720532Z-62216.log",
+  "schema": "holiday-gauntlet/ops-receipt/v1",
+  "started_utc": "2026-12-26T12:04:26.467752Z",
+  "status": "ok",
+  "stderr_tail": "",
+  "stdout_tail": "06:04:34 CT  kalshi=not_polled  \n",
+  "timeout_seconds": 240.0
+}
